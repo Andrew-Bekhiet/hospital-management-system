@@ -1,13 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hms_mobile/core/networking/api_error_response.dart';
 import 'package:http/http.dart' as http;
 
 class ApiException implements Exception {
-  const new(this.message, this.statusCode);
+  const new(this.message, this.statusCode, {this.fieldErrors = const {}});
 
   final String message;
   final int statusCode;
+  final Map<String, List<String>> fieldErrors;
 
   @override
   String toString() => 'ApiException($statusCode): $message';
@@ -55,10 +57,14 @@ class ApiClient {
     final payload = response.body.isEmpty ? null : jsonDecode(response.body);
 
     if (response.statusCode >= 400) {
-      final message = payload is Map<String, Object?>
-          ? payload['message'] as String? ?? response.reasonPhrase
-          : response.reasonPhrase;
-      throw ApiException(message ?? 'Request failed', response.statusCode);
+      final error = payload is Map<String, Object?>
+          ? ApiErrorResponse.fromJson(payload)
+          : const ApiErrorResponse();
+      throw ApiException(
+        error.message ?? response.reasonPhrase ?? 'Request failed',
+        response.statusCode,
+        fieldErrors: error.errors,
+      );
     }
     return payload;
   }
