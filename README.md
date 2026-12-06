@@ -1,0 +1,21 @@
+# Hospital Management System
+
+A Flutter app for patients and a website for hospital staff, sharing one backend. Course project, demo on 14 December 2026.
+
+| Folder | What | Run it |
+| --- | --- | --- |
+| `mobile/` | Flutter patient app | `cd mobile && flutter pub get && flutter run` |
+| `website/` | Staff website (HTML/CSS/JS) | `cd website && npm install && npm start`, then open http://localhost:5500 |
+| `backend/` | REST API | framework chosen on day 1, see `backend/README.md` |
+| `documentation/` | API contract, standards, diagrams, report | |
+
+The website starts in mock mode (`website/js/config.js`), so it runs before the backend exists. Mock login works with any email and password.
+
+## Contributing
+
+1. Take an issue in Linear (team `HOS`), move it to In Progress.
+2. Branch with the name Linear suggests, so the PR links itself.
+3. Follow `documentation/standards/` for the stack you touch; CI runs the same checks as `AGENTS.md` lists.
+4. Open a PR, tick the acceptance criteria, move the issue to In Review.
+
+AI coding agents read `AGENTS.md` and the skills in `.claude/skills/` (also linked at `.agents/skills/`).
