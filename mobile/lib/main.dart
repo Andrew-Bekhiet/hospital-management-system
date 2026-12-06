@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:hms_mobile/core/networking/api_client.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(
+    Provider(
+      create: (_) => ApiClient(baseUrl: 'http://10.0.2.2:8000/api/v1'),
+      child: const HmsApp(),
+    ),
+  );
 }
 
-class MainApp extends StatelessWidget {
+class HmsApp extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      title: 'HMS',
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF0F6CBD)),
+      home: const Scaffold(
+        body: Center(child: Text('Hospital Management System')),
+      ),
     );
   }
 }
