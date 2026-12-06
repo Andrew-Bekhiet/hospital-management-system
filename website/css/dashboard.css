@@ -1,0 +1,16 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+
+.topbar #user-name {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+}
+
+.content {
+  padding: var(--space-4);
+}
