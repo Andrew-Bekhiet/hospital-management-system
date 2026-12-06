@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hms_mobile/core/networking/api_client.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 void main() {

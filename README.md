@@ -4,7 +4,7 @@ A Flutter app for patients and a website for hospital staff, sharing one backend
 
 | Folder | What | Run it |
 | --- | --- | --- |
-| `mobile/` | Flutter patient app | `cd mobile && flutter pub get && flutter run` |
+| `mobile/` | Flutter patient app (Flutter 3.50.1 or newer) | `cd mobile && flutter pub get && flutter run` |
 | `website/` | Staff website (HTML/CSS/JS) | `cd website && npm install && npm start`, then open http://localhost:5500 |
 | `backend/` | REST API | framework chosen on day 1, see `backend/README.md` |
 | `documentation/` | API contract, standards, diagrams, report | |
