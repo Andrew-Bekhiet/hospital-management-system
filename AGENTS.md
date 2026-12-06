@@ -28,7 +28,7 @@ Read the standard for the stack you are touching before writing code in it:
 
 ## Checks (CI runs the same ones)
 
-- Flutter, from `mobile/`: `dart format --set-exit-if-changed .`, `dart analyze --fatal-infos`, `flutter test`
+- Flutter, from `mobile/`: `dart run build_runner build` (then commit any changed `.g.dart`), `dart format --set-exit-if-changed .`, `dart analyze --fatal-infos`, `flutter test`
 - Website, from `website/`: `npm ci`, then `npm run lint`
 
 Done means these pass, the change was seen working in the app or browser, and the PR links its Linear issue.
