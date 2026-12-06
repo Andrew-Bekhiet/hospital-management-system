@@ -13,7 +13,7 @@ Work is tracked in Linear (team `HOS`). Before starting an issue, use the `pick-
 
 - The backend is the single source of truth. Clients never talk to the database and never enforce a business rule (double booking, permissions) on their own; they display what the API decides.
 - Every request goes through the one shared client: `website/js/api.js` or the Flutter networking layer in `mobile/lib/core/`. A page that calls `fetch` directly is a bug.
-- Names follow `documentation/api-contract.md` exactly, `snake_case` in JSON. Agree on a field name there before using it in two places.
+- Names follow `documentation/api-contract.md` (written in Linear issue HOS-26 on day 1) exactly, `snake_case` in JSON. Agree on a field name there before using it in two places.
 - Frontends build against mock JSON first (`website/mock/`, Flutter fakes) and swap to the real endpoint when it exists.
 - Patient data is fictional, always. Health data is sensitive under Egypt's Law 151/2020.
 - Medical records are a visit date, a doctor and an uploaded PDF. Pharmacy, billing and nurse vitals are out of scope.
