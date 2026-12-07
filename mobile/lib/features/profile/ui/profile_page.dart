@@ -54,40 +54,28 @@ class _ProfileView extends StatelessWidget {
       ),
       body: switch (controller.load) {
         ProfileLoading() => const Center(child: CircularProgressIndicator()),
-        ProfileLoadFailed(:final message) => _ProfileLoadError(
-          message: message,
-          onRetry: controller.loadProfile,
+        ProfileLoadFailed(:final message) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: TextTheme.of(context).bodyLarge,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: controller.loadProfile,
+                  child: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
         ),
         ProfileLoaded(:final profile) => ProfileDetails(profile: profile),
       },
-    );
-  }
-}
-
-class _ProfileLoadError extends StatelessWidget {
-  const new({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextTheme.of(context).bodyLarge,
-            ),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('Try again')),
-          ],
-        ),
-      ),
     );
   }
 }
