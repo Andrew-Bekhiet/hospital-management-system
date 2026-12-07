@@ -5,15 +5,16 @@ part 'patient_profile.freezed.dart';
 part 'patient_profile.g.dart';
 
 @freezed
-abstract class PatientProfile with _$PatientProfile {
-  const factory({
-    required int id,
-    required String name,
-    required String email,
-    required String phone,
-    String? address,
-    EmergencyContact? emergencyContact,
-  }) = _PatientProfile;
-
+@JsonSerializable()
+class const PatientProfile({
+  required final int id,
+  required final String name,
+  required final String email,
+  required final String phone,
+  final String? address,
+  final EmergencyContact? emergencyContact,
+}) with _$PatientProfile {
   factory fromJson(Map<String, Object?> json) => _$PatientProfileFromJson(json);
+
+  Map<String, Object?> toJson() => _$PatientProfileToJson(this);
 }

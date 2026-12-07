@@ -6,13 +6,13 @@ part of 'message_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_MessageResponse _$MessageResponseFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('_MessageResponse', json, ($checkedConvert) {
-      final val = _MessageResponse(
+MessageResponse _$MessageResponseFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('MessageResponse', json, ($checkedConvert) {
+      final val = MessageResponse(
         message: $checkedConvert('message', (v) => v as String),
       );
       return val;
     });
 
-Map<String, dynamic> _$MessageResponseToJson(_MessageResponse instance) =>
+Map<String, dynamic> _$MessageResponseToJson(MessageResponse instance) =>
     <String, dynamic>{'message': instance.message};

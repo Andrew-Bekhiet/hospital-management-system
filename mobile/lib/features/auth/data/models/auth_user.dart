@@ -4,9 +4,13 @@ part 'auth_user.freezed.dart';
 part 'auth_user.g.dart';
 
 @freezed
-abstract class AuthUser with _$AuthUser {
-  const factory({required int id, required String name, required String role}) =
-      _AuthUser;
-
+@JsonSerializable()
+class const AuthUser({
+  required final int id,
+  required final String name,
+  required final String role,
+}) with _$AuthUser {
   factory fromJson(Map<String, Object?> json) => _$AuthUserFromJson(json);
+
+  Map<String, Object?> toJson() => _$AuthUserToJson(this);
 }

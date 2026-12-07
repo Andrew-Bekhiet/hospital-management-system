@@ -4,13 +4,14 @@ part 'emergency_contact.freezed.dart';
 part 'emergency_contact.g.dart';
 
 @freezed
-abstract class EmergencyContact with _$EmergencyContact {
-  const factory({
-    required String name,
-    required String relationship,
-    required String phone,
-  }) = _EmergencyContact;
-
+@JsonSerializable()
+class const EmergencyContact({
+  required final String name,
+  required final String relationship,
+  required final String phone,
+}) with _$EmergencyContact {
   factory fromJson(Map<String, Object?> json) =>
       _$EmergencyContactFromJson(json);
+
+  Map<String, Object?> toJson() => _$EmergencyContactToJson(this);
 }

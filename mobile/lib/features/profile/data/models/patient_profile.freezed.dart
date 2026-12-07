@@ -16,15 +16,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PatientProfile {
 
- int get id; String get name; String get email; String get phone; String? get address; EmergencyContact? get emergencyContact;
+
 /// Create a copy of PatientProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $PatientProfileCopyWith<PatientProfile> get copyWith => _$PatientProfileCopyWithImpl<PatientProfile>(this as PatientProfile, _$identity);
 
-  /// Serializes this PatientProfile to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -112,11 +110,10 @@ extension PatientProfilePatterns on PatientProfile {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PatientProfile value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _PatientProfile() when $default != null:
-return $default(_that);case _:
+case _:
   return orElse();
 
 }
@@ -134,11 +131,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PatientProfile value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(){
 final _that = this;
 switch (_that) {
-case _PatientProfile():
-return $default(_that);case _:
+case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -155,11 +151,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PatientProfile value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(){
 final _that = this;
 switch (_that) {
-case _PatientProfile() when $default != null:
-return $default(_that);case _:
+case _:
   return null;
 
 }
@@ -176,10 +171,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String email,  String phone,  String? address,  EmergencyContact? emergencyContact)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _PatientProfile() when $default != null:
-return $default(_that.id,_that.name,_that.email,_that.phone,_that.address,_that.emergencyContact);case _:
+case _:
   return orElse();
 
 }
@@ -197,10 +191,9 @@ return $default(_that.id,_that.name,_that.email,_that.phone,_that.address,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String email,  String phone,  String? address,  EmergencyContact? emergencyContact)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>() {final _that = this;
 switch (_that) {
-case _PatientProfile():
-return $default(_that.id,_that.name,_that.email,_that.phone,_that.address,_that.emergencyContact);case _:
+case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,108 +210,14 @@ return $default(_that.id,_that.name,_that.email,_that.phone,_that.address,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String email,  String phone,  String? address,  EmergencyContact? emergencyContact)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>() {final _that = this;
 switch (_that) {
-case _PatientProfile() when $default != null:
-return $default(_that.id,_that.name,_that.email,_that.phone,_that.address,_that.emergencyContact);case _:
+case _:
   return null;
 
 }
 }
 
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _PatientProfile implements PatientProfile {
-  const _PatientProfile({required this.id, required this.name, required this.email, required this.phone, this.address, this.emergencyContact});
-  factory _PatientProfile.fromJson(Map<String, dynamic> json) => _$PatientProfileFromJson(json);
-
-@override final  int id;
-@override final  String name;
-@override final  String email;
-@override final  String phone;
-@override final  String? address;
-@override final  EmergencyContact? emergencyContact;
-
-/// Create a copy of PatientProfile
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$PatientProfileCopyWith<_PatientProfile> get copyWith => __$PatientProfileCopyWithImpl<_PatientProfile>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$PatientProfileToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PatientProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.address, address) || other.address == address)&&(identical(other.emergencyContact, emergencyContact) || other.emergencyContact == emergencyContact));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-    return Object.hash(runtimeType,id,name,email,phone,address,emergencyContact);
-}
-
-@override
-String toString() {
-    return 'PatientProfile(id: $id, name: $name, email: $email, phone: $phone, address: $address, emergencyContact: $emergencyContact)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$PatientProfileCopyWith<$Res> implements $PatientProfileCopyWith<$Res> {
-  factory _$PatientProfileCopyWith(_PatientProfile value, $Res Function(_PatientProfile) _then) = __$PatientProfileCopyWithImpl;
-@override @useResult
-$Res call({
- int id, String name, String email, String phone, String? address, EmergencyContact? emergencyContact
-});
-
-
-@override $EmergencyContactCopyWith<$Res>? get emergencyContact;
-
-}
-/// @nodoc
-class __$PatientProfileCopyWithImpl<$Res>
-    implements _$PatientProfileCopyWith<$Res> {
-  __$PatientProfileCopyWithImpl(this._self, this._then);
-
-  final _PatientProfile _self;
-  final $Res Function(_PatientProfile) _then;
-
-/// Create a copy of PatientProfile
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? email = null,Object? phone = null,Object? address = freezed,Object? emergencyContact = freezed,}) {
-  return _then(_PatientProfile(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
-as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
-as String?,emergencyContact: freezed == emergencyContact ? _self.emergencyContact : emergencyContact // ignore: cast_nullable_to_non_nullable
-as EmergencyContact?,
-  ));
-}
-
-/// Create a copy of PatientProfile
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$EmergencyContactCopyWith<$Res>? get emergencyContact {
-    if (_self.emergencyContact == null) {
-    return null;
-  }
-
-  return $EmergencyContactCopyWith<$Res>(_self.emergencyContact!, (value) {
-    return _then(_self.copyWith(emergencyContact: value));
-  });
-}
 }
 
 // dart format on

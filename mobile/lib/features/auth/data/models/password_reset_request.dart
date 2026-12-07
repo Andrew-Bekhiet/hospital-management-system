@@ -4,9 +4,11 @@ part 'password_reset_request.freezed.dart';
 part 'password_reset_request.g.dart';
 
 @freezed
-abstract class PasswordResetRequest with _$PasswordResetRequest {
-  const factory({required String email}) = _PasswordResetRequest;
-
+@JsonSerializable()
+class const PasswordResetRequest({required final String email})
+    with _$PasswordResetRequest {
   factory fromJson(Map<String, Object?> json) =>
       _$PasswordResetRequestFromJson(json);
+
+  Map<String, Object?> toJson() => _$PasswordResetRequestToJson(this);
 }

@@ -16,15 +16,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthResponse {
 
- String get accessToken; AuthUser get user;
+
 /// Create a copy of AuthResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $AuthResponseCopyWith<AuthResponse> get copyWith => _$AuthResponseCopyWithImpl<AuthResponse>(this as AuthResponse, _$identity);
 
-  /// Serializes this AuthResponse to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -105,11 +103,10 @@ extension AuthResponsePatterns on AuthResponse {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuthResponse value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _AuthResponse() when $default != null:
-return $default(_that);case _:
+case _:
   return orElse();
 
 }
@@ -127,11 +124,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuthResponse value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(){
 final _that = this;
 switch (_that) {
-case _AuthResponse():
-return $default(_that);case _:
+case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -148,11 +144,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuthResponse value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(){
 final _that = this;
 switch (_that) {
-case _AuthResponse() when $default != null:
-return $default(_that);case _:
+case _:
   return null;
 
 }
@@ -169,10 +164,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  AuthUser user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _AuthResponse() when $default != null:
-return $default(_that.accessToken,_that.user);case _:
+case _:
   return orElse();
 
 }
@@ -190,10 +184,9 @@ return $default(_that.accessToken,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  AuthUser user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>() {final _that = this;
 switch (_that) {
-case _AuthResponse():
-return $default(_that.accessToken,_that.user);case _:
+case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -210,97 +203,14 @@ return $default(_that.accessToken,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  AuthUser user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>() {final _that = this;
 switch (_that) {
-case _AuthResponse() when $default != null:
-return $default(_that.accessToken,_that.user);case _:
+case _:
   return null;
 
 }
 }
 
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _AuthResponse implements AuthResponse {
-  const _AuthResponse({required this.accessToken, required this.user});
-  factory _AuthResponse.fromJson(Map<String, dynamic> json) => _$AuthResponseFromJson(json);
-
-@override final  String accessToken;
-@override final  AuthUser user;
-
-/// Create a copy of AuthResponse
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$AuthResponseCopyWith<_AuthResponse> get copyWith => __$AuthResponseCopyWithImpl<_AuthResponse>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$AuthResponseToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.user, user) || other.user == user));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-    return Object.hash(runtimeType,accessToken,user);
-}
-
-@override
-String toString() {
-    return 'AuthResponse(accessToken: $accessToken, user: $user)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$AuthResponseCopyWith<$Res> implements $AuthResponseCopyWith<$Res> {
-  factory _$AuthResponseCopyWith(_AuthResponse value, $Res Function(_AuthResponse) _then) = __$AuthResponseCopyWithImpl;
-@override @useResult
-$Res call({
- String accessToken, AuthUser user
-});
-
-
-@override $AuthUserCopyWith<$Res> get user;
-
-}
-/// @nodoc
-class __$AuthResponseCopyWithImpl<$Res>
-    implements _$AuthResponseCopyWith<$Res> {
-  __$AuthResponseCopyWithImpl(this._self, this._then);
-
-  final _AuthResponse _self;
-  final $Res Function(_AuthResponse) _then;
-
-/// Create a copy of AuthResponse
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? user = null,}) {
-  return _then(_AuthResponse(
-accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as AuthUser,
-  ));
-}
-
-/// Create a copy of AuthResponse
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$AuthUserCopyWith<$Res> get user {
-  
-  return $AuthUserCopyWith<$Res>(_self.user, (value) {
-    return _then(_self.copyWith(user: value));
-  });
-}
 }
 
 // dart format on

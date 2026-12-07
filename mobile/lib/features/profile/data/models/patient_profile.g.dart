@@ -6,9 +6,9 @@ part of 'patient_profile.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_PatientProfile _$PatientProfileFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('_PatientProfile', json, ($checkedConvert) {
-      final val = _PatientProfile(
+PatientProfile _$PatientProfileFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('PatientProfile', json, ($checkedConvert) {
+      final val = PatientProfile(
         id: $checkedConvert('id', (v) => (v as num).toInt()),
         name: $checkedConvert('name', (v) => v as String),
         email: $checkedConvert('email', (v) => v as String),
@@ -24,7 +24,7 @@ _PatientProfile _$PatientProfileFromJson(Map<String, dynamic> json) =>
       return val;
     }, fieldKeyMap: const {'emergencyContact': 'emergency_contact'});
 
-Map<String, dynamic> _$PatientProfileToJson(_PatientProfile instance) =>
+Map<String, dynamic> _$PatientProfileToJson(PatientProfile instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
