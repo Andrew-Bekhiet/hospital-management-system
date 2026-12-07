@@ -128,4 +128,13 @@ void main() {
       ),
     );
   });
+
+  test('a body that is not a JSON object becomes ApiException', () async {
+    final dio = dioWith(ScriptedAdapter(200, [1, 2, 3]));
+
+    await expectLater(
+      guardApiCall(() => dio.get<Map<String, Object?>>('/patients/me')),
+      throwsA(isA<ApiException>()),
+    );
+  });
 }
