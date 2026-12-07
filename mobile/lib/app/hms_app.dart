@@ -1,7 +1,13 @@
+import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/app/app_dependencies.dart';
 import 'package:hms_mobile/app/app_router.dart';
+import 'package:hms_mobile/core/session/session.dart';
 import 'package:hms_mobile/core/theme/app_theme.dart';
+import 'package:hms_mobile/features/auth/data/auth_api.dart';
+import 'package:hms_mobile/features/auth/data/auth_repository.dart';
+import 'package:hms_mobile/features/profile/data/profile_api.dart';
+import 'package:hms_mobile/features/profile/data/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -29,6 +35,16 @@ class _HmsAppState extends State<HmsApp> {
       providers: [
         Provider.value(value: widget.dependencies.dio),
         ChangeNotifierProvider.value(value: widget.dependencies.session),
+        Provider<AuthRepository>(
+          create: (context) => AuthRepository(
+            AuthApi(context.read<Dio>()),
+            context.read<Session>(),
+          ),
+        ),
+        Provider<ProfileRepository>(
+          create: (context) =>
+              ProfileRepository(ProfileApi(context.read<Dio>())),
+        ),
       ],
       child: MaterialApp.router(
         title: 'HMS',

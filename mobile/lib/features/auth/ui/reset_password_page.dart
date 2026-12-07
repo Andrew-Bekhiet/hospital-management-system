@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/app/app_routes.dart';
 import 'package:hms_mobile/core/ui/submit_section.dart';
+import 'package:hms_mobile/features/auth/data/auth_repository.dart';
 import 'package:hms_mobile/features/auth/state/reset_password_notifier.dart';
-import 'package:hms_mobile/features/auth/ui/read_auth_repository.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/auth_scaffold.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/email_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +14,8 @@ class ResetPasswordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => ResetPasswordNotifier(context.readAuthRepository()),
+      create: (context) =>
+          ResetPasswordNotifier(context.read<AuthRepository>()),
       child: const _ResetPasswordForm(),
     );
   }

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
-import 'package:hms_mobile/features/profile/data/profile_api.dart';
 import 'package:hms_mobile/features/profile/data/profile_repository.dart';
 import 'package:hms_mobile/features/profile/state/profile_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,9 +16,7 @@ class ProfileScope extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) {
-        final controller = ProfileController(
-          ProfileRepository(ProfileApi(context.read<Dio>())),
-        );
+        final controller = ProfileController(context.read<ProfileRepository>());
         unawaited(controller.loadProfile());
         return controller;
       },

@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/app/app_routes.dart';
 import 'package:hms_mobile/core/ui/submit_section.dart';
+import 'package:hms_mobile/features/auth/data/auth_repository.dart';
 import 'package:hms_mobile/features/auth/data/models/login_request.dart';
 import 'package:hms_mobile/features/auth/state/login_notifier.dart';
-import 'package:hms_mobile/features/auth/ui/read_auth_repository.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/auth_scaffold.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/email_field.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/password_field.dart';
@@ -18,7 +18,7 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => LoginNotifier(context.readAuthRepository()),
+      create: (context) => LoginNotifier(context.read<AuthRepository>()),
       child: const _LoginForm(),
     );
   }
