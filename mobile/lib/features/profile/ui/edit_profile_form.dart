@@ -92,6 +92,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
             ProfileTextField(
               controller: _name,
               label: 'Name',
+              icon: Icons.person_outlined,
               errorKey: 'name',
               isRequired: true,
             ),
@@ -100,12 +101,14 @@ class _EditProfileFormState extends State<EditProfileForm> {
               readOnly: true,
               decoration: const InputDecoration(
                 labelText: 'Email',
+                prefixIcon: Icon(Icons.mail_outlined),
                 helperText: 'Your email cannot be changed here.',
               ),
             ),
             ProfileTextField(
               controller: _phone,
               label: 'Phone',
+              icon: Icons.phone_outlined,
               errorKey: 'phone',
               keyboardType: TextInputType.phone,
               isRequired: true,
@@ -113,25 +116,31 @@ class _EditProfileFormState extends State<EditProfileForm> {
             ProfileTextField(
               controller: _address,
               label: 'Address',
+              icon: Icons.home_outlined,
               errorKey: 'address',
             ),
+            const SizedBox(height: 8),
             Text('Emergency contact', style: textTheme.titleMedium),
             ProfileTextField(
               controller: _contactName,
               label: 'Emergency contact name',
+              icon: Icons.person_outlined,
               errorKey: 'emergency_contact.name',
             ),
             ProfileTextField(
               controller: _relationship,
               label: 'Relationship',
+              icon: Icons.family_restroom,
               errorKey: 'emergency_contact.relationship',
             ),
             ProfileTextField(
               controller: _contactPhone,
               label: 'Emergency contact phone',
+              icon: Icons.phone_outlined,
               errorKey: 'emergency_contact.phone',
               keyboardType: TextInputType.phone,
             ),
+            const SizedBox(height: 8),
             SubmitSection(
               label: 'Save',
               isSubmitting: notifier.isSubmitting,

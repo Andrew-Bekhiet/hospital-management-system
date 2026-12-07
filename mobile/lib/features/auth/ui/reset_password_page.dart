@@ -53,6 +53,7 @@ class _ResetPasswordFormState extends State<_ResetPasswordForm> {
     if (confirmation != null) {
       return AuthScaffold(
         title: 'Reset password',
+        subtitle: 'Check your inbox.',
         children: [
           Text(
             confirmation,
@@ -70,12 +71,10 @@ class _ResetPasswordFormState extends State<_ResetPasswordForm> {
       key: _formKey,
       child: AuthScaffold(
         title: 'Reset password',
-        children: [
-          Text(
+        subtitle:
             'Enter the email you registered with and we will send you a '
             'link to choose a new password.',
-            style: textTheme.bodyMedium,
-          ),
+        children: [
           EmailField(controller: _email, errorText: reset.fieldError('email')),
           SubmitSection(
             label: 'Send reset link',

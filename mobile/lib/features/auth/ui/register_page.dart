@@ -64,11 +64,13 @@ class _RegisterFormState extends State<_RegisterForm> {
       child: AutofillGroup(
         child: AuthScaffold(
           title: 'Create account',
+          subtitle: 'Register as a patient to manage your profile.',
           children: [
             TextFormField(
               controller: _name,
               decoration: InputDecoration(
                 labelText: 'Full name',
+                prefixIcon: const Icon(Icons.person_outlined),
                 errorText: registration.fieldError('name'),
               ),
               keyboardType: TextInputType.name,
@@ -85,6 +87,7 @@ class _RegisterFormState extends State<_RegisterForm> {
               controller: _phone,
               decoration: InputDecoration(
                 labelText: 'Phone',
+                prefixIcon: const Icon(Icons.phone_outlined),
                 errorText: registration.fieldError('phone'),
               ),
               keyboardType: TextInputType.phone,

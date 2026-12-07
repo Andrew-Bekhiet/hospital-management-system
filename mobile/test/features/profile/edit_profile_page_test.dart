@@ -55,7 +55,10 @@ void main() {
 
     expect(find.text('No emergency contact yet'), findsOneWidget);
 
-    await tester.tap(find.text('Add emergency contact'));
+    final addContact = find.text('Add emergency contact');
+    await tester.ensureVisible(addContact);
+    await tester.pump();
+    await tester.tap(addContact);
     await tester.pumpAndSettle();
     await enterField(tester, 'Emergency contact name', 'Hany Adel');
     await enterField(tester, 'Relationship', 'Father');

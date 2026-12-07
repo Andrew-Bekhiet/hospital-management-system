@@ -58,6 +58,7 @@ class _LoginFormState extends State<_LoginForm> {
       child: AutofillGroup(
         child: AuthScaffold(
           title: 'Log in',
+          subtitle: 'Welcome back. Log in to see your patient profile.',
           children: [
             EmailField(
               controller: _email,

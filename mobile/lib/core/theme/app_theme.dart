@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 // The full theme (type scale, components) lands in its own issue.
 abstract final class AppTheme {
   static final light = ThemeData(
+    useMaterial3: true,
+    inputDecorationTheme: const InputDecorationThemeData(
+      border: OutlineInputBorder(),
+    ),
     colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3674B5))
         .copyWith(
           primary: const Color(0xFF3674B5),

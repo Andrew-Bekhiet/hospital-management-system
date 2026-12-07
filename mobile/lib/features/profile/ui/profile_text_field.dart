@@ -9,6 +9,7 @@ class ProfileTextField extends StatelessWidget {
   const new({
     required this.controller,
     required this.label,
+    required this.icon,
     required this.errorKey,
     this.keyboardType,
     this.isRequired = false,
@@ -17,6 +18,7 @@ class ProfileTextField extends StatelessWidget {
 
   final TextEditingController controller;
   final String label;
+  final IconData icon;
   final String errorKey;
   final TextInputType? keyboardType;
   final bool isRequired;
@@ -29,7 +31,11 @@ class ProfileTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      decoration: InputDecoration(labelText: label, errorText: apiError),
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        errorText: apiError,
+      ),
       validator: isRequired ? requireValue('$label is required.') : null,
     );
   }
