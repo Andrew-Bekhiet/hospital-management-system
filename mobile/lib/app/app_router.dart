@@ -12,11 +12,11 @@ GoRouter createAppRouter(Session session) => GoRouter(
   initialLocation: AppRoutes.profile,
   refreshListenable: session,
   redirect: (context, state) {
-    final isSignedOutRoute = AppRoutes.signedOut.contains(
+    final isLoggedOutRoute = AppRoutes.loggedOutRoutes.contains(
       state.matchedLocation,
     );
-    if (!session.isSignedIn && !isSignedOutRoute) return AppRoutes.login;
-    if (session.isSignedIn && isSignedOutRoute) return AppRoutes.profile;
+    if (!session.isLoggedIn && !isLoggedOutRoute) return AppRoutes.login;
+    if (session.isLoggedIn && isLoggedOutRoute) return AppRoutes.profile;
     return null;
   },
   routes: [

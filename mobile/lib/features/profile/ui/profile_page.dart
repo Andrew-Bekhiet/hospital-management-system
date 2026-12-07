@@ -25,7 +25,7 @@ class ProfilePage extends StatelessWidget {
           IconButton(
             tooltip: 'Log out',
             icon: const Icon(Icons.logout),
-            onPressed: () => context.read<Session>().signOut(),
+            onPressed: () => context.read<Session>().logOut(),
           ),
         ],
       ),

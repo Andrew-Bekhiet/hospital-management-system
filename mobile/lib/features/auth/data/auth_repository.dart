@@ -13,12 +13,12 @@ class AuthRepository {
 
   Future<void> register(RegisterRequest request) async {
     final response = await guardApiCall(() => _api.register(request));
-    await _session.signIn(response.accessToken);
+    await _session.logIn(response.accessToken);
   }
 
   Future<void> logIn(LoginRequest request) async {
     final response = await guardApiCall(() => _api.logIn(request));
-    await _session.signIn(response.accessToken);
+    await _session.logIn(response.accessToken);
   }
 
   /// Returns the API's confirmation, which is the same whether or not an

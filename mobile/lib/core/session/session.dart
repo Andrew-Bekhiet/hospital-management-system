@@ -5,27 +5,27 @@ class Session extends ChangeNotifier {
   new(this._tokens);
 
   final TokenStore _tokens;
-  bool _isSignedIn = false;
+  bool _isLoggedIn = false;
 
-  bool get isSignedIn => _isSignedIn;
+  bool get isLoggedIn => _isLoggedIn;
 
   Future<void> restore() async {
-    _setSignedIn(await _tokens.read() != null);
+    _setLoggedIn(await _tokens.read() != null);
   }
 
-  Future<void> signIn(String accessToken) async {
+  Future<void> logIn(String accessToken) async {
     await _tokens.save(accessToken);
-    _setSignedIn(true);
+    _setLoggedIn(true);
   }
 
-  Future<void> signOut() async {
+  Future<void> logOut() async {
     await _tokens.clear();
-    _setSignedIn(false);
+    _setLoggedIn(false);
   }
 
-  void _setSignedIn(bool value) {
-    if (_isSignedIn == value) return;
-    _isSignedIn = value;
+  void _setLoggedIn(bool value) {
+    if (_isLoggedIn == value) return;
+    _isLoggedIn = value;
     notifyListeners();
   }
 }

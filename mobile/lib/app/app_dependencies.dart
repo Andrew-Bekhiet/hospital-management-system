@@ -22,7 +22,7 @@ class AppDependencies {
       baseUrl: AppConfig.apiBaseUrl,
       tokenStore: tokens,
       adapter: adapter ?? _defaultAdapter(),
-      onUnauthorized: () => unawaited(session.signOut()),
+      onUnauthorized: () => unawaited(session.logOut()),
     );
     return AppDependencies(session: session, dio: dio);
   }

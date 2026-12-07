@@ -28,7 +28,7 @@ abstract class FormSubmission extends ChangeNotifier {
       _fieldErrors = error.fieldErrors;
     } finally {
       _isSubmitting = false;
-      // A successful sign-in makes the router drop this screen, and with it
+      // A successful login makes the router drop this screen, and with it
       // this notifier, before send() returns.
       if (!_isDisposed) notifyListeners();
     }

@@ -6,12 +6,12 @@ import 'package:hms_mobile/core/storage/token_store.dart';
 void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
-  test('signing in keeps the token in secure storage', () async {
+  test('logging in keeps the token in secure storage', () async {
     final session = Session(TokenStore());
 
-    await session.signIn('token-123');
+    await session.logIn('token-123');
 
-    expect(session.isSignedIn, isTrue);
+    expect(session.isLoggedIn, isTrue);
     expect(await TokenStore().read(), 'token-123');
   });
 
@@ -21,16 +21,16 @@ void main() {
 
     await session.restore();
 
-    expect(session.isSignedIn, isTrue);
+    expect(session.isLoggedIn, isTrue);
   });
 
-  test('signing out forgets the token', () async {
+  test('logging out forgets the token', () async {
     final session = Session(TokenStore());
-    await session.signIn('token-123');
+    await session.logIn('token-123');
 
-    await session.signOut();
+    await session.logOut();
 
-    expect(session.isSignedIn, isFalse);
+    expect(session.isLoggedIn, isFalse);
     expect(await TokenStore().read(), isNull);
   });
 }
