@@ -3,6 +3,7 @@ abstract final class AppRoutes {
   static const register = '/register';
   static const resetPassword = '/reset-password';
   static const profile = '/profile';
+  static const editProfile = '/profile/edit';
 
   static const Set<String> signedOut = {login, register, resetPassword};
 }
