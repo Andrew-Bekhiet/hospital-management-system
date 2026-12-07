@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The API's error message above a submit button that shows progress and
-/// ignores taps while the request is in flight.
 class SubmitSection extends StatelessWidget {
   const new({
     required this.label,

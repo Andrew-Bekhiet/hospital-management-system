@@ -1,4 +1,4 @@
-import 'package:hms_mobile/features/auth/ui/auth_validators.dart';
+import 'package:hms_mobile/core/ui/form_validators.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PasswordField extends StatelessWidget {

@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hms_mobile/core/networking/api_exception.dart';
 
-/// Submitting state and API errors shared by the auth screens.
 abstract class FormSubmission extends ChangeNotifier {
   bool _isSubmitting = false;
   bool _isDisposed = false;

@@ -1,11 +1,11 @@
+import 'package:hms_mobile/core/ui/form_validators.dart';
+import 'package:hms_mobile/core/ui/submit_section.dart';
 import 'package:hms_mobile/features/auth/data/models/register_request.dart';
 import 'package:hms_mobile/features/auth/state/register_notifier.dart';
-import 'package:hms_mobile/features/auth/ui/auth_validators.dart';
 import 'package:hms_mobile/features/auth/ui/read_auth_repository.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/auth_scaffold.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/email_field.dart';
 import 'package:hms_mobile/features/auth/ui/widgets/password_field.dart';
-import 'package:hms_mobile/features/auth/ui/widgets/submit_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 

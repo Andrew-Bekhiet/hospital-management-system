@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The app bar and centred, scrollable column every auth screen sits in.
 class AuthScaffold extends StatelessWidget {
   const new({required this.title, required this.children, super.key});
 
