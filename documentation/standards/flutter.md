@@ -6,7 +6,8 @@ Extends `clean-code.md`. `very_good_analysis` enforces most of it; `dart analyze
 
 ```
 lib/
-  core/        networking, theme, shared widgets, constants
+  app/         root widget, router, dependency wiring, mock route list
+  core/        networking, theme, constants, state/ and ui/ (shared form state and widgets)
   features/
     <feature>/ data/ (API calls, models), state/ (ChangeNotifier), ui/ (screens, widgets)
   main.dart
@@ -17,8 +18,9 @@ lib/
 - Widgets are classes. A method that returns a widget becomes a `StatelessWidget`.
 - Colors come from `Theme.of(context).colorScheme`, text styles from `TextTheme.of(context)`. No hard-coded colors or inline `TextStyle`.
 - State lives in a `ChangeNotifier` exposed with Provider; screens read it with `context.watch` / `context.read`. Screens hold no HTTP calls.
-- All HTTP goes through the shared client in `core/networking`, which attaches the token from secure storage and turns error responses into one exception type.
-- API models use `json_serializable`: annotate the class with `@JsonSerializable()`, add `part '<file>.g.dart';` and a `factory fromJson(Map<String, Object?> json) => _$<Class>FromJson(json);`. Never hand-write `json['...']` parsing.
+- All HTTP goes through the one `Dio` from `createApiDio` in `core/networking`, which attaches the token from secure storage and turns every failure into `ApiException`. Each feature declares its endpoints as a retrofit interface (`data/<feature>_api.dart`) built on that `Dio`, wrapped by a repository the state layer calls.
+- API models are freezed classes with a primary constructor, and json_serializable handles JSON: `@freezed @JsonSerializable() class const X({required final String name, ...}) with _$X { factory fromJson(Map<String, Object?> json) => _$XFromJson(json); Map<String, Object?> toJson() => _$XToJson(this); }`, plus `part '<file>.freezed.dart';` and `part '<file>.g.dart';`. Freezed generates `==`, `hashCode`, `toString` and `copyWith`. In this form it does not generate JSON, hence the explicit `@JsonSerializable()` and `toJson`. Never hand-write `json['...']` parsing.
+- Until an endpoint exists, its feature adds `MockRoute`s in `data/mock/` and lists them in `app/mock_api.dart`. The mock backend answers below dio's interceptors, so the app runs the real client. `--dart-define=MOCK_API=false` switches to the real backend.
 - Dart fields are camelCase; `build.yaml` maps them to the API's snake_case keys. Use `@JsonKey(name: ...)` only when a key breaks that rule.
-- After changing a model, run `dart run build_runner build` and commit the `.g.dart` file with it. CI fails when generated code is stale.
+- After changing a model, run `dart run build_runner build` and commit the `.g.dart` and `.freezed.dart` files with it. CI fails when generated code is stale.
 - Fix a lint rather than silence it. An `// ignore:` needs a comment on the line above saying why the rule is wrong there.

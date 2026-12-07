@@ -2,7 +2,7 @@
 
 Student project, demo on Monday 14 December 2026. Three clients of one backend:
 
-- `mobile/`: Flutter patient app (Provider, http, flutter_secure_storage).
+- `mobile/`: Flutter patient app (Provider, dio + retrofit, freezed, go_router, flutter_secure_storage).
 - `website/`: staff website, plain HTML/CSS/JavaScript ES modules. No framework, no bundler.
 - `backend/`: REST API under `/api/v1/`; framework chosen on day 1 (see `backend/README.md`).
 - `documentation/`: API contract, permission matrix, diagrams, report.
@@ -28,7 +28,7 @@ Read the standard for the stack you are touching before writing code in it:
 
 ## Checks (CI runs the same ones)
 
-- Flutter, from `mobile/`: `dart run build_runner build` (then commit any changed `.g.dart`), `dart format --set-exit-if-changed .`, `dart analyze --fatal-infos`, `flutter test`
+- Flutter, from `mobile/`: `dart run build_runner build` (then commit any changed `.g.dart` / `.freezed.dart`), `dart format --set-exit-if-changed .`, `dart analyze --fatal-infos`, `flutter test`
 - Website, from `website/`: `npm ci`, then `npm run lint`
 
 Done means these pass, the change was seen working in the app or browser, and the PR links its Linear issue.
