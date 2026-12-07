@@ -1,9 +1,4 @@
-import 'dart:async';
-
-import 'package:dio/dio.dart';
 import 'package:hms_mobile/core/session/session.dart';
-import 'package:hms_mobile/features/profile/data/profile_api.dart';
-import 'package:hms_mobile/features/profile/data/profile_repository.dart';
 import 'package:hms_mobile/features/profile/state/profile_controller.dart';
 import 'package:hms_mobile/features/profile/state/profile_load.dart';
 import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
@@ -13,24 +8,6 @@ import 'package:provider/provider.dart';
 
 class ProfilePage extends StatelessWidget {
   const new({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) {
-        final controller = ProfileController(
-          ProfileRepository(ProfileApi(context.read<Dio>())),
-        );
-        unawaited(controller.loadProfile());
-        return controller;
-      },
-      child: const _ProfileView(),
-    );
-  }
-}
-
-class _ProfileView extends StatelessWidget {
-  const new();
 
   @override
   Widget build(BuildContext context) {

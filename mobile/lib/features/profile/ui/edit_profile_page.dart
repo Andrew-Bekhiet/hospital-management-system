@@ -9,30 +9,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class EditProfilePage extends StatelessWidget {
-  const new({required this.controller, super.key});
+  const new({super.key});
 
-  final ProfileController controller;
-
-  /// The edit route is a sibling of the profile page in the navigator, not a
-  /// descendant, so the profile page's controller travels as the route extra.
   static void open(BuildContext context) {
-    final controller = context.read<ProfileController>()..discardSaveErrors();
-    unawaited(context.push(AppRoutes.editProfile, extra: controller));
+    context.read<ProfileController>().discardSaveErrors();
+    unawaited(context.push(AppRoutes.editProfile));
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: controller,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Edit profile')),
-        body: switch (controller.load) {
-          ProfileLoaded(:final profile) => EditProfileForm(initial: profile),
-          ProfileLoading() || ProfileLoadFailed() => const Center(
-            child: CircularProgressIndicator(),
-          ),
-        },
-      ),
+    final controller = context.watch<ProfileController>();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit profile')),
+      body: switch (controller.load) {
+        ProfileLoaded(:final profile) => EditProfileForm(initial: profile),
+        ProfileLoading() ||
+        ProfileLoadFailed() => const Center(child: CircularProgressIndicator()),
+      },
     );
   }
 }

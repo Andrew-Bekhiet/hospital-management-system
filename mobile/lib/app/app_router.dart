@@ -4,9 +4,9 @@ import 'package:hms_mobile/core/session/session.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
 import 'package:hms_mobile/features/auth/ui/register_page.dart';
 import 'package:hms_mobile/features/auth/ui/reset_password_page.dart';
-import 'package:hms_mobile/features/profile/state/profile_controller.dart';
 import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
 import 'package:hms_mobile/features/profile/ui/profile_page.dart';
+import 'package:hms_mobile/features/profile/ui/profile_scope.dart';
 
 GoRouter createAppRouter(Session session) => GoRouter(
   initialLocation: AppRoutes.profile,
@@ -26,16 +26,15 @@ GoRouter createAppRouter(Session session) => GoRouter(
       path: AppRoutes.resetPassword,
       builder: (_, _) => const ResetPasswordPage(),
     ),
-    GoRoute(
-      path: AppRoutes.profile,
-      builder: (_, _) => const ProfilePage(),
+    ShellRoute(
+      builder: (_, _, child) => ProfileScope(child: child),
       routes: [
         GoRoute(
-          path: 'edit',
-          redirect: (_, state) =>
-              state.extra is ProfileController ? null : AppRoutes.profile,
-          builder: (_, state) =>
-              EditProfilePage(controller: state.extra! as ProfileController),
+          path: AppRoutes.profile,
+          builder: (_, _) => const ProfilePage(),
+          routes: [
+            GoRoute(path: 'edit', builder: (_, _) => const EditProfilePage()),
+          ],
         ),
       ],
     ),
