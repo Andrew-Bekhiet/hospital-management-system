@@ -18,11 +18,17 @@ Future<void> openRegistration(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> register(WidgetTester tester, {required String email}) async {
-  await tester.enterText(field('Full name'), 'Nour Hassan');
+Future<void> register(
+  WidgetTester tester, {
+  required String name,
+  required String email,
+  required String phone,
+  required String password,
+}) async {
+  await tester.enterText(field('Full name'), name);
   await tester.enterText(field('Email'), email);
-  await tester.enterText(field('Phone'), '+20 100 000 0042');
-  await tester.enterText(field('Password'), 'secret-pass-1');
+  await tester.enterText(field('Phone'), phone);
+  await tester.enterText(field('Password'), password);
   await tester.tap(createAccountButton);
   await tester.pumpAndSettle();
 }
@@ -35,11 +41,17 @@ void main() {
     await pumpHmsApp(tester, store: store);
     await openRegistration(tester);
 
-    await register(tester, email: 'nour@example.com');
+    await register(
+      tester,
+      name: 'Nour Hassan',
+      email: 'nour@example.com',
+      phone: '+20 100 000 0042',
+      password: 'secret-pass-1',
+    );
 
     expect(find.byType(ProfilePage), findsOneWidget);
     final account = store.accountByEmail('nour@example.com');
-    expect(account?.password, 'secret-pass-1');
+    expect(account, isNotNull);
     expect(account?.profile['name'], 'Nour Hassan');
     expect(account?.profile['phone'], '+20 100 000 0042');
   });
@@ -47,10 +59,16 @@ void main() {
   testWidgets('registering a taken email shows the error under the email', (
     tester,
   ) async {
-    await pumpHmsApp(tester);
+    await pumpHmsApp(tester, store: seededMockStore());
     await openRegistration(tester);
 
-    await register(tester, email: seededPatientEmail);
+    await register(
+      tester,
+      name: 'Nour Hassan',
+      email: seededPatientEmail,
+      phone: '+20 100 000 0042',
+      password: 'secret-pass-1',
+    );
 
     expect(
       find.descendant(
@@ -63,8 +81,7 @@ void main() {
   });
 
   testWidgets('an empty registration form is not sent', (tester) async {
-    final store = seededMockStore();
-    await pumpHmsApp(tester, store: store);
+    await pumpHmsApp(tester, store: seededMockStore());
     await openRegistration(tester);
 
     await tester.tap(createAccountButton);

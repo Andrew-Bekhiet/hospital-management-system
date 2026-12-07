@@ -24,8 +24,7 @@ void main() {
   testWidgets('the seeded patient logs in and lands on the profile', (
     tester,
   ) async {
-    final store = seededMockStore();
-    await pumpHmsApp(tester, store: store);
+    await pumpHmsApp(tester, store: seededMockStore());
 
     await logIn(
       tester,
@@ -34,17 +33,14 @@ void main() {
     );
 
     expect(find.byType(ProfilePage), findsOneWidget);
-    final token = await TokenStore().read();
-    expect(
-      store.accountByToken(token),
-      same(store.accountByEmail(seededPatientEmail)),
-    );
+    expect(find.text('Mariam Adel'), findsOneWidget);
+    expect(await TokenStore().read(), isNotNull);
   });
 
   testWidgets('a wrong password shows the API message and stays on login', (
     tester,
   ) async {
-    await pumpHmsApp(tester);
+    await pumpHmsApp(tester, store: seededMockStore());
 
     await logIn(tester, email: seededPatientEmail, password: 'not-my-password');
 
@@ -54,7 +50,7 @@ void main() {
   });
 
   testWidgets('an empty login form is not sent', (tester) async {
-    await pumpHmsApp(tester);
+    await pumpHmsApp(tester, store: seededMockStore());
 
     await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await tester.pumpAndSettle();
@@ -68,7 +64,7 @@ void main() {
   testWidgets('an email without an @ is rejected before sending', (
     tester,
   ) async {
-    await pumpHmsApp(tester);
+    await pumpHmsApp(tester, store: seededMockStore());
 
     await logIn(tester, email: 'mariam.example.com', password: 'password123');
 

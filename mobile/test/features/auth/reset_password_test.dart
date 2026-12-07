@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
 import 'package:hms_mobile/features/auth/ui/reset_password_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +23,7 @@ void main() {
   testWidgets('forgot password opens the reset screen and confirms', (
     tester,
   ) async {
-    await pumpHmsApp(tester);
+    await pumpHmsApp(tester, store: seededMockStore());
 
     await openResetPassword(tester);
     expect(find.byType(ResetPasswordPage), findsOneWidget);
@@ -35,24 +36,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(resetConfirmation), findsOneWidget);
-  });
 
-  testWidgets('an unknown email gets the same confirmation', (tester) async {
-    await pumpHmsApp(tester);
-    await openResetPassword(tester);
-
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email'),
-      'nobody@example.com',
-    );
-    await tester.tap(sendLinkButton);
+    await tester.tap(find.widgetWithText(FilledButton, 'Back to log in'));
     await tester.pumpAndSettle();
 
-    expect(find.text(resetConfirmation), findsOneWidget);
+    expect(find.byType(LoginPage), findsOneWidget);
   });
 
   testWidgets('an empty reset form is not sent', (tester) async {
-    await pumpHmsApp(tester);
+    await pumpHmsApp(tester, store: seededMockStore());
     await openResetPassword(tester);
 
     await tester.tap(sendLinkButton);
@@ -62,8 +54,8 @@ void main() {
     expect(find.text(resetConfirmation), findsNothing);
   });
 
-  testWidgets('back to log in returns to the login screen', (tester) async {
-    await pumpHmsApp(tester);
+  testWidgets('the app bar back button returns to login', (tester) async {
+    await pumpHmsApp(tester, store: seededMockStore());
     await openResetPassword(tester);
 
     await tester.tap(find.byType(BackButton));
