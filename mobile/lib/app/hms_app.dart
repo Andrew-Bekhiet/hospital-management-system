@@ -48,7 +48,8 @@ class _HmsAppState extends State<HmsApp> {
       ],
       child: MaterialApp.router(
         title: 'HMS',
-        theme: AppTheme.light,
+        theme: AppTheme.lightMode,
+        darkTheme: AppTheme.darkMode,
         routerConfig: _router,
       ),
     );
