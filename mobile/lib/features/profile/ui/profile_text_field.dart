@@ -1,4 +1,5 @@
-import 'package:hms_mobile/features/profile/state/profile_controller.dart';
+import 'package:hms_mobile/core/ui/form_validators.dart';
+import 'package:hms_mobile/features/profile/state/edit_profile_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -22,20 +23,14 @@ class ProfileTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final apiErrors = context.select<ProfileController, List<String>?>(
-      (profile) => profile.fieldErrors[errorKey],
+    final apiError = context.select<EditProfileNotifier, String?>(
+      (notifier) => notifier.fieldError(errorKey),
     );
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      decoration: InputDecoration(
-        labelText: label,
-        errorText: apiErrors?.join('\n'),
-      ),
-      validator: isRequired ? _requireText : null,
+      decoration: InputDecoration(labelText: label, errorText: apiError),
+      validator: isRequired ? requireValue('$label is required.') : null,
     );
   }
-
-  String? _requireText(String? value) =>
-      (value ?? '').trim().isEmpty ? '$label is required.' : null;
 }

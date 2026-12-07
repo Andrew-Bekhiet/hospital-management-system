@@ -1,7 +1,10 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
+import 'package:hms_mobile/app/app_routes.dart';
 import 'package:hms_mobile/core/session/session.dart';
-import 'package:hms_mobile/features/profile/state/profile_controller.dart';
-import 'package:hms_mobile/features/profile/state/profile_load.dart';
-import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
+import 'package:hms_mobile/features/profile/state/profile_notifier.dart';
+import 'package:hms_mobile/features/profile/state/profile_state.dart';
 import 'package:hms_mobile/features/profile/ui/profile_details.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -11,16 +14,17 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<ProfileController>();
+    final notifier = context.watch<ProfileNotifier>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('My profile'),
         actions: [
-          if (controller.load is ProfileLoaded)
+          if (notifier.state is ProfileLoaded)
             IconButton(
               tooltip: 'Edit',
               icon: const Icon(Icons.edit_outlined),
-              onPressed: () => EditProfilePage.open(context),
+              onPressed: () =>
+                  unawaited(context.push<void>(AppRoutes.editProfile)),
             ),
           IconButton(
             tooltip: 'Log out',
@@ -29,7 +33,7 @@ class ProfilePage extends StatelessWidget {
           ),
         ],
       ),
-      body: switch (controller.load) {
+      body: switch (notifier.state) {
         ProfileLoading() => const Center(child: CircularProgressIndicator()),
         ProfileLoadFailed(:final message) => Center(
           child: Padding(
@@ -44,7 +48,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: controller.loadProfile,
+                  onPressed: notifier.loadProfile,
                   child: const Text('Try again'),
                 ),
               ],

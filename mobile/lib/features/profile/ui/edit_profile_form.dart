@@ -1,8 +1,9 @@
 import 'package:go_router/go_router.dart';
+import 'package:hms_mobile/core/ui/submit_section.dart';
 import 'package:hms_mobile/features/profile/data/emergency_contact.dart';
 import 'package:hms_mobile/features/profile/data/patient_profile.dart';
 import 'package:hms_mobile/features/profile/data/profile_update.dart';
-import 'package:hms_mobile/features/profile/state/profile_controller.dart';
+import 'package:hms_mobile/features/profile/state/edit_profile_notifier.dart';
 import 'package:hms_mobile/features/profile/ui/profile_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -48,16 +49,15 @@ class _EditProfileFormState extends State<EditProfileForm> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final isSaved = await context.read<ProfileController>().saveProfile(
-      _buildUpdate(),
-    );
-    if (isSaved && mounted) context.pop();
+    final notifier = context.read<EditProfileNotifier>();
+    await notifier.save(_buildUpdate());
+    if (notifier.hasSaved && mounted) context.pop();
   }
 
   ProfileUpdate _buildUpdate() => ProfileUpdate(
     name: _name.text.trim(),
     phone: _phone.text.trim(),
-    address: _nullIfBlank(_address.text),
+    address: _trimmedOrNull(_address.text),
     emergencyContact: _buildEmergencyContact(),
   );
 
@@ -73,11 +73,12 @@ class _EditProfileFormState extends State<EditProfileForm> {
     );
   }
 
-  String? _nullIfBlank(String text) => text.trim().isEmpty ? null : text.trim();
+  String? _trimmedOrNull(String text) =>
+      text.trim().isEmpty ? null : text.trim();
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<ProfileController>();
+    final notifier = context.watch<EditProfileNotifier>();
     final textTheme = TextTheme.of(context);
     return Form(
       key: _formKey,
@@ -131,21 +132,11 @@ class _EditProfileFormState extends State<EditProfileForm> {
               errorKey: 'emergency_contact.phone',
               keyboardType: TextInputType.phone,
             ),
-            if (controller.saveError case final message?)
-              Text(
-                message,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            FilledButton(
-              onPressed: controller.isSaving ? null : _save,
-              child: controller.isSaving
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Save'),
+            SubmitSection(
+              label: 'Save',
+              isSubmitting: notifier.isSubmitting,
+              errorMessage: notifier.errorMessage,
+              onPressed: _save,
             ),
           ],
         ),

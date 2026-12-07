@@ -1,5 +1,8 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
+import 'package:hms_mobile/app/app_routes.dart';
 import 'package:hms_mobile/features/profile/data/patient_profile.dart';
-import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileDetails extends StatelessWidget {
@@ -34,7 +37,8 @@ class ProfileDetails extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 FilledButton.tonal(
-                  onPressed: () => EditProfilePage.open(context),
+                  onPressed: () =>
+                      unawaited(context.push<void>(AppRoutes.editProfile)),
                   child: const Text('Add emergency contact'),
                 ),
               ],
