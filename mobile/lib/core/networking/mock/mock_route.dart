@@ -26,6 +26,14 @@ class MockResponse {
   const new unauthorized()
     : this(401, const {'message': 'Please log in again.'});
 
+  new validationError(Map<String, List<String>> errors)
+    : this(400, {
+        'message': 'Please correct the highlighted fields.',
+        'errors': errors,
+      });
+
   final int statusCode;
   final Object? body;
 }
+
+bool isBlankField(Object? value) => value is! String || value.trim().isEmpty;

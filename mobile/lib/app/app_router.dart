@@ -33,7 +33,10 @@ GoRouter createAppRouter(Session session) => GoRouter(
           path: AppRoutes.profile,
           builder: (_, _) => const ProfilePage(),
           routes: [
-            GoRoute(path: 'edit', builder: (_, _) => const EditProfilePage()),
+            GoRoute(
+              path: AppRoutes.editProfileSegment,
+              builder: (_, _) => const EditProfilePage(),
+            ),
           ],
         ),
       ],

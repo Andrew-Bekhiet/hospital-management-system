@@ -19,13 +19,13 @@ MockResponse _register(MockRequest request, MockStore store) {
   final missing = {
     for (final MapEntry(key: field, value: message)
         in _requiredRegisterFields.entries)
-      if (_isBlank(body[field])) field: [message],
+      if (isBlankField(body[field])) field: [message],
   };
-  if (missing.isNotEmpty) return _validationError(missing);
+  if (missing.isNotEmpty) return MockResponse.validationError(missing);
 
   final email = body['email']! as String;
   if (store.accountByEmail(email) != null) {
-    return _validationError({
+    return MockResponse.validationError({
       'email': ['An account with this email already exists.'],
     });
   }
@@ -40,7 +40,7 @@ MockResponse _register(MockRequest request, MockStore store) {
       'emergency_contact': null,
     },
   );
-  return _signedIn(account, store);
+  return _issueAuthResponse(account, store);
 }
 
 MockResponse _logIn(MockRequest request, MockStore store) {
@@ -51,7 +51,7 @@ MockResponse _logIn(MockRequest request, MockStore store) {
       'message': 'Email or password is incorrect.',
     });
   }
-  return _signedIn(account, store);
+  return _issueAuthResponse(account, store);
 }
 
 // Answers the same for every email so the screen never reveals whether an
@@ -62,7 +62,7 @@ MockResponse _requestPasswordReset(MockRequest request, MockStore store) =>
           'If an account exists for that email, we have sent a reset link.',
     });
 
-MockResponse _signedIn(MockAccount account, MockStore store) =>
+MockResponse _issueAuthResponse(MockAccount account, MockStore store) =>
     MockResponse(200, {
       'access_token': store.issueToken(account),
       'user': {
@@ -71,10 +71,3 @@ MockResponse _signedIn(MockAccount account, MockStore store) =>
         'role': 'patient',
       },
     });
-
-MockResponse _validationError(Map<String, List<String>> errors) => MockResponse(
-  400,
-  {'message': 'Please correct the highlighted fields.', 'errors': errors},
-);
-
-bool _isBlank(Object? value) => value is! String || value.trim().isEmpty;

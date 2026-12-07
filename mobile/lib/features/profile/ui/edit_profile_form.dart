@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/core/ui/submit_section.dart';
-import 'package:hms_mobile/features/profile/data/emergency_contact.dart';
-import 'package:hms_mobile/features/profile/data/patient_profile.dart';
-import 'package:hms_mobile/features/profile/data/profile_update.dart';
+import 'package:hms_mobile/features/profile/data/models/emergency_contact.dart';
+import 'package:hms_mobile/features/profile/data/models/patient_profile.dart';
+import 'package:hms_mobile/features/profile/data/models/profile_update.dart';
 import 'package:hms_mobile/features/profile/state/edit_profile_notifier.dart';
 import 'package:hms_mobile/features/profile/ui/profile_text_field.dart';
 import 'package:material_ui/material_ui.dart';

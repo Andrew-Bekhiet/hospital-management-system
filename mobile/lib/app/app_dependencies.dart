@@ -21,13 +21,13 @@ class AppDependencies {
     final dio = createApiDio(
       baseUrl: AppConfig.apiBaseUrl,
       tokenStore: tokens,
-      adapter: adapter ?? _defaultAdapter(),
+      adapter: adapter ?? _mockAdapterIfEnabled(),
       onUnauthorized: () => unawaited(session.logOut()),
     );
     return AppDependencies(session: session, dio: dio);
   }
 
-  static HttpClientAdapter? _defaultAdapter() {
+  static HttpClientAdapter? _mockAdapterIfEnabled() {
     if (!AppConfig.useMockApi) return null;
     return MockBackendAdapter(
       routes: mockRoutes,

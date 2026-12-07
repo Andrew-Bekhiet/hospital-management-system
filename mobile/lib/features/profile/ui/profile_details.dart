@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/app/app_routes.dart';
-import 'package:hms_mobile/features/profile/data/patient_profile.dart';
+import 'package:hms_mobile/features/profile/data/models/patient_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileDetails extends StatelessWidget {

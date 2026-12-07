@@ -1,4 +1,4 @@
-import 'package:hms_mobile/features/profile/data/patient_profile.dart';
+import 'package:hms_mobile/features/profile/data/models/patient_profile.dart';
 
 sealed class ProfileState {
   const new();

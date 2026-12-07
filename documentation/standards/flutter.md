@@ -6,7 +6,8 @@ Extends `clean-code.md`. `very_good_analysis` enforces most of it; `dart analyze
 
 ```
 lib/
-  core/        networking, theme, shared widgets, constants
+  app/         root widget, router, dependency wiring, mock route list
+  core/        networking, theme, constants, state/ and ui/ (shared form state and widgets)
   features/
     <feature>/ data/ (API calls, models), state/ (ChangeNotifier), ui/ (screens, widgets)
   main.dart

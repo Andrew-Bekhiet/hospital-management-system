@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:hms_mobile/features/profile/data/emergency_contact.dart';
+import 'package:hms_mobile/features/profile/data/models/emergency_contact.dart';
 
 part 'profile_update.freezed.dart';
 part 'profile_update.g.dart';

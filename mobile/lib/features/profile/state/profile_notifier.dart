@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hms_mobile/core/networking/api_exception.dart';
-import 'package:hms_mobile/features/profile/data/patient_profile.dart';
+import 'package:hms_mobile/features/profile/data/models/patient_profile.dart';
 import 'package:hms_mobile/features/profile/data/profile_repository.dart';
 import 'package:hms_mobile/features/profile/state/profile_state.dart';
 

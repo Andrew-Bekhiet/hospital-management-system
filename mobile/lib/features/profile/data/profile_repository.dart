@@ -1,7 +1,7 @@
 import 'package:hms_mobile/core/networking/guard_api_call.dart';
-import 'package:hms_mobile/features/profile/data/patient_profile.dart';
+import 'package:hms_mobile/features/profile/data/models/patient_profile.dart';
+import 'package:hms_mobile/features/profile/data/models/profile_update.dart';
 import 'package:hms_mobile/features/profile/data/profile_api.dart';
-import 'package:hms_mobile/features/profile/data/profile_update.dart';
 
 class ProfileRepository {
   const new(this._api);

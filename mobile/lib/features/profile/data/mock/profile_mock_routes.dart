@@ -19,10 +19,7 @@ MockResponse _updateProfile(MockRequest request, MockStore store) {
   if (account == null) return const MockResponse.unauthorized();
   final errors = _validate(request.body);
   if (errors.isNotEmpty) {
-    return MockResponse(400, {
-      'message': 'Please correct the highlighted fields.',
-      'errors': errors,
-    });
+    return MockResponse.validationError(errors);
   }
   account.profile = {
     ...account.profile,
@@ -36,13 +33,11 @@ Map<String, List<String>> _validate(Map<String, Object?> body) {
   final contact = body['emergency_contact'];
   final hasContact = contact is Map<String, Object?>;
   return {
-    if (_isBlank(body['name'])) 'name': ['Name is required.'],
-    if (_isBlank(body['phone'])) 'phone': ['Phone is required.'],
-    if (hasContact && _isBlank(contact['name']))
+    if (isBlankField(body['name'])) 'name': ['Name is required.'],
+    if (isBlankField(body['phone'])) 'phone': ['Phone is required.'],
+    if (hasContact && isBlankField(contact['name']))
       'emergency_contact.name': ['Emergency contact name is required.'],
-    if (hasContact && _isBlank(contact['phone']))
+    if (hasContact && isBlankField(contact['phone']))
       'emergency_contact.phone': ['Emergency contact phone is required.'],
   };
 }
-
-bool _isBlank(Object? value) => value is! String || value.trim().isEmpty;

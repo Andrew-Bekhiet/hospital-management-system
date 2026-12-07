@@ -1,8 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenStore {
-  new([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage();
+  new([this._storage = const FlutterSecureStorage()]);
 
   static const _key = 'access_token';
 
