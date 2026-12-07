@@ -6,14 +6,16 @@ class ApiException extends DioException {
   new({
     required super.requestOptions,
     required String message,
-    this.statusCode,
     this.fieldErrors = const {},
     super.response,
     super.type,
+    super.error,
+    super.stackTrace,
   }) : super(message: message);
 
-  final int? statusCode;
   final Map<String, List<String>> fieldErrors;
+
+  int? get statusCode => response?.statusCode;
 
   @override
   String get message => super.message!;

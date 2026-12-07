@@ -19,7 +19,10 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (err.response?.statusCode == 401) _onUnauthorized();
+    final wasTokenRejected =
+        err.response?.statusCode == 401 &&
+        err.requestOptions.headers.containsKey('Authorization');
+    if (wasTokenRejected) _onUnauthorized();
     handler.next(err);
   }
 }

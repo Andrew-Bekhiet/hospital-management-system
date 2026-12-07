@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hms_mobile/core/networking/api_dio.dart';
+import 'package:hms_mobile/core/networking/api_error_response.dart';
 import 'package:hms_mobile/core/networking/api_exception.dart';
+import 'package:hms_mobile/core/networking/guard_api_call.dart';
 import 'package:hms_mobile/core/storage/token_store.dart';
 
 import '../../support/scripted_adapter.dart';
@@ -70,18 +72,60 @@ void main() {
     );
   });
 
-  test('a 401 tells the app the session is over', () async {
-    var unauthorizedCalls = 0;
-    final adapter = ScriptedAdapter(401, {'message': 'Token expired'});
+  test('a rejected token tells the app the session is over', () async {
+    await TokenStore().save('expired-token');
+    var isSessionOver = false;
 
     await expectLater(
       dioWith(
-        adapter,
-        onUnauthorized: () => unauthorizedCalls++,
+        ScriptedAdapter(401, {'message': 'Token expired'}),
+        onUnauthorized: () => isSessionOver = true,
       ).get<Object?>('/patients/me'),
       throwsA(isA<ApiException>()),
     );
 
-    expect(unauthorizedCalls, 1);
+    expect(isSessionOver, isTrue);
+  });
+
+  test(
+    'a 401 without a token, like a wrong password, keeps the session',
+    () async {
+      var isSessionOver = false;
+
+      await expectLater(
+        dioWith(
+          ScriptedAdapter(401, {'message': 'Email or password is incorrect.'}),
+          onUnauthorized: () => isSessionOver = true,
+        ).post<Object?>('/auth/login', data: {}),
+        throwsA(isA<ApiException>()),
+      );
+
+      expect(isSessionOver, isFalse);
+    },
+  );
+
+  test(
+    'an error body of an unexpected shape still becomes ApiException',
+    () async {
+      final adapter = ScriptedAdapter(400, {'errors': 'not a map'});
+
+      await expectLater(
+        dioWith(adapter).post<Object?>('/auth/register', data: {}),
+        throwsA(
+          isA<ApiException>().having((e) => e.statusCode, 'statusCode', 400),
+        ),
+      );
+    },
+  );
+
+  test('a response the app cannot read becomes ApiException', () async {
+    await expectLater(
+      guardApiCall(
+        () async => ApiErrorResponse.fromJson({'errors': 'not a map'}),
+      ),
+      throwsA(
+        isA<ApiException>().having((e) => e.message, 'message', isNotEmpty),
+      ),
+    );
   });
 }

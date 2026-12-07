@@ -1,3 +1,4 @@
+import 'package:hms_mobile/core/networking/guard_api_call.dart';
 import 'package:hms_mobile/features/profile/data/patient_profile.dart';
 import 'package:hms_mobile/features/profile/data/profile_api.dart';
 import 'package:hms_mobile/features/profile/data/profile_update.dart';
@@ -7,8 +8,8 @@ class ProfileRepository {
 
   final ProfileApi _api;
 
-  Future<PatientProfile> fetchProfile() => _api.fetchProfile();
+  Future<PatientProfile> fetchProfile() => guardApiCall(_api.fetchProfile);
 
   Future<PatientProfile> updateProfile(ProfileUpdate update) =>
-      _api.updateProfile(update);
+      guardApiCall(() => _api.updateProfile(update));
 }
