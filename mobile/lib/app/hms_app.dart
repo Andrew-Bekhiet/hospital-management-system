@@ -1,0 +1,40 @@
+import 'package:go_router/go_router.dart';
+import 'package:hms_mobile/app/app_dependencies.dart';
+import 'package:hms_mobile/app/app_router.dart';
+import 'package:hms_mobile/core/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+class HmsApp extends StatefulWidget {
+  const new({required this.dependencies, super.key});
+
+  final AppDependencies dependencies;
+
+  @override
+  State<HmsApp> createState() => _HmsAppState();
+}
+
+class _HmsAppState extends State<HmsApp> {
+  late final GoRouter _router = createAppRouter(widget.dependencies.session);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        Provider.value(value: widget.dependencies.dio),
+        ChangeNotifierProvider.value(value: widget.dependencies.session),
+      ],
+      child: MaterialApp.router(
+        title: 'HMS',
+        theme: AppTheme.light,
+        routerConfig: _router,
+      ),
+    );
+  }
+}
