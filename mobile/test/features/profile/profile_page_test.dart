@@ -18,6 +18,7 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
+    await openTab(tester, 'Profile');
 
     expect(find.text('Salma Fathy'), findsOneWidget);
     expect(find.text(seededPatientEmail), findsOneWidget);
@@ -37,8 +38,9 @@ void main() {
       tester,
       store: store,
       storedToken: issueSeededPatientToken(store),
-      adapter: FlakyAdapter(mockBackendFor(store)),
+      adapter: FlakyAdapter(mockBackendFor(store), path: '/patients/me'),
     );
+    await openTab(tester, 'Profile');
 
     expect(
       find.text(
@@ -77,6 +79,7 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
+    await openTab(tester, 'Profile');
 
     await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();

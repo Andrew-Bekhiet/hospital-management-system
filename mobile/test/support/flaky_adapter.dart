@@ -2,12 +2,14 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-/// Fails the first `failures` requests as if the server were unreachable,
-/// then hands every request to the inner adapter.
+/// Fails the first `failures` requests to [path], or to any path when it is
+/// null, as if the server were unreachable, then hands every request to the
+/// inner adapter.
 class FlakyAdapter implements HttpClientAdapter {
-  new(this._inner, {int failures = 1}) : _failuresLeft = failures;
+  new(this._inner, {int failures = 1, this.path}) : _failuresLeft = failures;
 
   final HttpClientAdapter _inner;
+  final String? path;
   int _failuresLeft;
 
   @override
@@ -16,7 +18,8 @@ class FlakyAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) {
-    if (_failuresLeft > 0) {
+    final isTarget = path == null || options.path == path;
+    if (isTarget && _failuresLeft > 0) {
       _failuresLeft--;
       throw DioException.connectionError(
         requestOptions: options,

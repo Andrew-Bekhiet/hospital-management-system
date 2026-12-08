@@ -1,9 +1,14 @@
 import 'package:hms_mobile/core/networking/mock/mock_route.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 import 'package:hms_mobile/features/auth/data/mock/auth_mock_routes.dart';
+import 'package:hms_mobile/features/health_records/data/mock/health_records_mock_routes.dart';
 import 'package:hms_mobile/features/profile/data/mock/profile_mock_routes.dart';
 
-const mockRoutes = <MockRoute>[...authMockRoutes, ...profileMockRoutes];
+final mockRoutes = <MockRoute>[
+  ...authMockRoutes,
+  ...profileMockRoutes,
+  ...healthRecordsMockRoutes,
+];
 
 /// A fictional patient, so the demo can log in without registering first.
 MockStore seededMockStore() => MockStore()
