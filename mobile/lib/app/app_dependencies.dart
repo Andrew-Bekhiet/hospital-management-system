@@ -3,18 +3,27 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/core/config/app_config.dart';
+import 'package:hms_mobile/core/files/document_opener.dart';
 import 'package:hms_mobile/core/networking/api_dio.dart';
 import 'package:hms_mobile/core/networking/mock/mock_backend_adapter.dart';
 import 'package:hms_mobile/core/session/session.dart';
 import 'package:hms_mobile/core/storage/token_store.dart';
 
 class AppDependencies {
-  const new({required this.session, required this.dio});
+  const new({
+    required this.session,
+    required this.dio,
+    required this.documentOpener,
+  });
 
   final Session session;
   final Dio dio;
+  final DocumentOpener documentOpener;
 
-  static Future<AppDependencies> load({HttpClientAdapter? adapter}) async {
+  static Future<AppDependencies> load({
+    HttpClientAdapter? adapter,
+    DocumentOpener? documentOpener,
+  }) async {
     final tokens = TokenStore();
     final session = Session(tokens);
     await session.restore();
@@ -24,7 +33,11 @@ class AppDependencies {
       adapter: adapter ?? _mockAdapterIfEnabled(),
       onUnauthorized: () => unawaited(session.logOut()),
     );
-    return AppDependencies(session: session, dio: dio);
+    return AppDependencies(
+      session: session,
+      dio: dio,
+      documentOpener: documentOpener ?? SystemDocumentOpener(),
+    );
   }
 
   static HttpClientAdapter? _mockAdapterIfEnabled() {
