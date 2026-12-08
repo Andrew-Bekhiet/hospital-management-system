@@ -7,6 +7,7 @@ import 'package:hms_mobile/features/auth/ui/register_page.dart';
 import 'package:hms_mobile/features/auth/ui/reset_password_page.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_page.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_scope.dart';
+import 'package:hms_mobile/features/help/ui/help_page.dart';
 import 'package:hms_mobile/features/notifications/ui/notifications_page.dart';
 import 'package:hms_mobile/features/notifications/ui/notifications_scope.dart';
 import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
@@ -31,6 +32,7 @@ GoRouter createAppRouter(Session session) => GoRouter(
       path: AppRoutes.resetPassword,
       builder: (_, _) => const ResetPasswordPage(),
     ),
+    GoRoute(path: AppRoutes.help, builder: (_, _) => const HelpPage()),
     StatefulShellRoute.indexedStack(
       builder: (_, _, navigationShell) =>
           HomeShell(navigationShell: navigationShell),

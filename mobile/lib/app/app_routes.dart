@@ -6,6 +6,7 @@ abstract final class AppRoutes {
   static const records = '/records';
   static const notifications = '/notifications';
   static const profile = '/profile';
+  static const help = '/help';
   static const editProfileSegment = 'edit';
   static const editProfile = '$profile/$editProfileSegment';
 
