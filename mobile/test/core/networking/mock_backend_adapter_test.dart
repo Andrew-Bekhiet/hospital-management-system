@@ -53,6 +53,24 @@ void main() {
     expect(response.data, {'id': '42'});
   });
 
+  test('a path that differs from the route in a fixed segment or length '
+      'has no mock', () async {
+    final dio = dioOverMock([
+      MockRoute(
+        'GET',
+        '/encounters/{id}/record',
+        (_, _) => const MockResponse(200),
+      ),
+    ]);
+
+    for (final path in ['/encounters/42/other', '/encounters/42']) {
+      await expectLater(
+        dio.get<Object?>(path),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 404)),
+      );
+    }
+  });
+
   test('a route can answer with the bytes of a file', () async {
     final pdf = Uint8List.fromList(utf8.encode('%PDF-1.4 fictional'));
     final route = MockRoute('GET', '/file', (_, _) => MockResponse(200, pdf));

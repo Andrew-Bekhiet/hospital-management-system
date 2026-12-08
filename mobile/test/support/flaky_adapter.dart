@@ -2,15 +2,18 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-/// Fails the first `failures` requests to [path], or to any path when it is
+/// Fails the first `failures` requests to [onlyPath], or to any path when it is
 /// null, as if the server were unreachable, then hands every request to the
 /// inner adapter.
 class FlakyAdapter implements HttpClientAdapter {
-  new(this._inner, {int failures = 1, this.path}) : _failuresLeft = failures;
+  new(this._inner, {int failures = 1, this.onlyPath}) : failuresLeft = failures;
 
   final HttpClientAdapter _inner;
-  final String? path;
-  int _failuresLeft;
+  final String? onlyPath;
+
+  /// How many more matching requests fail; raise it to fail a later
+  /// request, e.g. a pull to refresh.
+  int failuresLeft;
 
   @override
   Future<ResponseBody> fetch(
@@ -18,9 +21,9 @@ class FlakyAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) {
-    final isTarget = path == null || options.path == path;
-    if (isTarget && _failuresLeft > 0) {
-      _failuresLeft--;
+    final isTarget = onlyPath == null || options.path == onlyPath;
+    if (isTarget && failuresLeft > 0) {
+      failuresLeft--;
       throw DioException.connectionError(
         requestOptions: options,
         reason: 'Connection refused',

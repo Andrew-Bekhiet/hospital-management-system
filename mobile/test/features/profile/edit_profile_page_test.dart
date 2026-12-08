@@ -24,7 +24,7 @@ void main() {
         'phone': '+20 100 000 0002',
       },
     );
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Phone', '+20 100 000 0009');
@@ -51,7 +51,7 @@ void main() {
     tester,
   ) async {
     final store = storeWithPatient();
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     expect(find.text('No emergency contact yet'), findsOneWidget);
 
@@ -83,7 +83,7 @@ void main() {
         'phone': '+20 100 000 0002',
       },
     );
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Emergency contact name', '');
@@ -103,7 +103,7 @@ void main() {
     tester,
   ) async {
     final store = storeWithPatient();
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Relationship', 'Father');
@@ -134,7 +134,7 @@ void main() {
   testWidgets("a failed save's errors are gone when the patient opens Edit "
       'again', (tester) async {
     final store = storeWithPatient();
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Relationship', 'Father');
@@ -194,7 +194,7 @@ MockStore storeWithPatient({Map<String, Object?>? emergencyContact}) =>
       },
     );
 
-Future<void> pumpLoggedIn(WidgetTester tester, MockStore store) async {
+Future<void> pumpProfile(WidgetTester tester, MockStore store) async {
   await pumpHmsApp(
     tester,
     store: store,

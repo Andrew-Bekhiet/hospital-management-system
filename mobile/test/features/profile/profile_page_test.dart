@@ -38,7 +38,7 @@ void main() {
       tester,
       store: store,
       storedToken: issueSeededPatientToken(store),
-      adapter: FlakyAdapter(mockBackendFor(store), path: '/patients/me'),
+      adapter: FlakyAdapter(mockBackendFor(store), onlyPath: '/patients/me'),
     );
     await openTab(tester, 'Profile');
 
