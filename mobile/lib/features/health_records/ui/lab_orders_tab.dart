@@ -19,18 +19,16 @@ class LabOrdersTab extends StatelessWidget {
       itemBuilder: (context, order) {
         final result = order.result;
         if (result == null) return _PendingLabOrderCard(order: order);
-        final releasedOn = MaterialLocalizations.of(
-          context,
-        ).formatShortDate(result.releasedOn);
+        final releasedOn = MaterialLocalizations.of(context)
+            .formatShortDate(result.releasedOn);
         return DocumentTile(
           icon: Icons.biotech_outlined,
           title: order.testName,
           subtitle: 'Result released $releasedOn',
           fileName: 'lab-result-${order.id}.pdf',
-          download: () =>
-              context.read<HealthRecordsRepository>().downloadLabResult(
-                order.id,
-              ),
+          download: () => context
+              .read<HealthRecordsRepository>()
+              .downloadLabResult(order.id),
         );
       },
     );
@@ -44,9 +42,8 @@ class _PendingLabOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final orderedOn = MaterialLocalizations.of(
-      context,
-    ).formatShortDate(order.orderedOn);
+    final orderedOn = MaterialLocalizations.of(context)
+        .formatShortDate(order.orderedOn);
     return Card.outlined(
       margin: EdgeInsets.zero,
       child: ListTile(

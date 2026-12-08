@@ -33,7 +33,9 @@ class _NotificationTile extends StatelessWidget {
     final textTheme = TextTheme.of(context);
     final localizations = MaterialLocalizations.of(context);
     final createdAt = notification.createdAt;
-    final time = localizations.formatTimeOfDay(TimeOfDay.fromDateTime(createdAt));
+    final time = localizations.formatTimeOfDay(
+      TimeOfDay.fromDateTime(createdAt),
+    );
     return Card.outlined(
       margin: EdgeInsets.zero,
       color: notification.isRead ? null : colorScheme.secondaryContainer,

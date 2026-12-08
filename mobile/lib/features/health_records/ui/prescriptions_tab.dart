@@ -41,9 +41,8 @@ class _PrescriptionCard extends StatelessWidget {
               children: [
                 Text(prescription.doctor.name, style: textTheme.titleMedium),
                 Text(
-                  MaterialLocalizations.of(
-                    context,
-                  ).formatShortDate(prescription.prescribedOn),
+                  MaterialLocalizations.of(context)
+                      .formatShortDate(prescription.prescribedOn),
                   style: textTheme.bodySmall,
                 ),
               ],
