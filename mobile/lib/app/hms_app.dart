@@ -9,6 +9,8 @@ import 'package:hms_mobile/features/auth/data/auth_api.dart';
 import 'package:hms_mobile/features/auth/data/auth_repository.dart';
 import 'package:hms_mobile/features/health_records/data/health_records_api.dart';
 import 'package:hms_mobile/features/health_records/data/health_records_repository.dart';
+import 'package:hms_mobile/features/notifications/data/notifications_api.dart';
+import 'package:hms_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:hms_mobile/features/profile/data/profile_api.dart';
 import 'package:hms_mobile/features/profile/data/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +56,10 @@ class _HmsAppState extends State<HmsApp> {
         Provider<HealthRecordsRepository>(
           create: (context) =>
               HealthRecordsRepository(HealthRecordsApi(context.read<Dio>())),
+        ),
+        Provider<NotificationsRepository>(
+          create: (context) =>
+              NotificationsRepository(NotificationsApi(context.read<Dio>())),
         ),
       ],
       child: MaterialApp.router(

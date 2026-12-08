@@ -7,6 +7,8 @@ import 'package:hms_mobile/features/auth/ui/register_page.dart';
 import 'package:hms_mobile/features/auth/ui/reset_password_page.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_page.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_scope.dart';
+import 'package:hms_mobile/features/notifications/ui/notifications_page.dart';
+import 'package:hms_mobile/features/notifications/ui/notifications_scope.dart';
 import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
 import 'package:hms_mobile/features/profile/ui/profile_page.dart';
 import 'package:hms_mobile/features/profile/ui/profile_scope.dart';
@@ -41,6 +43,19 @@ GoRouter createAppRouter(Session session) => GoRouter(
                 GoRoute(
                   path: AppRoutes.records,
                   builder: (_, _) => const HealthRecordsPage(),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            ShellRoute(
+              builder: (_, _, child) => NotificationsScope(child: child),
+              routes: [
+                GoRoute(
+                  path: AppRoutes.notifications,
+                  builder: (_, _) => const NotificationsPage(),
                 ),
               ],
             ),
