@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:hms_mobile/core/networking/api_exception.dart';
+import 'package:hms_mobile/core/state/safe_change_notifier.dart';
 
-abstract class FormSubmission extends ChangeNotifier {
+abstract class FormSubmission extends SafeChangeNotifier {
   bool _isSubmitting = false;
-  bool _isDisposed = false;
   String? _errorMessage;
   Map<String, List<String>> _fieldErrors = const {};
 
@@ -28,15 +28,7 @@ abstract class FormSubmission extends ChangeNotifier {
       _fieldErrors = error.fieldErrors;
     } finally {
       _isSubmitting = false;
-      // A successful login makes the router drop this screen, and with it
-      // this notifier, before send() returns.
-      if (!_isDisposed) notifyListeners();
+      notifyListeners();
     }
-  }
-
-  @override
-  void dispose() {
-    _isDisposed = true;
-    super.dispose();
   }
 }

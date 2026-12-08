@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/core/storage/token_store.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
-import 'package:hms_mobile/features/profile/ui/profile_page.dart';
+import 'package:hms_mobile/features/health_records/ui/health_records_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
@@ -21,7 +21,7 @@ Future<void> logIn(
 }
 
 void main() {
-  testWidgets('the seeded patient logs in and lands on the profile', (
+  testWidgets('the seeded patient logs in and lands on their health records', (
     tester,
   ) async {
     await pumpHmsApp(tester, store: seededMockStore());
@@ -32,8 +32,7 @@ void main() {
       password: seededPatientPassword,
     );
 
-    expect(find.byType(ProfilePage), findsOneWidget);
-    expect(find.text('Mariam Adel'), findsOneWidget);
+    expect(find.byType(HealthRecordsPage), findsOneWidget);
     expect(await TokenStore().read(), isNotNull);
   });
 

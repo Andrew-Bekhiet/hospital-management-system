@@ -2,10 +2,15 @@ import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/app/app_dependencies.dart';
 import 'package:hms_mobile/app/app_router.dart';
+import 'package:hms_mobile/core/files/document_opener.dart';
 import 'package:hms_mobile/core/session/session.dart';
 import 'package:hms_mobile/core/theme/app_theme.dart';
 import 'package:hms_mobile/features/auth/data/auth_api.dart';
 import 'package:hms_mobile/features/auth/data/auth_repository.dart';
+import 'package:hms_mobile/features/health_records/data/health_records_api.dart';
+import 'package:hms_mobile/features/health_records/data/health_records_repository.dart';
+import 'package:hms_mobile/features/notifications/data/notifications_api.dart';
+import 'package:hms_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:hms_mobile/features/profile/data/profile_api.dart';
 import 'package:hms_mobile/features/profile/data/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +40,9 @@ class _HmsAppState extends State<HmsApp> {
       providers: [
         Provider.value(value: widget.dependencies.dio),
         ChangeNotifierProvider.value(value: widget.dependencies.session),
+        Provider<DocumentOpener>.value(
+          value: widget.dependencies.documentOpener,
+        ),
         Provider<AuthRepository>(
           create: (context) => AuthRepository(
             AuthApi(context.read<Dio>()),
@@ -44,6 +52,14 @@ class _HmsAppState extends State<HmsApp> {
         Provider<ProfileRepository>(
           create: (context) =>
               ProfileRepository(ProfileApi(context.read<Dio>())),
+        ),
+        Provider<HealthRecordsRepository>(
+          create: (context) =>
+              HealthRecordsRepository(HealthRecordsApi(context.read<Dio>())),
+        ),
+        Provider<NotificationsRepository>(
+          create: (context) =>
+              NotificationsRepository(NotificationsApi(context.read<Dio>())),
         ),
       ],
       child: MaterialApp.router(

@@ -27,6 +27,11 @@ class ProfilePage extends StatelessWidget {
                   unawaited(context.push<void>(AppRoutes.editProfile)),
             ),
           IconButton(
+            tooltip: 'Help and contact',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => unawaited(context.push<void>(AppRoutes.help)),
+          ),
+          IconButton(
             tooltip: 'Log out',
             icon: const Icon(Icons.logout),
             onPressed: () => context.read<Session>().logOut(),

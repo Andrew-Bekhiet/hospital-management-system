@@ -24,7 +24,7 @@ void main() {
         'phone': '+20 100 000 0002',
       },
     );
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Phone', '+20 100 000 0009');
@@ -51,7 +51,7 @@ void main() {
     tester,
   ) async {
     final store = storeWithPatient();
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     expect(find.text('No emergency contact yet'), findsOneWidget);
 
@@ -83,7 +83,7 @@ void main() {
         'phone': '+20 100 000 0002',
       },
     );
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Emergency contact name', '');
@@ -103,7 +103,7 @@ void main() {
     tester,
   ) async {
     final store = storeWithPatient();
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Relationship', 'Father');
@@ -134,7 +134,7 @@ void main() {
   testWidgets("a failed save's errors are gone when the patient opens Edit "
       'again', (tester) async {
     final store = storeWithPatient();
-    await pumpLoggedIn(tester, store);
+    await pumpProfile(tester, store);
 
     await openEdit(tester);
     await enterField(tester, 'Relationship', 'Father');
@@ -159,10 +159,12 @@ void main() {
       storedToken: issueSeededPatientToken(store),
       adapter: backend,
     );
+    await openTab(tester, 'Profile');
 
     await openEdit(tester);
     await enterField(tester, 'Phone', '+20 100 000 0009');
     final save = find.widgetWithText(FilledButton, 'Save');
+    await tester.pumpAndSettle();
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pump();
@@ -192,11 +194,14 @@ MockStore storeWithPatient({Map<String, Object?>? emergencyContact}) =>
       },
     );
 
-Future<void> pumpLoggedIn(WidgetTester tester, MockStore store) => pumpHmsApp(
-  tester,
-  store: store,
-  storedToken: issueSeededPatientToken(store),
-);
+Future<void> pumpProfile(WidgetTester tester, MockStore store) async {
+  await pumpHmsApp(
+    tester,
+    store: store,
+    storedToken: issueSeededPatientToken(store),
+  );
+  await openTab(tester, 'Profile');
+}
 
 Future<void> openEdit(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Edit'));
@@ -214,6 +219,9 @@ Future<void> enterField(WidgetTester tester, String label, String text) async {
 
 Future<void> tapSave(WidgetTester tester) async {
   final save = find.widgetWithText(FilledButton, 'Save');
+  // Entering text scrolls the focused field into view a frame later, which
+  // would undo ensureVisible.
+  await tester.pumpAndSettle();
   await tester.ensureVisible(save);
   await tester.tap(save);
   await tester.pumpAndSettle();

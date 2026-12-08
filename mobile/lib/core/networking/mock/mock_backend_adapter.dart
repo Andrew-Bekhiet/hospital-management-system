@@ -27,6 +27,16 @@ class MockBackendAdapter implements HttpClientAdapter {
   ) async {
     await Future<void>.delayed(latency);
     final response = _handle(options);
+    final body = response.body;
+    if (body is Uint8List) {
+      return ResponseBody.fromBytes(
+        body,
+        response.statusCode,
+        headers: {
+          Headers.contentTypeHeader: ['application/pdf'],
+        },
+      );
+    }
     return ResponseBody.fromString(
       response.body == null ? '' : jsonEncode(response.body),
       response.statusCode,
@@ -37,18 +47,21 @@ class MockBackendAdapter implements HttpClientAdapter {
   }
 
   MockResponse _handle(RequestOptions options) {
-    final route = routes
-        .where((r) => r.method == options.method && r.path == options.path)
-        .firstOrNull;
-    if (route == null) {
-      return MockResponse(404, {
-        'message': 'No mock for ${options.method} ${options.path}',
-      });
+    for (final route in routes.where((r) => r.method == options.method)) {
+      final pathParameters = route.match(options.path);
+      if (pathParameters == null) continue;
+      return route.handle(
+        MockRequest(
+          body: _bodyOf(options),
+          bearerToken: _bearerTokenOf(options),
+          pathParameters: pathParameters,
+        ),
+        store,
+      );
     }
-    return route.handle(
-      MockRequest(body: _bodyOf(options), bearerToken: _bearerTokenOf(options)),
-      store,
-    );
+    return MockResponse(404, {
+      'message': 'No mock for ${options.method} ${options.path}',
+    });
   }
 
   Map<String, Object?> _bodyOf(RequestOptions options) {

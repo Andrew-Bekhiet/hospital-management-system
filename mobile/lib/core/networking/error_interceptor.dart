@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
@@ -43,12 +44,22 @@ class ErrorInterceptor extends Interceptor {
     );
   }
 
-  ApiErrorResponse _errorBodyOf(Object? body) {
+  ApiErrorResponse _errorBodyOf(Object? data) {
+    final body = data is List<int> ? _decodeJson(data) : data;
     if (body is! Map<String, Object?>) return const ApiErrorResponse();
     try {
       return ApiErrorResponse.fromJson(body);
     } on CheckedFromJsonException {
       return const ApiErrorResponse();
+    }
+  }
+
+  // A file download asks for bytes, so dio leaves its JSON error unparsed.
+  Object? _decodeJson(List<int> bytes) {
+    try {
+      return jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      return null;
     }
   }
 }
