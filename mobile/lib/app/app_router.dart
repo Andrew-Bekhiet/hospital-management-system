@@ -15,14 +15,14 @@ import 'package:hms_mobile/features/profile/ui/profile_page.dart';
 import 'package:hms_mobile/features/profile/ui/profile_scope.dart';
 
 GoRouter createAppRouter(Session session) => GoRouter(
-  initialLocation: AppRoutes.home,
+  initialLocation: AppRoutes.records,
   refreshListenable: session,
   redirect: (context, state) {
     final isLoggedOutRoute = AppRoutes.loggedOutRoutes.contains(
       state.matchedLocation,
     );
     if (!session.isLoggedIn && !isLoggedOutRoute) return AppRoutes.login;
-    if (session.isLoggedIn && isLoggedOutRoute) return AppRoutes.home;
+    if (session.isLoggedIn && isLoggedOutRoute) return AppRoutes.records;
     return null;
   },
   routes: [

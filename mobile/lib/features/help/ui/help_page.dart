@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:flutter/services.dart';
 import 'package:hms_mobile/features/help/data/hospital_info.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -24,7 +27,13 @@ class HelpPage extends StatelessWidget {
             child: Column(
               children: [
                 for (final contact in hospitalContacts)
-                  _ContactTile(contact: contact),
+                  ListTile(
+                    leading: const Icon(Icons.phone_outlined),
+                    title: Text(contact.label),
+                    subtitle: Text(contact.phone),
+                    trailing: const Icon(Icons.call),
+                    onTap: () => _call(context, contact),
+                  ),
               ],
             ),
           ),
@@ -52,28 +61,16 @@ class HelpPage extends StatelessWidget {
   }
 }
 
-class _ContactTile extends StatelessWidget {
-  const new({required this.contact});
-
-  final HospitalContact contact;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: const Icon(Icons.phone_outlined),
-      title: Text(contact.label),
-      subtitle: Text(contact.phone),
-      trailing: const Icon(Icons.call),
-      onTap: () => _call(context),
-    );
-  }
-
-  Future<void> _call(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final uri = Uri(scheme: 'tel', path: contact.phone.replaceAll(' ', ''));
+Future<void> _call(BuildContext context, HospitalContact contact) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final uri = Uri(scheme: 'tel', path: contact.phone.replaceAll(' ', ''));
+  try {
     if (await launchUrl(uri)) return;
-    messenger.showSnackBar(
-      SnackBar(content: Text('Could not start a call. Dial ${contact.phone}.')),
-    );
+  } on PlatformException catch (error) {
+    // Android throws, rather than returning false, when nothing can dial.
+    log('Could not dial ${contact.label}', error: error);
   }
+  messenger.showSnackBar(
+    SnackBar(content: Text('Could not start a call. Dial ${contact.phone}.')),
+  );
 }

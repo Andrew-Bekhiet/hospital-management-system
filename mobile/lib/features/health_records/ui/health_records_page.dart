@@ -1,6 +1,6 @@
+import 'package:hms_mobile/features/health_records/ui/encounters_tab.dart';
 import 'package:hms_mobile/features/health_records/ui/lab_orders_tab.dart';
 import 'package:hms_mobile/features/health_records/ui/prescriptions_tab.dart';
-import 'package:hms_mobile/features/health_records/ui/visits_tab.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HealthRecordsPage extends StatelessWidget {
@@ -22,7 +22,7 @@ class HealthRecordsPage extends StatelessWidget {
           ),
         ),
         body: const TabBarView(
-          children: [VisitsTab(), PrescriptionsTab(), LabOrdersTab()],
+          children: [EncountersTab(), PrescriptionsTab(), LabOrdersTab()],
         ),
       ),
     );

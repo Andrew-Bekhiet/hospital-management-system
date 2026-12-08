@@ -1,4 +1,4 @@
-import 'package:hms_mobile/core/state/document_opening.dart';
+import 'package:hms_mobile/core/state/document_download.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -21,8 +21,8 @@ class DocumentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final opening = context.watch<DocumentOpening>();
-    final isOpening = opening.openingFileName == fileName;
+    final documentDownload = context.watch<DocumentDownload>();
+    final isOpening = documentDownload.openingFileName == fileName;
     return Card.outlined(
       margin: EdgeInsets.zero,
       child: ListTile(
@@ -35,15 +35,18 @@ class DocumentTile extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.open_in_new),
-        onTap: () => _open(context, opening),
+        onTap: () => _open(context, documentDownload),
       ),
     );
   }
 
-  Future<void> _open(BuildContext context, DocumentOpening opening) async {
+  Future<void> _open(
+    BuildContext context,
+    DocumentDownload documentDownload,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
-    await opening.open(fileName: fileName, download: download);
-    final error = opening.errorMessage;
+    await documentDownload.open(fileName: fileName, download: download);
+    final error = documentDownload.errorMessage;
     if (error != null) messenger.showSnackBar(SnackBar(content: Text(error)));
   }
 }

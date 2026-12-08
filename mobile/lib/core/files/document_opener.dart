@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:open_filex/open_filex.dart';
@@ -20,20 +21,36 @@ class DocumentOpenException implements Exception {
 }
 
 class SystemDocumentOpener implements DocumentOpener {
+  static const _openFailedMessage =
+      'The document could not be opened. Try again.';
+
   @override
   Future<void> openPdf(List<int> bytes, {required String fileName}) async {
-    // The cache directory keeps health records out of the patient's
-    // Downloads and lets the system clear them.
-    final directory = await getTemporaryDirectory();
-    final file = File('${directory.path}/$fileName');
-    await file.writeAsBytes(bytes, flush: true);
-    final result = await OpenFilex.open(file.path, type: 'application/pdf');
+    final OpenResult result;
+    try {
+      result = await OpenFilex.open(
+        await _saveToCache(bytes, fileName),
+        type: 'application/pdf',
+      );
+    } on Exception catch (error, stackTrace) {
+      log('Could not open $fileName', error: error, stackTrace: stackTrace);
+      throw const DocumentOpenException(_openFailedMessage);
+    }
     if (result.type == ResultType.done) return;
     throw DocumentOpenException(switch (result.type) {
       ResultType.noAppToOpen =>
         'No app on this phone can open PDF files. Install a PDF reader and '
             'try again.',
-      _ => 'The document could not be opened. Try again.',
+      _ => _openFailedMessage,
     });
+  }
+
+  // The cache directory keeps health records out of the patient's
+  // Downloads and lets the system clear them.
+  Future<String> _saveToCache(List<int> bytes, String fileName) async {
+    final directory = await getTemporaryDirectory();
+    final file = File('${directory.path}/$fileName');
+    await file.writeAsBytes(bytes, flush: true);
+    return file.path;
   }
 }

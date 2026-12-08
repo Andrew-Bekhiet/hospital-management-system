@@ -21,14 +21,14 @@ const List<FrequentQuestion> frequentQuestions = [
   (
     question: 'How do I book an appointment?',
     answer:
-        'Choose a department and a doctor, then pick a free slot. The '
-        'reception confirms it and you get a notification.',
+        'Book from the app or call the reception. You get a notification '
+        'when the appointment is confirmed.',
   ),
   (
     question: 'How do I cancel an appointment?',
     answer:
-        'Open the appointment and tap Cancel, or call the reception at '
-        'least one day before.',
+        'Cancel it from the app or call the reception, so the slot can go '
+        'to another patient.',
   ),
   (
     question: 'When are lab results ready?',

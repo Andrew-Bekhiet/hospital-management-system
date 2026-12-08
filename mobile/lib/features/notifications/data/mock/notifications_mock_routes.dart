@@ -6,7 +6,7 @@ final notificationsMockRoutes = <MockRoute>[
   MockRoute(
     'GET',
     '/notifications',
-    forPatient(
+    requirePatient(
       (_, patient) => MockResponse(200, patient.rowsOf(notificationsTable)),
     ),
   ),

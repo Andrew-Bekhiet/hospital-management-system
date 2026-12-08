@@ -67,7 +67,7 @@ bool isBlankField(Object? value) => value is! String || value.trim().isEmpty;
 
 /// Wraps a handler that needs the logged-in patient, answering 401 when the
 /// bearer token is unknown.
-MockHandler forPatient(
+MockHandler requirePatient(
   MockResponse Function(MockRequest request, MockAccount patient) handle,
 ) => (request, store) {
   final patient = store.accountByToken(request.bearerToken);

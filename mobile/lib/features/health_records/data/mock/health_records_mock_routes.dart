@@ -10,32 +10,35 @@ final healthRecordsMockRoutes = <MockRoute>[
   MockRoute(
     'GET',
     '/patients/me/encounters',
-    forPatient(
+    requirePatient(
       (_, patient) => MockResponse(200, patient.rowsOf(encountersTable)),
     ),
   ),
-  MockRoute('GET', '/encounters/{id}/record', forPatient(_downloadRecord)),
+  MockRoute('GET', '/encounters/{id}/record', requirePatient(_downloadRecord)),
   MockRoute(
     'GET',
     '/patients/me/prescriptions',
-    forPatient(
+    requirePatient(
       (_, patient) => MockResponse(200, patient.rowsOf(prescriptionsTable)),
     ),
   ),
-  MockRoute('GET', '/patients/me/lab-orders', forPatient(_listLabOrders)),
-  MockRoute('GET', '/lab-orders/{id}/result', forPatient(_downloadResult)),
+  MockRoute('GET', '/patients/me/lab-orders', requirePatient(_listLabOrders)),
+  MockRoute('GET', '/lab-orders/{id}/result', requirePatient(_downloadResult)),
 ];
 
 MockResponse _downloadRecord(MockRequest request, MockAccount patient) {
-  final visit = patient.rowById(encountersTable, request.pathParameters['id']);
-  if (visit == null) return notFound('Visit record');
-  final doctor = visit['doctor']! as Map<String, Object?>;
+  final encounter = patient.rowById(
+    encountersTable,
+    request.pathParameters['id'],
+  );
+  if (encounter == null) return notFound('Visit record');
+  final doctor = encounter['doctor']! as Map<String, Object?>;
   return MockResponse(
     200,
     mockPdf([
       'Visit record (fictional demo data)',
       'Patient: ${patient.profile['name']}',
-      'Visit date: ${visit['visit_date']}',
+      'Visit date: ${encounter['visit_date']}',
       'Doctor: ${doctor['name']}',
     ]),
   );
