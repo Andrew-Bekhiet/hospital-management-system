@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +38,35 @@ void main() {
       'body': {'email': 'a@example.com'},
       'token': 'token-123',
     });
+  });
+
+  test('a route path parameter reaches the handler', () async {
+    final route = MockRoute(
+      'GET',
+      '/encounters/{id}/record',
+      (request, _) => MockResponse(200, {'id': request.pathParameters['id']}),
+    );
+
+    final response = await dioOverMock([route])
+        .get<Map<String, Object?>>('/encounters/42/record');
+
+    expect(response.data, {'id': '42'});
+  });
+
+  test('a route can answer with the bytes of a file', () async {
+    final pdf = Uint8List.fromList(utf8.encode('%PDF-1.4 fictional'));
+    final route = MockRoute('GET', '/file', (_, _) => MockResponse(200, pdf));
+
+    final response = await dioOverMock([route]).get<List<int>>(
+      '/file',
+      options: Options(responseType: ResponseType.bytes),
+    );
+
+    expect(response.data, pdf);
+    expect(
+      response.headers.value(Headers.contentTypeHeader),
+      'application/pdf',
+    );
   });
 
   test('a request with no mock fails like a missing endpoint', () async {
