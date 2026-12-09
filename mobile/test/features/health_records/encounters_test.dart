@@ -21,6 +21,7 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
+    await openFromMore(tester, 'Health records');
 
     expect(rowOf('Dr. Hana Mostafa', showing: 'Nov 20, 2026'), findsOneWidget);
     expect(rowOf('Dr. Omar Saleh', showing: 'Sep 3, 2026'), findsOneWidget);
@@ -38,6 +39,7 @@ void main() {
       storedToken: issueSeededPatientToken(store),
       documentOpener: opened,
     );
+    await openFromMore(tester, 'Health records');
 
     await tester.tap(find.text('Dr. Omar Saleh'));
     await tester.pumpAndSettle();
@@ -66,6 +68,7 @@ void main() {
         body: {'message': 'This record was withdrawn.'},
       ),
     );
+    await openFromMore(tester, 'Health records');
 
     await tester.tap(find.text('Dr. Hana Mostafa'));
     await tester.pumpAndSettle();
@@ -92,10 +95,13 @@ void main() {
       documentOpener: opened,
       adapter: backend,
     );
+    await openFromMore(tester, 'Health records');
 
     await tester.tap(find.text('Dr. Hana Mostafa'));
     await tester.pump();
-    await openTab(tester, 'Profile');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openFromMore(tester, 'Profile');
     await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();
     backend.release();
@@ -117,6 +123,7 @@ void main() {
         onlyPath: '/patients/me/encounters',
       ),
     );
+    await openFromMore(tester, 'Health records');
 
     expect(find.text(unreachableMessage), findsOneWidget);
 
@@ -144,6 +151,7 @@ void main() {
       storedToken: issueSeededPatientToken(store),
       adapter: backend,
     );
+    await openFromMore(tester, 'Health records');
 
     backend.failuresLeft = 1;
     await tester.fling(
@@ -171,6 +179,7 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
+    await openFromMore(tester, 'Health records');
 
     expect(find.text('No visits yet'), findsOneWidget);
   });

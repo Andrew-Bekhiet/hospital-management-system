@@ -5,6 +5,9 @@ import 'package:hms_mobile/app/app_router.dart';
 import 'package:hms_mobile/core/files/document_opener.dart';
 import 'package:hms_mobile/core/session/session.dart';
 import 'package:hms_mobile/core/theme/app_theme.dart';
+import 'package:hms_mobile/core/theme/theme_controller.dart';
+import 'package:hms_mobile/features/appointments/data/appointments_api.dart';
+import 'package:hms_mobile/features/appointments/data/appointments_repository.dart';
 import 'package:hms_mobile/features/auth/data/auth_api.dart';
 import 'package:hms_mobile/features/auth/data/auth_repository.dart';
 import 'package:hms_mobile/features/health_records/data/health_records_api.dart';
@@ -40,6 +43,9 @@ class _HmsAppState extends State<HmsApp> {
       providers: [
         Provider.value(value: widget.dependencies.dio),
         ChangeNotifierProvider.value(value: widget.dependencies.session),
+        ChangeNotifierProvider<ThemeController>.value(
+          value: widget.dependencies.theme,
+        ),
         Provider<DocumentOpener>.value(
           value: widget.dependencies.documentOpener,
         ),
@@ -48,6 +54,10 @@ class _HmsAppState extends State<HmsApp> {
             AuthApi(context.read<Dio>()),
             context.read<Session>(),
           ),
+        ),
+        Provider<AppointmentsRepository>(
+          create: (context) =>
+              AppointmentsRepository(AppointmentsApi(context.read<Dio>())),
         ),
         Provider<ProfileRepository>(
           create: (context) =>
@@ -62,11 +72,14 @@ class _HmsAppState extends State<HmsApp> {
               NotificationsRepository(NotificationsApi(context.read<Dio>())),
         ),
       ],
-      child: MaterialApp.router(
-        title: 'HMS',
-        theme: AppTheme.lightMode,
-        darkTheme: AppTheme.darkMode,
-        routerConfig: _router,
+      child: Consumer<ThemeController>(
+        builder: (context, theme, _) => MaterialApp.router(
+          title: 'Balshifa Hospital',
+          theme: AppTheme.lightMode,
+          darkTheme: AppTheme.darkMode,
+          themeMode: theme.mode,
+          routerConfig: _router,
+        ),
       ),
     );
   }

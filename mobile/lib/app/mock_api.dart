@@ -1,11 +1,13 @@
 import 'package:hms_mobile/core/networking/mock/mock_route.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
+import 'package:hms_mobile/features/appointments/data/mock/appointments_mock_routes.dart';
 import 'package:hms_mobile/features/auth/data/mock/auth_mock_routes.dart';
 import 'package:hms_mobile/features/health_records/data/mock/health_records_mock_routes.dart';
 import 'package:hms_mobile/features/notifications/data/mock/notifications_mock_routes.dart';
 import 'package:hms_mobile/features/profile/data/mock/profile_mock_routes.dart';
 
 final mockRoutes = <MockRoute>[
+  ...appointmentsMockRoutes,
   ...authMockRoutes,
   ...profileMockRoutes,
   ...healthRecordsMockRoutes,
@@ -31,6 +33,26 @@ MockStore seededMockStore() => MockStore()
       encountersTable: [
         {'id': 1, 'visit_date': '2026-11-20', 'doctor': _hanaMostafa},
         {'id': 2, 'visit_date': '2026-09-03', 'doctor': _omarSaleh},
+      ],
+      queueTicketsTable: [
+        {
+          'id': 1,
+          'queue_number': 24,
+          'status': 'checked_in',
+          'estimated_wait_minutes': 5,
+        },
+      ],
+      appointmentsTable: [
+        {
+          'id': 1,
+          'doctor': {
+            'id': 3,
+            'name': 'Dr. Ahmed Hassan',
+            'specialty': 'Cardiologist',
+          },
+          'starts_at': '2026-12-10T10:30:00',
+          'status': 'confirmed',
+        },
       ],
       prescriptionsTable: [
         {

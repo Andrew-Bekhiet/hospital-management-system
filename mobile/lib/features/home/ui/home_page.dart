@@ -1,0 +1,134 @@
+import 'package:hms_mobile/core/networking/api_exception.dart';
+import 'package:hms_mobile/core/state/load_notifier.dart';
+import 'package:hms_mobile/core/state/load_state.dart';
+import 'package:hms_mobile/features/home/data/home_summary.dart';
+import 'package:hms_mobile/features/home/ui/widgets/home_banner.dart';
+import 'package:hms_mobile/features/home/ui/widgets/home_greeting.dart';
+import 'package:hms_mobile/features/home/ui/widgets/home_header.dart';
+import 'package:hms_mobile/features/home/ui/widgets/queue_card.dart';
+import 'package:hms_mobile/features/home/ui/widgets/records_card.dart';
+import 'package:hms_mobile/features/home/ui/widgets/upcoming_appointment_card.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+class HomePage extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final notifier = context.watch<LoadNotifier<HomeSummary>>();
+    final colorScheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              colorScheme.secondary.withValues(alpha: 0.35),
+              colorScheme.surface,
+            ],
+            stops: const [0, 0.55],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: switch (notifier.state) {
+            Loading() => const Center(child: CircularProgressIndicator()),
+            LoadFailed(:final message) => _LoadFailed(
+              message: message,
+              onRetry: notifier.load,
+            ),
+            Loaded(:final data) => _HomeContent(
+              summary: data,
+              onRefresh: () => _refresh(context, notifier),
+            ),
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Fetches the screen again, keeping it on screen and saying so when the
+/// server cannot be reached.
+Future<void> _refresh(
+  BuildContext context,
+  LoadNotifier<HomeSummary> notifier,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await notifier.refresh();
+  } on ApiException catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(error.message)));
+  }
+}
+
+class _HomeContent extends StatelessWidget {
+  const new({required this.summary, required this.onRefresh});
+
+  final HomeSummary summary;
+  final RefreshCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        children: [
+          const HomeHeader(),
+          const SizedBox(height: 24),
+          HomeGreeting(name: summary.patientName),
+          const SizedBox(height: 16),
+          const HomeBanner(),
+          const SizedBox(height: 16),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Expanded(flex: 5, child: RecordsCard()),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 6,
+                  child: QueueCard(ticket: summary.queueTicket),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          UpcomingAppointmentCard(appointment: summary.upcomingAppointment),
+        ],
+      ),
+    );
+  }
+}
+
+class _LoadFailed extends StatelessWidget {
+  const new({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextTheme.of(context).bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onRetry, child: const Text('Try again')),
+          ],
+        ),
+      ),
+    );
+  }
+}

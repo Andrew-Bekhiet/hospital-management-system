@@ -4,7 +4,7 @@
 typedef HospitalContact = ({String label, String phone});
 typedef FrequentQuestion = ({String question, String answer});
 
-const hospitalName = 'HMS Demo Hospital';
+const hospitalName = 'Balshifa Hospital';
 const hospitalAddress = '1 Demo Street, Nasr City, Cairo';
 const openingHours = [
   'Emergency department: open 24 hours',
