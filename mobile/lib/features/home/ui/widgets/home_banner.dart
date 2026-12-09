@@ -9,73 +9,20 @@ class HomeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = TextTheme.of(context);
-    final onBanner = colorScheme.onSecondary;
-    final borderRadius = BorderRadius.circular(24);
-    return Material(
-      color: Colors.transparent,
-      borderRadius: borderRadius,
+    return Card(
+      elevation: 3,
+      margin: EdgeInsets.zero,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
-      child: Ink(
-        height: 120,
-        decoration: BoxDecoration(
-          borderRadius: borderRadius,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(colorScheme.secondary, colorScheme.primary, 0.5)!,
-              Color.lerp(colorScheme.tertiary, colorScheme.primary, 0.55)!,
-            ],
-          ),
-        ),
-        child: InkWell(
-          onTap: () => unawaited(context.push<void>(AppRoutes.chat)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Better Care.\nA Healthier Tomorrow.',
-                        style: textTheme.titleLarge?.copyWith(color: onBanner),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.chat_bubble_outline,
-                            size: 18,
-                            color: onBanner,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'Need help? Chat with our chatbot Lily',
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: onBanner,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Icon(
-                  Icons.local_hospital_outlined,
-                  size: 52,
-                  color: onBanner.withValues(alpha: 0.25),
-                ),
-              ],
-            ),
+      child: InkWell(
+        onTap: () => unawaited(context.push<void>(AppRoutes.chat)),
+        child: AspectRatio(
+          aspectRatio: 1024 / 488,
+          child: Image.asset(
+            'assets/images/chat_banner.jpg',
+            fit: BoxFit.cover,
+            semanticLabel: 'Need help? Chat with our chatbot Lily',
           ),
         ),
       ),

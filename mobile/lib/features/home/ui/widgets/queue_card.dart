@@ -11,7 +11,7 @@ class QueueCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final ticket = this.ticket;
     return Card(
-      elevation: 3,
+      elevation: 0,
       margin: EdgeInsets.zero,
       color: colorScheme.secondary,
       surfaceTintColor: Colors.transparent,
@@ -41,7 +41,7 @@ class _QueueDetails extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.groups_outlined, color: onCard),
+            Image.asset('assets/images/queue_icon.webp', width: 24, height: 24),
             const SizedBox(width: 8),
             Text(
               'Queue',
@@ -162,7 +162,7 @@ class _EmptyQueue extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.groups_outlined, color: onCard),
+            Image.asset('assets/images/queue_icon.webp', width: 24, height: 24),
             const SizedBox(width: 8),
             Text(
               'Queue',
