@@ -14,6 +14,7 @@ import {
   runWithConflictMapping,
   toAppointmentDto,
 } from "./appointment_helpers.js";
+import { appointmentNotification } from "../notifications/notifications.messages.js";
 import {
   generateScheduleSlots,
   resolveValidSlotEnd,
@@ -27,6 +28,7 @@ import {
 export function createAppointmentsService({
   db,
   repo,
+  notificationsRepo,
   timeZone = DEFAULT_TIMEZONE,
 }) {
   return {
@@ -62,7 +64,7 @@ export function createAppointmentsService({
 
     async bookAppointment({ user, doctorId, patientId, startsAt, reason }) {
       const resolvedPatientId = resolveBookPatientId(user, patientId);
-      const createdId = await runWithConflictMapping(() =>
+      const row = await runWithConflictMapping(() =>
         withTransaction(db, async (client) => {
           const doctor = await repo.findDoctorById(doctorId, client);
           if (!doctor || !doctor.is_active)
@@ -86,7 +88,7 @@ export function createAppointmentsService({
             );
           }
 
-          return repo.insertAppointment(
+          const createdId = await repo.insertAppointment(
             {
               patientId: resolvedPatientId,
               doctorId,
@@ -96,10 +98,15 @@ export function createAppointmentsService({
             },
             client,
           );
+          const created = await repo.findAppointmentById(createdId, client);
+          await notificationsRepo.insertNotification(
+            appointmentNotification("booked", created, timeZone),
+            client,
+          );
+          return created;
         }),
       );
 
-      const row = await repo.findAppointmentById(createdId);
       return toAppointmentDto(row);
     },
 
@@ -187,6 +194,11 @@ export function createAppointmentsService({
             { id: appointmentId, startsAt, endsAt },
             client,
           );
+          const updated = await repo.findAppointmentById(appointmentId, client);
+          await notificationsRepo.insertNotification(
+            appointmentNotification("rescheduled", updated, timeZone),
+            client,
+          );
         }),
       );
 
@@ -215,6 +227,10 @@ export function createAppointmentsService({
         );
         await repo.syncQueueStatusForAppointment(
           { appointmentId, queueStatus: "cancelled" },
+          client,
+        );
+        await notificationsRepo.insertNotification(
+          appointmentNotification("cancelled", appointment, timeZone),
           client,
         );
       });

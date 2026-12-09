@@ -1,4 +1,9 @@
+import { labSchemas } from "./lab_statistics_schemas.js";
+import { notificationSchemas } from "./notification_schemas.js";
+
 export const openApiSchemas = {
+  ...notificationSchemas,
+  ...labSchemas,
   ErrorResponse: {
     type: "object",
     properties: {

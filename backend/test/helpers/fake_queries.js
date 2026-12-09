@@ -14,6 +14,7 @@ export function hydrateAppointment(state, a) {
     department_name: dept ? dept.name : null,
     patient_name: pu.full_name,
     patient_number: pat.patient_number,
+    patient_user_id: pu.id,
     queue_entry_id: q ? q.id : null,
     queue_number: q ? q.queue_number : null,
     queue_date: q ? q.queue_date : null,
