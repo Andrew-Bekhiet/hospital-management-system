@@ -1,15 +1,12 @@
 import { AppError } from "./error_handler.js";
 
-export function requireAnyPermission(...allowedPermissions) {
+function denyUnless(condition) {
   return (req, _res, next) => {
     if (!req.user) {
       next(new AppError(401, "Authentication is required."));
       return;
     }
-    const hasPermission = allowedPermissions.some((code) =>
-      req.user.permissions.has(code),
-    );
-    if (!hasPermission) {
+    if (!condition(req.user)) {
       next(
         new AppError(403, "You do not have permission to perform this action."),
       );
@@ -17,4 +14,16 @@ export function requireAnyPermission(...allowedPermissions) {
     }
     next();
   };
+}
+
+export function requireAnyPermission(...allowedPermissions) {
+  return denyUnless((user) =>
+    allowedPermissions.some((code) => user.permissions.has(code)),
+  );
+}
+
+export function requireAllPermissions(...requiredPermissions) {
+  return denyUnless((user) =>
+    requiredPermissions.every((code) => user.permissions.has(code)),
+  );
 }

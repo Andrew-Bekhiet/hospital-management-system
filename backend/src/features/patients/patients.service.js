@@ -14,22 +14,11 @@ import {
 async function insertPatientWithNumber({ repo, userId, details }, client) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const seq = (await repo.getNextPatientSequence(client)) + attempt;
-    const patientNumber = `P-${seq}`;
-    try {
-      return await repo.insertPatient(
-        { userId, patientNumber, ...details },
-        client,
-      );
-    } catch (error) {
-      if (
-        isPgError(error, PG_UNIQUE_VIOLATION) &&
-        error.constraint === "patients_patient_number_key" &&
-        attempt < 2
-      ) {
-        continue;
-      }
-      throw error;
-    }
+    const patientId = await repo.insertPatient(
+      { userId, patientNumber: `P-${seq}`, ...details },
+      client,
+    );
+    if (patientId) return patientId;
   }
   throw new AppError(
     409,
