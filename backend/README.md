@@ -1,10 +1,33 @@
-# Backend
+# Backend API
 
-The framework is chosen on day 1 (Linear issue "Choose backend framework and bootstrap the API").
+Node.js + Express REST API for the Hospital Management System, serving endpoints under `/api/v1/` backed by PostgreSQL (`database/schema.sql`).
 
-Whatever the choice, the backend must:
+## Requirements
 
-- serve every endpoint under `/api/v1/` with the response format in `documentation/api-contract.md` (Linear issue HOS-26);
-- publish Swagger/OpenAPI docs;
-- read secrets from environment variables, with a committed `.env.example`;
-- run its linter and tests in CI (add a job to `.github/workflows/ci.yml`).
+- Node.js 22+
+- PostgreSQL 15+ with `btree_gist` (see `database/schema.sql` and `documentation/database/erd.md`)
+
+## Setup
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm start
+```
+
+- API base URL: `http://localhost:8000/api/v1`
+- Swagger UI: `http://localhost:8000/api/docs` (also `/api/v1/docs`)
+- OpenAPI JSON: `http://localhost:8000/api/openapi.json`
+
+## Checks
+
+```bash
+npm run lint
+npm test
+```
+
+## Authentication (until HOS-12 lands)
+
+Production verifies Firebase ID tokens via Firebase Admin SDK (`AUTH_MODE=firebase`).
+In local development (`AUTH_MODE=dev`), pass `Authorization: Bearer dev:<firebase_uid>` (for example `dev:demo-patient-mariam`, `dev:demo-doctor-hana`, `dev:demo-reception-nour`); the backend still loads the user's role and permissions directly from PostgreSQL and never trusts client-supplied roles.
