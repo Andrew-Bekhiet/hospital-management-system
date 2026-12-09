@@ -106,6 +106,7 @@ Future<void> pumpLabOrdersTab(
     storedToken: issueSeededPatientToken(store),
     documentOpener: documentOpener,
   );
+  await openFromMore(tester, 'Health records');
   await tester.tap(find.widgetWithText(Tab, 'Lab tests'));
   await tester.pumpAndSettle();
 }

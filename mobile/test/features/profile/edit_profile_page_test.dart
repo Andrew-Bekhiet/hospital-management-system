@@ -159,7 +159,7 @@ void main() {
       storedToken: issueSeededPatientToken(store),
       adapter: backend,
     );
-    await openTab(tester, 'Profile');
+    await openFromMore(tester, 'Profile');
 
     await openEdit(tester);
     await enterField(tester, 'Phone', '+20 100 000 0009');
@@ -200,7 +200,7 @@ Future<void> pumpProfile(WidgetTester tester, MockStore store) async {
     store: store,
     storedToken: issueSeededPatientToken(store),
   );
-  await openTab(tester, 'Profile');
+  await openFromMore(tester, 'Profile');
 }
 
 Future<void> openEdit(WidgetTester tester) async {

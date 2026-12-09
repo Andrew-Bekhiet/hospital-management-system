@@ -39,7 +39,7 @@ void main() {
       storedToken: issueSeededPatientToken(store),
     );
 
-    await openTab(tester, 'Notifications');
+    await openFromMore(tester, 'Notifications');
 
     expect(find.text('Lab result released'), findsOneWidget);
     expect(find.text('Your Lipid profile result is ready.'), findsOneWidget);
@@ -64,7 +64,7 @@ void main() {
       storedToken: issueSeededPatientToken(store),
     );
 
-    await openTab(tester, 'Notifications');
+    await openFromMore(tester, 'Notifications');
 
     expect(find.text('No notifications yet'), findsOneWidget);
   });

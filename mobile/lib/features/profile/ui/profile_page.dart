@@ -17,7 +17,11 @@ class ProfilePage extends StatelessWidget {
     final notifier = context.watch<ProfileNotifier>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My profile'),
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) context.pop();
+          },
+        ),
         actions: [
           if (notifier.state is ProfileLoaded)
             IconButton(

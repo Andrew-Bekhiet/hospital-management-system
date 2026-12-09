@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 import 'package:hms_mobile/core/storage/token_store.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
+import 'package:hms_mobile/features/profile/ui/profile_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/flaky_adapter.dart';
@@ -18,7 +19,7 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
-    await openTab(tester, 'Profile');
+    await openFromMore(tester, 'Profile');
 
     expect(find.text('Salma Fathy'), findsOneWidget);
     expect(find.text(seededPatientEmail), findsOneWidget);
@@ -29,18 +30,45 @@ void main() {
     expect(find.text('+20 111 222 3302'), findsOneWidget);
   });
 
+  testWidgets('the profile has no title and a back button to More', (
+    tester,
+  ) async {
+    final store = storeWithPatient();
+    await pumpHmsApp(
+      tester,
+      store: store,
+      storedToken: issueSeededPatientToken(store),
+    );
+    await openFromMore(tester, 'Profile');
+
+    expect(find.text('My profile'), findsNothing);
+    expect(find.byType(BackButton), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Day/night mode'), findsOneWidget);
+    expect(find.byType(ProfilePage), findsNothing);
+  });
+
   testWidgets('a profile that fails to load can be tried again', (
     tester,
   ) async {
     final store = storeWithPatient();
+    final backend = FlakyAdapter(
+      mockBackendFor(store),
+      failures: 0,
+      onlyPath: '/patients/me',
+    );
 
     await pumpHmsApp(
       tester,
       store: store,
       storedToken: issueSeededPatientToken(store),
-      adapter: FlakyAdapter(mockBackendFor(store), onlyPath: '/patients/me'),
+      adapter: backend,
     );
-    await openTab(tester, 'Profile');
+    backend.failuresLeft = 1;
+    await openFromMore(tester, 'Profile');
 
     expect(
       find.text(
@@ -79,7 +107,7 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
-    await openTab(tester, 'Profile');
+    await openFromMore(tester, 'Profile');
 
     await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/features/auth/ui/register_page.dart';
-import 'package:hms_mobile/features/health_records/ui/health_records_page.dart';
+import 'package:hms_mobile/features/home/ui/home_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
@@ -34,7 +34,7 @@ Future<void> register(
 }
 
 void main() {
-  testWidgets('a new patient registers and lands on their health records', (
+  testWidgets('a new patient registers and lands on their home screen', (
     tester,
   ) async {
     final store = seededMockStore();
@@ -49,7 +49,7 @@ void main() {
       password: 'secret-pass-1',
     );
 
-    expect(find.byType(HealthRecordsPage), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
     final account = store.accountByEmail('nour@example.com');
     expect(account, isNotNull);
     expect(account?.profile['name'], 'Nour Hassan');

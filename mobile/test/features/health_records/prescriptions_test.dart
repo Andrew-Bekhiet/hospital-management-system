@@ -40,6 +40,8 @@ void main() {
       storedToken: issueSeededPatientToken(store),
     );
 
+    await openFromMore(tester, 'Health records');
+
     await tester.tap(find.text('Prescriptions'));
     await tester.pumpAndSettle();
 
@@ -63,6 +65,8 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
+
+    await openFromMore(tester, 'Health records');
 
     await tester.tap(find.text('Prescriptions'));
     await tester.pumpAndSettle();

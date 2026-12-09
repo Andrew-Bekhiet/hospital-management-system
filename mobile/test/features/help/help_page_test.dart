@@ -13,11 +13,12 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
     );
-    await openTab(tester, 'Profile');
+    await openFromMore(tester, 'Profile');
 
     await tester.tap(find.byTooltip('Help and contact'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Balshifa Hospital'), findsOneWidget);
     expect(find.text('Emergency'), findsOneWidget);
     expect(find.text('123'), findsOneWidget);
     expect(find.text('How do I cancel an appointment?'), findsOneWidget);
