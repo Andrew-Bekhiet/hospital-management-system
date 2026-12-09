@@ -19,6 +19,8 @@ Scope is the 19 tables in the ERD:
 | --- | --- |
 | `schema.sql` | Extension, all 19 tables, primary keys, foreign keys, checks, indexes, and the appointment exclusion constraint. |
 | `seed/roles_and_permissions.sql` | The five built-in roles, the 40 ratified permission codes, and the 61 role grants from `erd.md` section 6.4. Idempotent. |
+| `seed/demo_data.sql` | HOS-11 fictional demo dataset: departments, staff, doctors, schedules, patients, appointments in every status, one completed visit with a released lab result, and notifications. Idempotent. |
+| `seed/load_demo.sh` | One command: creates the database when missing, applies the schema when empty, then loads reference and demo data. |
 | `tests/constraints_test.sql` | Core structural and behavioural validation. Creates temporary fixtures and ends with `ROLLBACK`. |
 | `tests/clinical_constraints_test.sql` | Clinical, lab, notification, and audit validation. Also ends with `ROLLBACK`. |
 
@@ -37,6 +39,17 @@ psql -v ON_ERROR_STOP=1 -d hms -f database/tests/clinical_constraints_test.sql
 `btree_gist` must be available; it ships with PostgreSQL contrib. The schema
 script creates it with `CREATE EXTENSION IF NOT EXISTS btree_gist`, which
 requires a role allowed to install extensions.
+
+Load the fictional demo dataset with one command. It creates the database when
+missing, applies the schema when the database has no tables, and is safe to
+re-run:
+
+```bash
+./database/seed/load_demo.sh
+```
+
+`PGDATABASE`, `PGHOST`, `PGPORT`, `PGUSER`, and `PGPASSWORD` are honoured; the
+database defaults to `hms`.
 
 Disposable Docker alternative:
 
@@ -143,7 +156,7 @@ an appointment is present, a mismatched patient or doctor is rejected.
 
 ## Seed data
 
-`seed/roles_and_permissions.sql` contains reference data only, not demo data:
+### Reference data — `seed/roles_and_permissions.sql`
 
 - 5 roles: `patient`, `doctor`, `receptionist`, `administrator`,
   `lab_technician`; all `is_system = true`.
@@ -153,8 +166,45 @@ an appointment is present, a mismatched patient or doctor is rejected.
 The matrix was ratified before implementation (decision D13). Re-running the
 script is safe: existing codes and grants are left untouched.
 
-The `lab_tests` catalog is not seeded: its contents are hospital configuration,
-and demo clinical data belongs to HOS-11.
+### Demo data — `seed/demo_data.sql`
+
+`seed/load_demo.sh` is the one-command entry point: it creates the database when
+missing, applies `schema.sql` when the database has no tables, then loads
+reference and demo data. Running it again updates the same rows; it never
+duplicates them and does not fail.
+
+Every value is fictional, per Egypt's Law 151/2020: invented names, phone
+numbers, addresses, staff and patient numbers, and clinical records. The
+dataset contains:
+
+- 4 departments: Cardiology, Dermatology, Laboratory, Administration.
+- 3 doctors with 6 recurring weekly schedule windows.
+- 11 accounts covering all five roles: 5 patients, 3 doctors, 1 receptionist,
+  1 administrator, 1 lab technician.
+- 7 appointments covering every status: 4 `scheduled`, 1 `completed`,
+  1 `cancelled`, 1 `no_show`.
+- 3 lab catalog entries: CBC, LFT, LIPID.
+- One completed visit for Mariam Adel: an encounter, a two-item prescription,
+  and a CBC order with an uploaded and released result.
+- 2 notifications for the demo patient: an unread booking confirmation and a
+  read lab-result notice.
+
+Demo login accounts:
+
+| Role | Email | Firebase UID |
+| --- | --- | --- |
+| patient | `mariam@example.com` | `demo-patient-mariam` |
+| doctor | `hana.mostafa@demo.hms` | `demo-doctor-hana` |
+| receptionist | `nour.hassan@demo.hms` | `demo-reception-nour` |
+| administrator | `dina.kamal@demo.hms` | `demo-admin-dina` |
+| lab_technician | `tarek.samir@demo.hms` | `demo-lab-tarek` |
+
+Firebase owns passwords. Create these users in Firebase Authentication with the
+same UIDs; the seed creates only the matching PostgreSQL profiles. No password,
+reset token, or session is stored in PostgreSQL by design.
+
+Demo dates are anchored to the week of 14 December 2026 (Africa/Cairo), matching
+the project demo.
 
 ## Validation
 
@@ -212,7 +262,25 @@ and demo clinical data belongs to HOS-11.
   `entity_id`, and restricts deleting its actor.
 
 Both scripts end with `ROLLBACK`. A failed assertion raises an exception, so the
-`psql` call exits non-zero.
+`psql` call exits non-zero. They pass on a fresh schema and on a database that
+already contains the demo dataset; test fixtures use `t_`-prefixed roles and
+lab tests so they cannot collide with seeded rows.
+
+### Demo data — `seed/load_demo.sh`
+
+Validated on PostgreSQL 16.16 by loading a fresh database with the one command,
+then running it three more times:
+
+- From scratch, it creates the database, applies `schema.sql`, and loads
+  reference and demo data in one invocation.
+- Re-runs exit `0` and leave identical row counts: 11 users, 6 staff, 3
+  doctors, 5 patients, 6 schedules, 7 appointments, 1 encounter, 1
+  prescription, 2 items, 3 lab tests, 1 lab order, 1 lab result, and 2
+  notifications.
+- All five roles have a demo account; all four appointment statuses appear; the
+  CBC order is `released` with a released result.
+- Both constraint suites still pass against the seeded database: 77 core and
+  50 clinical assertions.
 
 ## Design notes
 
@@ -235,11 +303,13 @@ Both scripts end with `ROLLBACK`. A failed assertion raises an exception, so the
   defaulting to `{}`, and indexes on `(user_id, occurred_at)`,
   `(entity_type, entity_id)`, and `occurred_at`. Append-only behaviour is an
   application convention, not a trigger or privilege rule.
+- Demo rows are identifiable: every seeded user has a `demo-` Firebase UID and
+  either a `@demo.hms` or `@example.com` email. The loader updates these rows
+  and never deletes data.
 - No ORM, framework type, or application code is involved.
 
 ## Out of scope
 
-- HOS-11 demo/seed data, including the lab-test catalog contents.
 - Backend endpoints, authentication middleware, and permission enforcement.
 - PostgreSQL row-level security; triggers for `updated_at`; database
   enforcement of audit immutability (it is an application convention); audit

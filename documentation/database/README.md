@@ -82,6 +82,6 @@ Firebase Authentication proves identity; `users.firebase_uid` links that identit
 - [x] Team review and agreement (see `erd.md` section 9)
 - [x] HOS-9 DDL and role/permission seed
 - [x] HOS-10 clinical, lab, notification, and audit DDL
-- [ ] Fictional seed data
+- [x] Fictional seed data (HOS-11)
 
-The schema is implemented in [`database/schema.sql`](../../database/schema.sql); see [`database/README.md`](../../database/README.md) for run and validation instructions.
+The schema is implemented in [`database/schema.sql`](../../database/schema.sql); the one-command demo loader is [`database/seed/load_demo.sh`](../../database/seed/load_demo.sh). See [`database/README.md`](../../database/README.md) for run and validation instructions.

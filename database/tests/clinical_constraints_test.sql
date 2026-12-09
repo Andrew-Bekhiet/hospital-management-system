@@ -492,24 +492,24 @@ SELECT pg_temp.expect_error(
 -- ---------------------------------------------------------------------------
 
 INSERT INTO lab_tests (code, name) VALUES
-    ('CBC', 'Complete Blood Count'),
-    ('LFT', 'Liver Function Test');
+    ('T-CBC', 'Test Complete Blood Count'),
+    ('T-LFT', 'Test Liver Function Test');
 
-INSERT INTO ids SELECT 'lab_cbc', id FROM lab_tests WHERE code = 'CBC';
-INSERT INTO ids SELECT 'lab_lft', id FROM lab_tests WHERE code = 'LFT';
+INSERT INTO ids SELECT 'lab_cbc', id FROM lab_tests WHERE code = 'T-CBC';
+INSERT INTO ids SELECT 'lab_lft', id FROM lab_tests WHERE code = 'T-LFT';
 
 SELECT pg_temp.expect_error(
-    $$INSERT INTO lab_tests (code, name) VALUES ('CBC', 'Other')$$,
+    $$INSERT INTO lab_tests (code, name) VALUES ('T-CBC', 'Other')$$,
     '23505', 'lab_tests.code unique');
 
 SELECT pg_temp.expect_error(
-    $$INSERT INTO lab_tests (code, name) VALUES ('OTHER', 'Complete Blood Count')$$,
+    $$INSERT INTO lab_tests (code, name) VALUES ('T-OTHER', 'Test Complete Blood Count')$$,
     '23505', 'lab_tests.name unique');
 
 DO $$
 DECLARE t record;
 BEGIN
-    SELECT * INTO t FROM lab_tests WHERE code = 'CBC';
+    SELECT * INTO t FROM lab_tests WHERE code = 'T-CBC';
     IF t.is_active IS DISTINCT FROM true THEN
         RAISE EXCEPTION 'lab_tests.is_active default is not true';
     END IF;
