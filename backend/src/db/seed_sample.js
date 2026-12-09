@@ -2,9 +2,24 @@ import { loadConfig } from "../config/env.js";
 import { createPool, withTransaction } from "./pool.js";
 
 const SAMPLE_DEPARTMENTS = [
-  { code: "CARD", name: "Cardiology", description: "Heart and vascular care.", phone: "+20 2 0000 1001" },
-  { code: "DERM", name: "Dermatology", description: "Skin, hair, and nail care.", phone: "+20 2 0000 1002" },
-  { code: "PEDI", name: "Pediatrics", description: "Child and adolescent care.", phone: "+20 2 0000 1005" },
+  {
+    code: "CARD",
+    name: "Cardiology",
+    description: "Heart and vascular care.",
+    phone: "+20 2 0000 1001",
+  },
+  {
+    code: "DERM",
+    name: "Dermatology",
+    description: "Skin, hair, and nail care.",
+    phone: "+20 2 0000 1002",
+  },
+  {
+    code: "PEDI",
+    name: "Pediatrics",
+    description: "Child and adolescent care.",
+    phone: "+20 2 0000 1005",
+  },
 ];
 
 const SAMPLE_DOCTORS = [
@@ -78,7 +93,13 @@ async function seedDoctor(client, doctor, departmentId) {
      SELECT $1, lower($2), $3, $4, $5, r.id FROM roles r WHERE r.code = 'doctor'
      ON CONFLICT (firebase_uid) DO UPDATE SET full_name = EXCLUDED.full_name
      RETURNING id`,
-    [doctor.firebaseUid, doctor.email, doctor.name, doctor.phone, doctor.gender],
+    [
+      doctor.firebaseUid,
+      doctor.email,
+      doctor.name,
+      doctor.phone,
+      doctor.gender,
+    ],
   );
   const userId = Number(userRes.rows[0].id);
 
@@ -105,7 +126,13 @@ async function seedDoctor(client, doctor, departmentId) {
       `INSERT INTO schedules (doctor_id, day_of_week, start_time, end_time, slot_minutes, valid_from)
        VALUES ($1, $2, $3::time, $4::time, $5, CURRENT_DATE)
        ON CONFLICT DO NOTHING`,
-      [doctorId, sched.dayOfWeek, sched.startTime, sched.endTime, sched.slotMinutes],
+      [
+        doctorId,
+        sched.dayOfWeek,
+        sched.startTime,
+        sched.endTime,
+        sched.slotMinutes,
+      ],
     );
   }
 }
@@ -116,7 +143,13 @@ async function seedPatient(client, patient) {
      SELECT $1, lower($2), $3, $4, $5, r.id FROM roles r WHERE r.code = 'patient'
      ON CONFLICT (firebase_uid) DO UPDATE SET full_name = EXCLUDED.full_name
      RETURNING id`,
-    [patient.firebaseUid, patient.email, patient.name, patient.phone, patient.gender],
+    [
+      patient.firebaseUid,
+      patient.email,
+      patient.name,
+      patient.phone,
+      patient.gender,
+    ],
   );
   const userId = Number(userRes.rows[0].id);
 
@@ -148,7 +181,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const pool = createPool(config.databaseUrl);
   try {
     await seedSampleDirectory(pool);
-    console.log("Sample departments, doctors, schedules, and fictional patients seeded.");
+    console.log(
+      "Sample departments, doctors, schedules, and fictional patients seeded.",
+    );
   } finally {
     await pool.end();
   }

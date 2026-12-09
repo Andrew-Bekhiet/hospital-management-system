@@ -1,7 +1,9 @@
 const jsonError = {
   description: "Error response",
   content: {
-    "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } },
+    "application/json": {
+      schema: { $ref: "#/components/schemas/ErrorResponse" },
+    },
   },
 };
 
@@ -38,7 +40,11 @@ export const departmentPaths = {
       responses: {
         201: {
           description: "Department created",
-          content: { "application/json": { schema: { $ref: "#/components/schemas/Department" } } },
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Department" },
+            },
+          },
         },
         409: jsonError,
       },
@@ -48,11 +54,17 @@ export const departmentPaths = {
     get: {
       tags: ["Departments"],
       summary: "Get a department by ID",
-      parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+      parameters: [
+        { name: "id", in: "path", required: true, schema: { type: "integer" } },
+      ],
       responses: {
         200: {
           description: "Department",
-          content: { "application/json": { schema: { $ref: "#/components/schemas/Department" } } },
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Department" },
+            },
+          },
         },
         404: jsonError,
       },
@@ -60,7 +72,9 @@ export const departmentPaths = {
     patch: {
       tags: ["Departments"],
       summary: "Update or deactivate a department (administrator only)",
-      parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+      parameters: [
+        { name: "id", in: "path", required: true, schema: { type: "integer" } },
+      ],
       requestBody: {
         required: true,
         content: {
@@ -77,7 +91,11 @@ export const departmentPaths = {
           },
         },
       },
-      responses: { 200: { description: "Updated department" }, 404: jsonError, 409: jsonError },
+      responses: {
+        200: { description: "Updated department" },
+        404: jsonError,
+        409: jsonError,
+      },
     },
   },
 };
@@ -90,7 +108,14 @@ export const doctorPaths = {
       parameters: [
         { name: "department_id", in: "query", schema: { type: "integer" } },
         { name: "specialty", in: "query", schema: { type: "string" } },
-        { name: "gender", in: "query", schema: { type: "string", enum: ["female", "male", "other", "unknown"] } },
+        {
+          name: "gender",
+          in: "query",
+          schema: {
+            type: "string",
+            enum: ["female", "male", "other", "unknown"],
+          },
+        },
         { name: "q", in: "query", schema: { type: "string" } },
       ],
       responses: { 200: { description: "Doctor list with schedules" } },
@@ -100,11 +125,17 @@ export const doctorPaths = {
     get: {
       tags: ["Doctors"],
       summary: "Get doctor profile, department, and working schedule",
-      parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+      parameters: [
+        { name: "id", in: "path", required: true, schema: { type: "integer" } },
+      ],
       responses: {
         200: {
           description: "Doctor details",
-          content: { "application/json": { schema: { $ref: "#/components/schemas/DoctorProfile" } } },
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/DoctorProfile" },
+            },
+          },
         },
         404: jsonError,
       },
@@ -114,22 +145,35 @@ export const doctorPaths = {
     get: {
       tags: ["Doctors"],
       summary: "Get a doctor's working days, hours, and appointment duration",
-      parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-      responses: { 200: { description: "Doctor weekly schedule" }, 404: jsonError },
+      parameters: [
+        { name: "id", in: "path", required: true, schema: { type: "integer" } },
+      ],
+      responses: {
+        200: { description: "Doctor weekly schedule" },
+        404: jsonError,
+      },
     },
   },
   "/doctors/{id}/schedules": {
     post: {
       tags: ["Doctors"],
-      summary: "Add a working schedule window for a doctor (administrator only)",
-      parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+      summary:
+        "Add a working schedule window for a doctor (administrator only)",
+      parameters: [
+        { name: "id", in: "path", required: true, schema: { type: "integer" } },
+      ],
       requestBody: {
         required: true,
         content: {
           "application/json": {
             schema: {
               type: "object",
-              required: ["day_of_week", "start_time", "end_time", "slot_minutes"],
+              required: [
+                "day_of_week",
+                "start_time",
+                "end_time",
+                "slot_minutes",
+              ],
               properties: {
                 day_of_week: { type: "integer", minimum: 1, maximum: 7 },
                 start_time: { type: "string", example: "09:00" },
@@ -151,7 +195,12 @@ export const doctorPaths = {
       summary: "Deactivate a doctor schedule window (administrator only)",
       parameters: [
         { name: "id", in: "path", required: true, schema: { type: "integer" } },
-        { name: "scheduleId", in: "path", required: true, schema: { type: "integer" } },
+        {
+          name: "scheduleId",
+          in: "path",
+          required: true,
+          schema: { type: "integer" },
+        },
       ],
       responses: { 204: { description: "Deactivated" }, 404: jsonError },
     },

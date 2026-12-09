@@ -39,7 +39,10 @@ function uniqueConflict(constraint) {
 function buildPatientHandlers(state) {
   return [
     [
-      (s) => s.includes("FROM patients p") && s.includes("JOIN users u") && s.includes("WHERE p.id = $1"),
+      (s) =>
+        s.includes("FROM patients p") &&
+        s.includes("JOIN users u") &&
+        s.includes("WHERE p.id = $1"),
       (_s, [id]) => {
         const p = state.patients.find((item) => item.id === id);
         return { rows: p ? [hydratePatient(state, p)] : [] };
@@ -63,10 +66,21 @@ function buildPatientHandlers(state) {
       (s) => s.includes("INSERT INTO users"),
       (_s, [firebaseUid, email, fullName, phone, gender, roleId]) => {
         const low = email.toLowerCase();
-        if (state.users.some((u) => u.firebase_uid === firebaseUid)) throw uniqueConflict("users_firebase_uid_key");
-        if (state.users.some((u) => u.email === low)) throw uniqueConflict("users_email_key");
+        if (state.users.some((u) => u.firebase_uid === firebaseUid))
+          throw uniqueConflict("users_firebase_uid_key");
+        if (state.users.some((u) => u.email === low))
+          throw uniqueConflict("users_email_key");
         const id = state.nextUserId++;
-        state.users.push({ id, firebase_uid: firebaseUid, email: low, full_name: fullName, phone, gender, role_id: roleId, is_active: true });
+        state.users.push({
+          id,
+          firebase_uid: firebaseUid,
+          email: low,
+          full_name: fullName,
+          phone,
+          gender,
+          role_id: roleId,
+          is_active: true,
+        });
         return { rows: [{ id }] };
       },
     ],
@@ -77,7 +91,8 @@ function buildPatientHandlers(state) {
     [
       (s) => s.includes("INSERT INTO patients"),
       (_s, [userId, patientNumber, dob, address, ecName, ecRel, ecPhone]) => {
-        if (state.patients.some((p) => p.patient_number === patientNumber)) throw uniqueConflict("patients_patient_number_key");
+        if (state.patients.some((p) => p.patient_number === patientNumber))
+          throw uniqueConflict("patients_patient_number_key");
         const id = state.nextPatientId++;
         state.patients.push({
           id,
@@ -95,7 +110,9 @@ function buildPatientHandlers(state) {
     [
       (s) => s.includes("FROM patients p") && s.includes("JOIN users u"),
       (sql, params) => {
-        let rows = state.patients.map((p) => hydratePatient(state, p)).filter((r) => r.is_active);
+        let rows = state.patients
+          .map((p) => hydratePatient(state, p))
+          .filter((r) => r.is_active);
         if (sql.includes("ILIKE $1")) {
           const term = params[1].toLowerCase();
           rows = rows.filter(
@@ -144,17 +161,34 @@ function buildPatientHandlers(state) {
       (_s, [patientId]) => ({
         rows: state.encounters
           .filter((e) => e.patient_id === patientId)
-          .map((e) => ({ ...e, doctor_name: hydrateDoctor(state, state.doctors.find((d) => d.id === e.doctor_id)).name })),
+          .map((e) => ({
+            ...e,
+            doctor_name: hydrateDoctor(
+              state,
+              state.doctors.find((d) => d.id === e.doctor_id),
+            ).name,
+          })),
       }),
     ],
     [
       (s) => s.includes("FROM prescriptions pr"),
       (_s, [patientId]) => ({
         rows: state.prescriptions
-          .filter((pr) => state.encounters.some((e) => e.id === pr.encounter_id && e.patient_id === patientId))
+          .filter((pr) =>
+            state.encounters.some(
+              (e) => e.id === pr.encounter_id && e.patient_id === patientId,
+            ),
+          )
           .map((pr) => {
             const enc = state.encounters.find((e) => e.id === pr.encounter_id);
-            return { ...pr, doctor_id: enc.doctor_id, doctor_name: hydrateDoctor(state, state.doctors.find((d) => d.id === enc.doctor_id)).name };
+            return {
+              ...pr,
+              doctor_id: enc.doctor_id,
+              doctor_name: hydrateDoctor(
+                state,
+                state.doctors.find((d) => d.id === enc.doctor_id),
+              ).name,
+            };
           }),
       }),
     ],
@@ -162,10 +196,21 @@ function buildPatientHandlers(state) {
       (s) => s.includes("FROM lab_orders lo"),
       (_s, [patientId]) => ({
         rows: state.labOrders
-          .filter((lo) => state.encounters.some((e) => e.id === lo.encounter_id && e.patient_id === patientId))
+          .filter((lo) =>
+            state.encounters.some(
+              (e) => e.id === lo.encounter_id && e.patient_id === patientId,
+            ),
+          )
           .map((lo) => {
             const enc = state.encounters.find((e) => e.id === lo.encounter_id);
-            return { ...lo, doctor_id: enc.doctor_id, doctor_name: hydrateDoctor(state, state.doctors.find((d) => d.id === enc.doctor_id)).name };
+            return {
+              ...lo,
+              doctor_id: enc.doctor_id,
+              doctor_name: hydrateDoctor(
+                state,
+                state.doctors.find((d) => d.id === enc.doctor_id),
+              ).name,
+            };
           }),
       }),
     ],
@@ -189,8 +234,16 @@ function buildDeptAndDoctorHandlers(state) {
     [
       (s) => s.includes("INSERT INTO departments"),
       (_s, [code, name, description, phone]) => {
-        if (state.departments.some((d) => d.code === code || d.name === name)) throw uniqueConflict("departments_code_key");
-        const created = { id: state.nextDepartmentId++, code, name, description, phone, is_active: true };
+        if (state.departments.some((d) => d.code === code || d.name === name))
+          throw uniqueConflict("departments_code_key");
+        const created = {
+          id: state.nextDepartmentId++,
+          code,
+          name,
+          description,
+          phone,
+          is_active: true,
+        };
         state.departments.push(created);
         return { rows: [created] };
       },
@@ -208,19 +261,26 @@ function buildDeptAndDoctorHandlers(state) {
       },
     ],
     [
-      (s) => s.includes("FROM doctors d") && s.includes("WHERE d.id = $1") && s.includes("d.license_number"),
+      (s) =>
+        s.includes("FROM doctors d") &&
+        s.includes("WHERE d.id = $1") &&
+        s.includes("d.license_number"),
       (_s, [id]) => {
         const doc = state.doctors.find((d) => d.id === id);
         return { rows: doc ? [hydrateDoctor(state, doc)] : [] };
       },
     ],
     [
-      (s) => s.includes("FROM doctors d") && s.includes("ORDER BY u.full_name ASC"),
+      (s) =>
+        s.includes("FROM doctors d") && s.includes("ORDER BY u.full_name ASC"),
       (sql, params) => {
-        let rows = state.doctors.map((d) => hydrateDoctor(state, d)).filter((r) => r.is_active);
+        let rows = state.doctors
+          .map((d) => hydrateDoctor(state, d))
+          .filter((r) => r.is_active);
         for (const m of sql.matchAll(/(\w+\.\w+)\s+(?:=|ILIKE)\s+\$(\d+)/g)) {
           const val = params[Number(m[2]) - 1];
-          if (m[1] === "s.department_id") rows = rows.filter((r) => r.department_id === val);
+          if (m[1] === "s.department_id")
+            rows = rows.filter((r) => r.department_id === val);
           if (m[1] === "u.gender") rows = rows.filter((r) => r.gender === val);
         }
         return { rows: rows.sort((a, b) => a.name.localeCompare(b.name)) };
@@ -229,20 +289,39 @@ function buildDeptAndDoctorHandlers(state) {
     [
       (s) => s.includes("FROM schedules") && s.includes("ANY($1"),
       (_s, [doctorIds]) => ({
-        rows: state.schedules.filter((sc) => doctorIds.includes(sc.doctor_id) && sc.is_active),
+        rows: state.schedules.filter(
+          (sc) => doctorIds.includes(sc.doctor_id) && sc.is_active,
+        ),
       }),
     ],
     [
-      (s) => s.includes("FROM schedules") && s.includes("WHERE doctor_id = $1 AND is_active = true"),
+      (s) =>
+        s.includes("FROM schedules") &&
+        s.includes("WHERE doctor_id = $1 AND is_active = true"),
       (_s, [doctorId]) => ({
         rows: state.schedules
           .filter((sc) => sc.doctor_id === doctorId && sc.is_active)
-          .sort((a, b) => a.day_of_week - b.day_of_week || a.start_time.localeCompare(b.start_time)),
+          .sort(
+            (a, b) =>
+              a.day_of_week - b.day_of_week ||
+              a.start_time.localeCompare(b.start_time),
+          ),
       }),
     ],
     [
       (s) => s.includes("INSERT INTO schedules"),
-      (_s, [doctorId, dayOfWeek, startTime, endTime, slotMinutes, validFrom, validTo]) => {
+      (
+        _s,
+        [
+          doctorId,
+          dayOfWeek,
+          startTime,
+          endTime,
+          slotMinutes,
+          validFrom,
+          validTo,
+        ],
+      ) => {
         const created = {
           id: state.nextScheduleId++,
           doctor_id: doctorId,
@@ -261,7 +340,12 @@ function buildDeptAndDoctorHandlers(state) {
     [
       (s) => s.includes("UPDATE schedules") && s.includes("is_active = false"),
       (_s, [scheduleId, doctorId]) => {
-        const sc = state.schedules.find((item) => item.id === scheduleId && item.doctor_id === doctorId && item.is_active);
+        const sc = state.schedules.find(
+          (item) =>
+            item.id === scheduleId &&
+            item.doctor_id === doctorId &&
+            item.is_active,
+        );
         if (!sc) return { rows: [] };
         sc.is_active = false;
         return { rows: [{ id: sc.id }] };

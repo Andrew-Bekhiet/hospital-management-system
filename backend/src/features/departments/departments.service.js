@@ -14,7 +14,10 @@ function toDepartmentDto(row) {
 
 function mapDuplicateDepartmentError(error) {
   if (!isPgError(error, PG_UNIQUE_VIOLATION)) throw error;
-  throw new AppError(409, "A department with this code or name already exists.");
+  throw new AppError(
+    409,
+    "A department with this code or name already exists.",
+  );
 }
 
 export function createDepartmentsService({ repo }) {

@@ -102,7 +102,11 @@ export const openApiSchemas = {
       name: { type: "string" },
       email: { type: "string", format: "email" },
       phone: { type: "string" },
-      gender: { type: "string", enum: ["female", "male", "other", "unknown"], nullable: true },
+      gender: {
+        type: "string",
+        enum: ["female", "male", "other", "unknown"],
+        nullable: true,
+      },
       date_of_birth: { type: "string", format: "date", nullable: true },
       address: { type: "string", nullable: true },
       emergency_contact: {

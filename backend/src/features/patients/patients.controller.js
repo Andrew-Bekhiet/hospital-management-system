@@ -81,7 +81,10 @@ export function createPatientsController(service) {
 
     getPatientById: asyncHandler(async (req, res) => {
       const patientId = parsePositiveInt(req.params.id, "id");
-      const patient = await service.getPatientById({ user: req.user, patientId });
+      const patient = await service.getPatientById({
+        user: req.user,
+        patientId,
+      });
       res.json(patient);
     }),
 

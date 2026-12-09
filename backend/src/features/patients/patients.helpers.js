@@ -74,7 +74,13 @@ export function toPatientPersonalDto(row) {
   };
 }
 
-export function toMedicalSummaryDto({ patient, encounters, prescriptions, labOrders, includeUnreleased }) {
+export function toMedicalSummaryDto({
+  patient,
+  encounters,
+  prescriptions,
+  labOrders,
+  includeUnreleased,
+}) {
   return {
     patient_id: Number(patient.id),
     patient_number: patient.patient_number,
