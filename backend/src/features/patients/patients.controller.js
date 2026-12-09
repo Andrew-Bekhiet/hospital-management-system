@@ -8,14 +8,17 @@ function requireNonEmpty(value, fieldName) {
   return value.trim();
 }
 
+function optionalText(value) {
+  if (typeof value !== "string") return null;
+  return value.trim() || null;
+}
+
 function parsePatientInput(body, { requireEmail }) {
   const name = requireNonEmpty(body?.name, "name");
   const phone = requireNonEmpty(body?.phone, "phone");
   const email = requireEmail
     ? requireNonEmpty(body?.email, "email")
-    : typeof body?.email === "string"
-      ? body.email.trim() || null
-      : null;
+    : optionalText(body?.email);
 
   return {
     name,
@@ -23,10 +26,8 @@ function parsePatientInput(body, { requireEmail }) {
     email,
     gender: body?.gender,
     dateOfBirth: body?.date_of_birth,
-    address: typeof body?.address === "string" ? body.address.trim() || null : null,
+    address: optionalText(body?.address),
     emergencyContact: body?.emergency_contact,
-    firebaseUid:
-      typeof body?.firebase_uid === "string" ? body.firebase_uid.trim() || null : null,
   };
 }
 
@@ -82,7 +83,10 @@ export function createPatientsController(service) {
 
     getPatientById: asyncHandler(async (req, res) => {
       const patientId = parsePositiveInt(req.params.id, "id");
-      const patient = await service.getPatientById({ user: req.user, patientId });
+      const patient = await service.getPatientById({
+        user: req.user,
+        patientId,
+      });
       res.json(patient);
     }),
 

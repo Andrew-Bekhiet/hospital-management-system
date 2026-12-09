@@ -10,6 +10,11 @@ import { createDepartmentsController } from "./features/departments/departments.
 import { createDepartmentsRepository } from "./features/departments/departments.repository.js";
 import { createDepartmentsRouter } from "./features/departments/departments.routes.js";
 import { createDepartmentsService } from "./features/departments/departments.service.js";
+import { createClinicalController } from "./features/clinical/clinical.controller.js";
+import { createClinicalRepository } from "./features/clinical/clinical.repository.js";
+import { createClinicalRouter } from "./features/clinical/clinical.routes.js";
+import { createClinicalService } from "./features/clinical/clinical.service.js";
+import { createLabService } from "./features/clinical/lab.service.js";
 import { createDoctorsController } from "./features/doctors/doctors.controller.js";
 import { createDoctorsRepository } from "./features/doctors/doctors.repository.js";
 import { createDoctorsRouter } from "./features/doctors/doctors.routes.js";
@@ -32,6 +37,7 @@ import { DEFAULT_TIMEZONE } from "./utils/cairo_time.js";
 
 export function createApp({
   db,
+  storage,
   verifyToken = createDevTokenVerifier(),
   timeZone = DEFAULT_TIMEZONE,
 }) {
@@ -52,6 +58,7 @@ export function createApp({
   const patientsRepo = createPatientsRepository(db);
   const departmentsRepo = createDepartmentsRepository(db);
   const doctorsRepo = createDoctorsRepository(db);
+  const clinicalRepo = createClinicalRepository(db);
 
   const appointmentsService = createAppointmentsService({
     db,
@@ -74,6 +81,20 @@ export function createApp({
   });
   const doctorsService = createDoctorsService({
     repo: doctorsRepo,
+    timeZone,
+  });
+  const clinicalService = createClinicalService({
+    db,
+    repo: clinicalRepo,
+    patientsRepo,
+    storage,
+    timeZone,
+  });
+  const labService = createLabService({
+    db,
+    repo: clinicalRepo,
+    patientsRepo,
+    storage,
     timeZone,
   });
 
@@ -108,6 +129,15 @@ export function createApp({
     createQueueRouter({
       authenticate,
       controller: createQueueController(queueService),
+    }),
+  );
+  v1.use(
+    createClinicalRouter({
+      authenticate,
+      controller: createClinicalController({
+        ...clinicalService,
+        ...labService,
+      }),
     }),
   );
 

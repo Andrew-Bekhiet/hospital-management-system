@@ -31,7 +31,10 @@ async function insertPatientWithNumber({ repo, userId, details }, client) {
       throw error;
     }
   }
-  throw new AppError(409, "Could not allocate unique patient ID; please retry.");
+  throw new AppError(
+    409,
+    "Could not allocate unique patient ID; please retry.",
+  );
 }
 
 function handleDuplicateUserError(error) {
@@ -57,13 +60,22 @@ export function createPatientsService({
 
     try {
       const patientId = await withTransaction(db, async (client) => {
-        const existingUser = await repo.findUserByFirebaseUid(firebaseUid, client);
+        const existingUser = await repo.findUserByFirebaseUid(
+          firebaseUid,
+          client,
+        );
         if (existingUser) {
-          throw new AppError(409, "This account already has a registered profile.");
+          throw new AppError(
+            409,
+            "This account already has a registered profile.",
+          );
         }
         const roleId = await repo.findRoleIdByCode("patient", client);
         if (!roleId) {
-          throw new AppError(500, "Patient role is not seeded in the database.");
+          throw new AppError(
+            500,
+            "Patient role is not seeded in the database.",
+          );
         }
         const userId = await repo.insertUser(
           {
@@ -110,7 +122,7 @@ export function createPatientsService({
     },
 
     async registerWalkIn({ input }) {
-      const firebaseUid = input.firebaseUid ?? `walkin-${randomUUID()}`;
+      const firebaseUid = `walkin-${randomUUID()}`;
       return createPatientRecord({ firebaseUid, input });
     },
 
@@ -135,7 +147,8 @@ export function createPatientsService({
     async getPatientById({ user, patientId }) {
       const isStaffReader = user.permissions.has("patients.read");
       const isSelf =
-        user.permissions.has("patients.read_own") && user.patientId === patientId;
+        user.permissions.has("patients.read_own") &&
+        user.patientId === patientId;
       if (!isStaffReader && !isSelf) {
         throw new AppError(403, "You can only view your own patient profile.");
       }
@@ -154,7 +167,8 @@ export function createPatientsService({
       const fields = {
         name: input.name,
         phone: input.phone,
-        gender: input.gender !== undefined ? validateGender(input.gender) : null,
+        gender:
+          input.gender !== undefined ? validateGender(input.gender) : null,
         dateOfBirth:
           input.dateOfBirth !== undefined
             ? validateDateOfBirth(input.dateOfBirth, timeZone)
@@ -165,7 +179,11 @@ export function createPatientsService({
 
       await withTransaction(db, async (client) => {
         await repo.updatePersonalProfile(
-          { patientId: user.patientId, userId: Number(current.user_id), fields },
+          {
+            patientId: user.patientId,
+            userId: Number(current.user_id),
+            fields,
+          },
           client,
         );
       });
@@ -177,7 +195,8 @@ export function createPatientsService({
     async getMedicalSummary({ user, patientId }) {
       const isDoctor = user.permissions.has("encounters.read");
       const isSelf =
-        user.permissions.has("encounters.read_own") && user.patientId === patientId;
+        user.permissions.has("encounters.read_own") &&
+        user.patientId === patientId;
       if (!isDoctor && !isSelf) {
         throw new AppError(
           403,

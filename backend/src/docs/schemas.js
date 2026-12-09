@@ -102,7 +102,11 @@ export const openApiSchemas = {
       name: { type: "string" },
       email: { type: "string", format: "email" },
       phone: { type: "string" },
-      gender: { type: "string", enum: ["female", "male", "other", "unknown"], nullable: true },
+      gender: {
+        type: "string",
+        enum: ["female", "male", "other", "unknown"],
+        nullable: true,
+      },
       date_of_birth: { type: "string", format: "date", nullable: true },
       address: { type: "string", nullable: true },
       emergency_contact: {
@@ -128,6 +132,99 @@ export const openApiSchemas = {
       date_of_birth: { type: "string", format: "date", nullable: true },
       address: { type: "string", nullable: true },
       emergency_contact: { type: "object", nullable: true },
+    },
+  },
+  Encounter: {
+    type: "object",
+    required: ["id", "visit_date", "doctor"],
+    properties: {
+      id: { type: "integer" },
+      patient_id: { type: "integer" },
+      visit_date: { type: "string", format: "date" },
+      doctor: {
+        type: "object",
+        required: ["id", "name"],
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string" },
+        },
+      },
+      record_file_name: { type: "string" },
+    },
+  },
+  PrescriptionItemInput: {
+    type: "object",
+    required: ["medication", "dosage", "instructions"],
+    properties: {
+      medication: { type: "string" },
+      dosage: { type: "string" },
+      instructions: { type: "string" },
+    },
+  },
+  PrescriptionInput: {
+    type: "object",
+    required: ["items"],
+    properties: {
+      prescribed_on: { type: "string", format: "date" },
+      items: {
+        type: "array",
+        minItems: 1,
+        items: { $ref: "#/components/schemas/PrescriptionItemInput" },
+      },
+    },
+  },
+  Prescription: {
+    type: "object",
+    properties: {
+      id: { type: "integer" },
+      encounter_id: { type: "integer" },
+      prescribed_on: { type: "string", format: "date" },
+      doctor: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string" },
+        },
+      },
+      items: {
+        type: "array",
+        items: { $ref: "#/components/schemas/PrescriptionItemInput" },
+      },
+    },
+  },
+  LabTest: {
+    type: "object",
+    properties: {
+      id: { type: "integer" },
+      code: { type: "string" },
+      name: { type: "string" },
+    },
+  },
+  LabOrder: {
+    type: "object",
+    properties: {
+      id: { type: "integer" },
+      test_name: { type: "string" },
+      ordered_on: { type: "string", format: "date" },
+      status: {
+        type: "string",
+        enum: ["pending", "in_progress", "ready_for_review", "released"],
+      },
+      doctor: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string" },
+        },
+      },
+      result: {
+        type: "object",
+        nullable: true,
+        properties: {
+          released_on: { type: "string", format: "date" },
+          file_name: { type: "string" },
+        },
+      },
     },
   },
   Department: {

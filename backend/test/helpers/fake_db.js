@@ -3,6 +3,7 @@ import {
   filterAppointmentsBySql,
   hydrateAppointment,
 } from "./fake_queries.js";
+import { buildClinicalHandlers } from "./fake_clinical_handlers.js";
 import { buildDirectoryHandlers } from "./fake_directory_handlers.js";
 import { buildQueueHandlers } from "./fake_queue_handlers.js";
 import { createFakeSeedState } from "./fake_seed.js";
@@ -180,6 +181,7 @@ function buildAppointmentHandlers(state) {
 export function createSeededFakeDb() {
   const state = createFakeSeedState();
   const handlers = [
+    ...buildClinicalHandlers(state),
     ...buildDirectoryHandlers(state),
     ...buildAppointmentHandlers(state),
     ...buildQueueHandlers(state),

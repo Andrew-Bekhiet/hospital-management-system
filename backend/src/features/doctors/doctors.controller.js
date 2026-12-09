@@ -12,6 +12,11 @@ function requireTime(value, fieldName) {
   return value.trim();
 }
 
+function optionalDate(value, fallback) {
+  if (typeof value !== "string") return fallback;
+  return value.trim() || fallback;
+}
+
 export function createDoctorsController(service) {
   return {
     listDoctors: asyncHandler(async (req, res) => {
@@ -57,14 +62,8 @@ export function createDoctorsController(service) {
           startTime: requireTime(req.body?.start_time, "start_time"),
           endTime: requireTime(req.body?.end_time, "end_time"),
           slotMinutes: req.body?.slot_minutes,
-          validFrom:
-            typeof req.body?.valid_from === "string" && req.body.valid_from.trim()
-              ? req.body.valid_from.trim()
-              : todayInTimezone(),
-          validTo:
-            typeof req.body?.valid_to === "string" && req.body.valid_to.trim()
-              ? req.body.valid_to.trim()
-              : null,
+          validFrom: optionalDate(req.body?.valid_from, todayInTimezone()),
+          validTo: optionalDate(req.body?.valid_to, null),
         },
       });
       res.status(201).json(created);

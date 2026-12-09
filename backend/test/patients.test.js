@@ -40,6 +40,26 @@ describe("Patients API (HOS-16)", () => {
     assert.notEqual(res1.body.patient_number, res2.body.patient_number);
   });
 
+  it("does not accept a Firebase UID supplied for a walk-in patient", async () => {
+    const created = await ctx.request("/patients", {
+      method: "POST",
+      token: "dev:demo-reception-nour",
+      body: {
+        name: "Omar Fathy",
+        email: "omar.fathy@demo.hms",
+        phone: "+20 100 000 0006",
+        firebase_uid: "demo-patient-mariam",
+      },
+    });
+
+    assert.equal(created.status, 201);
+    const patient = ctx.db.state.patients.find(
+      (item) => item.id === created.body.id,
+    );
+    const user = ctx.db.state.users.find((item) => item.id === patient.user_id);
+    assert.match(user.firebase_uid, /^walkin-/);
+  });
+
   it("allows patient self-registration with a valid token and rejects duplicate registration", async () => {
     const created = await ctx.request("/patients/register", {
       method: "POST",
