@@ -1,8 +1,9 @@
--- Hospital Management System — HOS-9 schema validation
+-- Hospital Management System — core schema validation
 --
--- Runs structural checks and every acceptance test against a freshly created
--- schema. All fixtures are temporary: the script ends with ROLLBACK, so the
--- database is left exactly as it was.
+-- Runs structural checks and every HOS-9 acceptance test against a freshly
+-- created schema, including an exact check of the full 19-table inventory.
+-- All fixtures are temporary: the script ends with ROLLBACK, so the database
+-- is left exactly as it was.
 --
 --   psql -v ON_ERROR_STOP=1 -d hms -f database/tests/constraints_test.sql
 --
@@ -40,25 +41,38 @@ $fn$;
 
 DO $$
 DECLARE
+    expected text[] := ARRAY[
+        'roles', 'permissions', 'role_permissions', 'users', 'departments',
+        'staff', 'doctors', 'patients', 'schedules', 'appointments',
+        'queue_entries',
+        'encounters', 'prescriptions', 'prescription_items', 'lab_tests',
+        'lab_orders', 'lab_results', 'notifications', 'audit_logs'
+    ];
     missing text;
+    unexpected text;
     n integer;
 BEGIN
     SELECT string_agg(t, ', ') INTO missing
-    FROM unnest(ARRAY[
-        'roles', 'permissions', 'role_permissions', 'users', 'departments',
-        'staff', 'doctors', 'patients', 'schedules', 'appointments',
-        'queue_entries'
-    ]) AS t
+    FROM unnest(expected) AS t
     WHERE to_regclass('public.' || t) IS NULL;
     IF missing IS NOT NULL THEN
-        RAISE EXCEPTION 'missing core tables: %', missing;
+        RAISE EXCEPTION 'missing tables: %', missing;
+    END IF;
+
+    SELECT string_agg(table_name, ', ' ORDER BY table_name) INTO unexpected
+    FROM information_schema.tables
+    WHERE table_schema = 'public'
+      AND table_type = 'BASE TABLE'
+      AND table_name <> ALL (expected);
+    IF unexpected IS NOT NULL THEN
+        RAISE EXCEPTION 'unexpected public tables: %', unexpected;
     END IF;
 
     SELECT count(*) INTO n
     FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
-    IF n <> 11 THEN
-        RAISE EXCEPTION 'expected exactly 11 public tables, found %', n;
+    IF n <> 19 THEN
+        RAISE EXCEPTION 'expected exactly 19 public tables, found %', n;
     END IF;
 
     SELECT count(*) INTO n
@@ -92,7 +106,7 @@ BEGIN
         RAISE EXCEPTION 'btree_gist extension is missing';
     END IF;
 
-    RAISE NOTICE 'PASS: 11 tables, identity keys, no credential columns, btree_gist';
+    RAISE NOTICE 'PASS: exactly 19 expected tables, identity keys, no credential columns, btree_gist';
 END $$;
 
 DO $$

@@ -15,13 +15,13 @@ The ERD models the whole system, but implementation is split across two Linear i
 | Scope | Tables | Issue |
 | --- | --- | --- |
 | Core identity, people, scheduling | `users`, `roles`, `permissions`, `role_permissions`, `patients`, `staff`, `doctors`, `departments`, `schedules`, `appointments`, `queue_entries` | HOS-9 |
-| Clinical and notifications | `encounters`, `prescriptions`, `prescription_items`, `lab_tests`, `lab_orders`, `lab_results`, `notifications` | HOS-10 |
+| Clinical, lab, notifications, audit | `encounters`, `prescriptions`, `prescription_items`, `lab_tests`, `lab_orders`, `lab_results`, `notifications`, `audit_logs` | HOS-10 |
 
 `role_permissions` is included because the brief requires a permission model; it is the junction that makes `roles` and `permissions` useful.
 
-The full diagram contains 18 tables. The HOS-10 tables are designed now so that names, keys, and relationships do not change later, but they are **not** part of the HOS-9 implementation.
+The full diagram contains 19 tables, all implemented in `database/schema.sql`.
 
-Out of scope for now: pharmacy, billing, nurse vitals, audit logging, and Lily AI conversation history. Section 10 explains the extension points.
+Out of scope for now: pharmacy, billing, nurse vitals, and Lily AI conversation history. Section 10 explains the extension points.
 
 ---
 
@@ -31,10 +31,10 @@ Out of scope for now: pharmacy, billing, nurse vitals, audit logging, and Lily A
 2. Read this document alongside it: entities are defined in section 4, relationships in section 5.
 3. Check the role matrix in section 6 against the intended product behaviour.
 4. Check the appointment constraint in section 7, because it is the hardest acceptance criterion.
-5. Resolve the decisions in section 9. Every item there is a proposal that must be agreed before HOS-9 implementation starts.
+5. Check the decisions in section 9 against the implemented schema; D20 records the audit-log amendment.
 6. Confirm section 11 against the acceptance criteria.
 
-Only after the team approves this design should DDL be written.
+The approved design is implemented in `database/schema.sql`; `database/README.md` covers running and validating it.
 
 ---
 
@@ -385,6 +385,26 @@ No polymorphic foreign key to an appointment or lab order is stored. The current
 
 ---
 
+### 4.6 Audit (HOS-10)
+
+#### `audit_logs`
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint identity | no | — | PK |
+| `user_id` | bigint | no | — | FK → `users.id`; the actor |
+| `action` | text | no | — | e.g. `encounter.read`, `lab_result.release` |
+| `entity_type` | text | no | — | Table or resource name |
+| `entity_id` | bigint | yes | — | Target row; no FK because the table varies |
+| `occurred_at` | timestamptz | no | `now()` | |
+| `metadata` | jsonb | no | `'{}'` | Must be a JSON object |
+
+Constraints and indexes: `CHECK (jsonb_typeof(metadata) = 'object')`, index `(user_id, occurred_at)`, index `(entity_type, entity_id)`, index `(occurred_at)`.
+
+`audit_logs` is **append-only by application convention**: the backend inserts rows and never updates or deletes them. No database trigger or privilege enforces immutability, and there is no `updated_at` column. Retention, partitioning, and archival are future operational concerns.
+
+---
+
 ## 5. Relationships and cardinalities
 
 Legend: `1:1`, `1:N`, `N:M`. Participation: mandatory means the FK is `NOT NULL`; optional means it is nullable.
@@ -415,6 +435,7 @@ Legend: `1:1`, `1:N`, `N:M`. Participation: mandatory means the FK is `NOT NULL`
 | R22 | `users` | `lab_results` | 1:N | uploader mandatory | `lab_results.uploaded_by_user_id`, RESTRICT |
 | R23 | `doctors` | `lab_results` | 1:N | releaser optional | `lab_results.released_by_doctor_id`, RESTRICT |
 | R24 | `users` | `notifications` | 1:N | recipient mandatory | `notifications.user_id`, CASCADE |
+| R25 | `users` | `audit_logs` | 1:N | actor mandatory | `audit_logs.user_id`, RESTRICT |
 
 The DDL must declare these actions explicitly. PostgreSQL defaults to `NO ACTION` when no rule is written, which behaves like the restrictive rules above until a constraint is deferred. `RESTRICT` is used for reference data and history; `CASCADE` only for rows that belong to their parent.
 
@@ -426,6 +447,7 @@ Notes on the less obvious relationships:
 - **R16 — encounter may be a walk-in.** An encounter linked to an appointment must match its patient and doctor; the same composite-FK pattern applies.
 - **R17/R19 — clinical rows derive patient and doctor from the encounter.** Prescriptions and lab orders do not repeat `patient_id` or `doctor_id`. This is deliberate normalization: one visit, one set of clinical facts. The API joins through `encounters` when it needs the patient or doctor.
 - **R21 — result is optional until uploaded.** A lab order exists as `pending` before any result row. The API exposes the nested result only when `lab_results.released_at` is set.
+- **R25 — audit rows outlive their actor.** `audit_logs.user_id` is `RESTRICT`, so a user with audit history cannot be deleted. `entity_id` has no foreign key because the target table varies; it is always read together with `entity_type`.
 
 ---
 
@@ -652,6 +674,7 @@ Two schedule windows for the same doctor can overlap (09:00–12:00 and 10:00–
 | `lab_tests` | `UNIQUE (code)`, `UNIQUE (name)` |
 | `lab_orders` | none beyond PK |
 | `lab_results` | `UNIQUE (lab_order_id)`, `UNIQUE (result_storage_key)` |
+| `audit_logs` | none beyond PK |
 
 `UNIQUE (id, patient_id, doctor_id)` on `appointments` looks redundant because `id` is already unique. It exists solely as the target of the composite foreign keys from `queue_entries` and `encounters`, which keep those rows consistent with their appointment. PostgreSQL requires a unique constraint on the referenced column list.
 
@@ -670,6 +693,7 @@ Two schedule windows for the same doctor can overlap (09:00–12:00 and 10:00–
 | `lab_orders` | status domain |
 | `lab_results` | release pair all-or-nothing; `released_at >= uploaded_at` when set |
 | `notifications` | `type IN ('booking','lab_result')` |
+| `audit_logs` | `jsonb_typeof(metadata) = 'object'` |
 
 ### 8.3 Index list
 
@@ -690,9 +714,13 @@ Two schedule windows for the same doctor can overlap (09:00–12:00 and 10:00–
 | `prescription_items (prescription_id)` | Item lookup |
 | `lab_orders (encounter_id)` | Orders for a visit |
 | `lab_orders (status, ordered_at)` | Lab work queue |
+| `lab_results (released_by_doctor_id)` | Doctor's released results |
 | `lab_results (released_at)` | Released-result feed |
 | `notifications (user_id, created_at)` | Notification list |
 | `notifications (user_id) WHERE read_at IS NULL` | Unread badge |
+| `audit_logs (user_id, occurred_at)` | Actor activity history |
+| `audit_logs (entity_type, entity_id)` | History of one record |
+| `audit_logs (occurred_at)` | Time-ordered audit review |
 
 ### 8.4 Cross-table invariants enforced by the backend
 
@@ -736,7 +764,7 @@ Each item is a real fork in the design. The recommendation is what the rest of t
 | **D17** | Optional patient double-booking exclusion | Add if time permits | Extra integrity with one constraint; not required by the acceptance criteria. |
 | **D18** | One lab test per `lab_orders` row; test catalog vs free text | Catalog + one test | Matches the current Flutter model (`test_name` per order). A catalog (`lab_tests`) avoids repeated names and supports deactivation; free text is the simpler alternative. Panels would need `lab_order_items`. |
 | **D19** | Prescriptions and lab orders hang off `encounters` | Adopt | Avoids repeating `patient_id`/`doctor_id`; one visit is the clinical anchor. |
-| **D20** | No audit-log table in v1 | Defer | Not required for the demo; add `audit_logs` when admin actions need accountability. |
+| **D20** | Audit-log table | Add in HOS-10 (amended) | Originally deferred as not required for the demo. HOS-10 put audit logging in scope, and the team approved `audit_logs` with actor, action, entity, time, and JSON metadata. It is append-only by application convention, not by a database trigger or privilege. |
 | **D21** | Single-hospital deployment; no `hospital_id` / tenant column | Single hospital | The brief describes one hospital. Multi-hospital would add `hospital_id` to departments, staff, doctors, patients, schedules, and appointments, and would change every unique key. Confirm before implementation. |
 | **D22** | Authorization is enforced by the Node.js backend; no PostgreSQL row-level security in v1 | Backend enforcement | Simpler for the course demo and keeps the schema portable. RLS could be added later as defence in depth, but it would duplicate the permission rules. |
 | **D23** | Firebase email/password accounts only; no phone-only or social providers | Email/password for the demo | The current clients already use email/password, and `users.email` is `NOT NULL` and unique. A phone-only provider would make `email` nullable and change the onboarding rule; social providers would add linking rules. Confirm before HOS-12. |
@@ -771,9 +799,9 @@ Out of scope per `AGENTS.md`. If the scope changes, the extension points are:
 
 They would reference `encounters`, `patients`, and `prescriptions`; no core table needs to change.
 
-### Audit log
+### Audit retention
 
-A future `audit_logs (id, user_id, action, entity_type, entity_id, occurred_at, metadata jsonb)` for administrative and clinical access. Not in v1.
+`audit_logs` is implemented (section 4.6) and append-only by application convention. Retention, partitioning, and archival are future operational concerns; v1 keeps rows indefinitely, and the backend never updates or deletes them. No database trigger or privilege enforces immutability.
 
 ### Schedule exceptions
 
@@ -797,11 +825,12 @@ A future `lab_order_items (lab_order_id, lab_test_id)` if one order must contain
 
 | Criterion | Status in this design |
 | --- | --- |
-| ERD covers the whole system | 18 tables: 11 core, 6 clinical, 1 notification; Lily/pharmacy/billing extension points documented |
-| Team reviewed and agreed | **Pending** — this document is the review artifact |
+| ERD covers the whole system | 19 tables: 11 core, 6 clinical, 1 notification, 1 audit; Lily/pharmacy/billing extension points documented |
+| Team reviewed and agreed | **Done** — ERD approved and merged; D13 and D20 resolved during implementation |
 | Consistent naming | Section 3; `queue_entries` rename called out as D2 |
-| Core tables exist in PostgreSQL | **Not yet** — prohibited in this phase; DDL comes after approval |
-| Two appointments cannot take the same doctor slot | Section 7 exclusion constraint design |
+| Core tables exist in PostgreSQL | **Implemented** in `database/schema.sql`; validated by `database/tests/constraints_test.sql` |
+| Clinical, lab, notification, and audit tables exist in PostgreSQL | **Implemented** in `database/schema.sql`; validated by `database/tests/clinical_constraints_test.sql` |
+| Two appointments cannot take the same doctor slot | Section 7 exclusion constraint, implemented as `appointments_no_doctor_overlap` |
 | Roles cover the five required roles | Section 6.2, seeded in `roles` |
 | No passwords in PostgreSQL | `users` has no credential columns; Firebase owns them |
 | Roles/permissions not trusted from clients | Backend reads `users.role_id` + `role_permissions`; section 6.1 |
