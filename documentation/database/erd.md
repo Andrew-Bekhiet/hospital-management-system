@@ -1,6 +1,6 @@
 # Hospital Management System — Entity Relationship Design
 
-**Status:** Proposed for team review. No tables, migrations, or backend code have been created.
+**Status:** Approved and implemented in `database/schema.sql` (HOS-9 core, HOS-10 clinical).
 **Task:** HOS-9 — ERD and core schema.
 **Source of truth for review:** `erd.dbml` (open it in <https://dbdiagram.io> for the complete canvas). This document explains and justifies that design.
 **Backend:** Node.js (confirmed by the project lead on 8 Dec 2026). The schema itself is framework-independent.
@@ -60,7 +60,7 @@ DBML uses `increment` as its notation for an auto-generated key; the DDL will us
 
 **Why text + `CHECK` instead of PostgreSQL enums:** enums cannot have values removed, and every new status needs a migration that touches the type. A `text` column with a named `CHECK` is portable, easy to extend, and still rejects invalid values. Node.js drivers also return enums as strings, so there is no type-mapping benefit.
 
-**Why plural tables:** the brief's list mixes plurals with `queue`. `queue_entries` is proposed for consistency; it is a pure rename if the team prefers the literal `queue`.
+**Why plural tables:** the brief's list mixes plurals with `queue`. `queue_entries` was chosen for consistency; it is a pure rename if the team prefers the literal `queue`.
 
 ---
 
@@ -577,7 +577,7 @@ Deliberate denials:
 - **Doctors see clinical records but not user/role administration.** Least privilege.
 - **Administrators oversee bookings but do not alter them.** They have `appointments.read_all` for statistics and oversight; reception owns create, reschedule, and cancel. This keeps the booking desk with the role that talks to patients.
 
-This permission list is a proposal; the team must ratify it before the seed is written. The schema does not change if a code is renamed — only the seed data does.
+The team ratified this permission list before implementation (D13). It is seeded by `database/seed/roles_and_permissions.sql`; the schema does not change if a code is renamed — only the seed data does.
 
 ---
 
@@ -602,7 +602,7 @@ The required declaration is a PostgreSQL **exclusion constraint** on `appointmen
 - overlap (`&&`) on the half-open range `tstzrange(starts_at, ends_at, '[)')`;
 - partial predicate `status = 'scheduled'`.
 
-This requires the `btree_gist` extension so that a GiST index can combine a `bigint` equality with a range overlap. No SQL is included here: this phase is design-only, and the constraint will be written with the HOS-9 DDL after approval.
+This requires the `btree_gist` extension so that a GiST index can combine a `bigint` equality with a range overlap. It is implemented as `appointments_no_doctor_overlap` in `database/schema.sql`; `database/tests/constraints_test.sql` covers the accepted and rejected cases.
 
 How it behaves:
 
@@ -753,11 +753,11 @@ Each item is a real fork in the design. The recommendation is what the rest of t
 | **D6** | `staff` + `doctors` split | Keep both | The brief requires both tables; `staff` is the employment record, `doctors` adds clinical attributes. |
 | **D7** | Name/email/phone on `users` only | Keep on `users` | One source of truth. The API composes `PatientProfile` from `users` + `patients`. |
 | **D8** | `date_of_birth` (patients) and `gender` (users) nullable | Nullable now | The current mobile registration does not collect them; patient management can fill them later. Making them `NOT NULL` would block existing sign-up. |
-| **D9** | PDF storage outside PostgreSQL | Object storage, key in DB | Keeps the database small and backups fast. Storage provider (local disk vs S3-compatible) still needs a decision before HOS-10. The bucket/disk is private; the backend authorizes every upload and download and stores objects under opaque keys, never public URLs. |
+| **D9** | PDF storage outside PostgreSQL | Object storage, key in DB | Keeps the database small and backups fast. The schema stores opaque keys; choosing the provider (local disk vs S3-compatible) is a backend configuration decision that does not change the schema. The bucket/disk is private; the backend authorizes every upload and download and stores objects under opaque keys, never public URLs. |
 | **D10** | `firebase_uid` `NOT NULL`; Firebase user created before profile | Create Firebase user first | Strong identity link, no email-based linking. Seed data must create fictional Firebase users or use the emulator. |
 | **D11** | A staff member cannot also be a patient under the same account | Accept for v1 | Single role. A doctor who needs care registers a separate patient account. Revisit if the hospital requires otherwise. |
 | **D12** | Administrators have no clinical read permission | Deny by default | Privacy under Egypt's Law 151/2020. Grant explicitly if an audit role is needed. |
-| **D13** | Proposed permission codes and matrix | Ratify before seeding | The schema is stable; the seed data must match the final matrix. |
+| **D13** | Permission codes and matrix | Ratified and seeded | Seeded by `database/seed/roles_and_permissions.sql`; the schema is stable and the seed matches the final matrix. |
 | **D14** | UTC timestamps + `Africa/Cairo` business timezone | Adopt | Prevents DST bugs and ambiguous `queue_date`/`visit_date`. |
 | **D15** | Partial conflict predicate `status = 'scheduled'` | Adopt | Cancelled/no-show slots become bookable again. Completed rows are historical. |
 | **D16** | `queue_entries` is per doctor, not per department | Per doctor | Matches appointment ownership and the doctor queue board. Department queues would need a `department_id` and a different numbering scope. |

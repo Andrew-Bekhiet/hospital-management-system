@@ -137,7 +137,7 @@ Table appointments {
     (patient_id, starts_at) [name: 'appointments_patient_starts_idx']
   }
   Note: '''
-DOUBLE-BOOKING GUARD (proposed, not yet implemented):
+DOUBLE-BOOKING GUARD (implemented as appointments_no_doctor_overlap):
 EXCLUDE USING gist (doctor_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)
 WHERE (status = 'scheduled');
 Requires the btree_gist extension (installed once by the database administrator). Adjacent slots such as 09:00-09:30 and 09:30-10:00 do not conflict because the range is half-open.
