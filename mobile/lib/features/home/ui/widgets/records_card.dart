@@ -29,16 +29,10 @@ class RecordsCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: colorScheme.secondary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.folder_shared_outlined,
-                      color: colorScheme.onSecondary,
-                    ),
+                  Image.asset(
+                    'assets/images/records_icon.webp',
+                    width: 44,
+                    height: 44,
                   ),
                   const SizedBox(height: 12),
                   Text('Medical\nRecords', style: textTheme.titleMedium),
@@ -51,7 +45,18 @@ class RecordsCard extends StatelessWidget {
               ),
               Align(
                 alignment: Alignment.centerRight,
-                child: Icon(Icons.chevron_right, color: colorScheme.onSurface),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondary.withValues(alpha: 0.35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
               ),
             ],
           ),

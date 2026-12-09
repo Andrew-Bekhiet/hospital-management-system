@@ -25,7 +25,12 @@ class HomePage extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              colorScheme.secondary.withValues(alpha: 0.35),
+              if (colorScheme.brightness == Brightness.dark)
+                // A subtle primary-tinted navy that blends cleanly into the
+                // dark surface without turning muddy grey.
+                Color.lerp(colorScheme.surface, colorScheme.primary, 0.14)!
+              else
+                colorScheme.secondary.withValues(alpha: 0.35),
               colorScheme.surface,
             ],
             stops: const [0, 0.55],

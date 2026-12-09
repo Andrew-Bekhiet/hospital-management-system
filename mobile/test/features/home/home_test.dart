@@ -20,7 +20,10 @@ void main() {
     await pumpHome(tester, store);
 
     expect(find.text('Hello, Mariam 👋'), findsOneWidget);
-    expect(find.text('Need help? Chat with our chatbot Lily'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Need help? Chat with our chatbot Lily'),
+      findsOneWidget,
+    );
     expect(find.text('#024'), findsOneWidget);
     expect(find.text('Checked In'), findsOneWidget);
     expect(find.text('~5 min'), findsOneWidget);
