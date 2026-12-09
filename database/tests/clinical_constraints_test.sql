@@ -643,11 +643,12 @@ SELECT pg_temp.expect_error(
 
 SELECT pg_temp.expect_error(
     $$INSERT INTO lab_results
-        (lab_order_id, uploaded_by_user_id, released_by_doctor_id, released_at,
+        (lab_order_id, uploaded_by_user_id, uploaded_at,
+         released_by_doctor_id, released_at,
          result_file_name, result_content_type, result_storage_key)
       VALUES ((SELECT id FROM ids WHERE name = 'order_2'),
               (SELECT id FROM ids WHERE name = 'user_tech'),
-              999999, '2026-12-21 13:00+00',
+              '2026-12-20 12:00+00', 999999, '2026-12-21 13:00+00',
               'bad-release.pdf', 'application/pdf', 'results/bad-release.pdf')$$,
     '23503', 'lab_results.released_by_doctor_id foreign key');
 
