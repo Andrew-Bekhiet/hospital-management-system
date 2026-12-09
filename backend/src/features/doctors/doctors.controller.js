@@ -2,6 +2,7 @@ import { AppError, asyncHandler } from "../../middleware/error_handler.js";
 import { todayInTimezone } from "../../utils/cairo_time.js";
 import {
   parseOptionalPositiveInt,
+  parseOptionalString,
   parsePositiveInt,
 } from "../../utils/validation.js";
 
@@ -58,13 +59,8 @@ export function createDoctorsController(service) {
           endTime: requireTime(req.body?.end_time, "end_time"),
           slotMinutes: req.body?.slot_minutes,
           validFrom:
-            typeof req.body?.valid_from === "string" && req.body.valid_from.trim()
-              ? req.body.valid_from.trim()
-              : todayInTimezone(),
-          validTo:
-            typeof req.body?.valid_to === "string" && req.body.valid_to.trim()
-              ? req.body.valid_to.trim()
-              : null,
+            parseOptionalString(req.body?.valid_from) ?? todayInTimezone(),
+          validTo: parseOptionalString(req.body?.valid_to),
         },
       });
       res.status(201).json(created);

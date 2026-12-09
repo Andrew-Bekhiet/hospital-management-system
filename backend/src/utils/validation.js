@@ -15,6 +15,10 @@ export function parseOptionalPositiveInt(value, fieldName) {
   return parsePositiveInt(value, fieldName);
 }
 
+export function parseOptionalString(value) {
+  return typeof value === "string" ? value.trim() || null : null;
+}
+
 export function parseIsoTimestamp(value, fieldName) {
   if (typeof value !== "string" || !value.trim()) {
     throw new AppError(400, `${fieldName} is required.`);

@@ -1,5 +1,8 @@
 import { AppError, asyncHandler } from "../../middleware/error_handler.js";
-import { parsePositiveInt } from "../../utils/validation.js";
+import {
+  parseOptionalString,
+  parsePositiveInt,
+} from "../../utils/validation.js";
 
 function requireNonEmpty(value, fieldName) {
   if (typeof value !== "string" || !value.trim()) {
@@ -11,11 +14,8 @@ function requireNonEmpty(value, fieldName) {
 function parsePatientInput(body, { requireEmail }) {
   const name = requireNonEmpty(body?.name, "name");
   const phone = requireNonEmpty(body?.phone, "phone");
-  const email = requireEmail
-    ? requireNonEmpty(body?.email, "email")
-    : typeof body?.email === "string"
-      ? body.email.trim() || null
-      : null;
+  const parseEmail = requireEmail ? requireNonEmpty : parseOptionalString;
+  const email = parseEmail(body?.email, "email");
 
   return {
     name,
@@ -23,10 +23,9 @@ function parsePatientInput(body, { requireEmail }) {
     email,
     gender: body?.gender,
     dateOfBirth: body?.date_of_birth,
-    address: typeof body?.address === "string" ? body.address.trim() || null : null,
+    address: parseOptionalString(body?.address),
     emergencyContact: body?.emergency_contact,
-    firebaseUid:
-      typeof body?.firebase_uid === "string" ? body.firebase_uid.trim() || null : null,
+    firebaseUid: parseOptionalString(body?.firebase_uid),
   };
 }
 
