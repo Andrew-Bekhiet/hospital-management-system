@@ -26,7 +26,11 @@ if ! command -v psql >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! psql -d "$DB_NAME" -Atqc 'SELECT 1' >/dev/null 2>&1; then
+db_exists="$(psql -d postgres -Atq -v db="$DB_NAME" <<'SQL'
+SELECT 1 FROM pg_database WHERE datname = :'db';
+SQL
+)"
+if [ -z "$db_exists" ]; then
     echo "creating database $DB_NAME"
     createdb "$DB_NAME"
 fi

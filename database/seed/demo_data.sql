@@ -18,7 +18,9 @@
 --   administrator   dina.kamal@demo.hms      demo-admin-dina
 --   lab_technician  tarek.samir@demo.hms     demo-lab-tarek
 --
--- Create these users in Firebase Auth with the same UIDs before signing in.
+-- The loader cannot create Firebase users without a service account: create
+-- these users in Firebase Auth with the same UIDs and a shared demo password
+-- before signing in. The database profiles below are already seeded.
 -- No password, reset token, or session is stored in PostgreSQL, by design.
 --
 -- Dates are anchored to the demo week of 14 December 2026 (Africa/Cairo).
@@ -292,6 +294,7 @@ WHERE lo.encounter_id = e.id
   AND lo.lab_test_id = t.id
   AND u.firebase_uid = 'demo-patient-mariam'
   AND e.visit_date = '2026-12-07'
+  AND lo.ordered_at = '2026-12-07 10:30+02'
   AND lo.status <> 'released';
 
 INSERT INTO lab_results (lab_order_id, uploaded_by_user_id, uploaded_at,
@@ -311,6 +314,8 @@ JOIN users du ON du.firebase_uid = 'demo-doctor-hana'
 JOIN staff ds ON ds.user_id = du.id
 JOIN doctors doc ON doc.staff_id = ds.id
 WHERE pu.firebase_uid = 'demo-patient-mariam'
+  AND e.visit_date = '2026-12-07'
+  AND lo.ordered_at = '2026-12-07 10:30+02'
 ON CONFLICT (lab_order_id) DO UPDATE
 SET uploaded_by_user_id   = EXCLUDED.uploaded_by_user_id,
     uploaded_at           = EXCLUDED.uploaded_at,

@@ -189,7 +189,7 @@ dataset contains:
 - 2 notifications for the demo patient: an unread booking confirmation and a
   read lab-result notice.
 
-Demo login accounts:
+Demo accounts:
 
 | Role | Email | Firebase UID |
 | --- | --- | --- |
@@ -199,9 +199,15 @@ Demo login accounts:
 | administrator | `dina.kamal@demo.hms` | `demo-admin-dina` |
 | lab_technician | `tarek.samir@demo.hms` | `demo-lab-tarek` |
 
-Firebase owns passwords. Create these users in Firebase Authentication with the
-same UIDs; the seed creates only the matching PostgreSQL profiles. No password,
-reset token, or session is stored in PostgreSQL by design.
+Firebase owns passwords. The seed creates the matching PostgreSQL profiles only;
+it cannot create Firebase users without a service account. Before the demo,
+create these users in Firebase Authentication with the same UIDs and a shared
+demo password.
+
+**Known gap:** until those Firebase users exist, "each role has an account that
+can log in" is only partially met. The PostgreSQL side is ready; account
+provisioning in Firebase is a manual prerequisite. No password, reset token, or
+session is stored in PostgreSQL by design.
 
 Demo dates are anchored to the week of 14 December 2026 (Africa/Cairo), matching
 the project demo.
@@ -277,8 +283,12 @@ then running it three more times:
   doctors, 5 patients, 6 schedules, 7 appointments, 1 encounter, 1
   prescription, 2 items, 3 lab tests, 1 lab order, 1 lab result, and 2
   notifications.
-- All five roles have a demo account; all four appointment statuses appear; the
-  CBC order is `released` with a released result.
+- A second CBC order on the demo encounter does not break a re-run: the loader
+  matches the demo order by visit date and `ordered_at`, so the result storage
+  key stays unique and the extra order is left untouched.
+- All five roles have a PostgreSQL demo profile (Firebase users are provisioned
+  separately); all four appointment statuses appear; the CBC order is `released`
+  with a released result.
 - Both constraint suites still pass against the seeded database: 77 core and
   50 clinical assertions.
 
