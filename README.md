@@ -11,6 +11,19 @@ A Flutter app for patients and a website for hospital staff, sharing one backend
 
 The website starts in mock mode (`website/js/config.js`), so it runs before the backend exists. Mock login works with any email and password.
 
+## Demo data
+
+Load the fictional demo dataset with one command. It creates the database when
+missing, applies the schema when empty, and is safe to re-run:
+
+```bash
+./database/seed/load_demo.sh
+```
+
+The loader prints the demo accounts, appointment statuses, and the released lab
+result. See [`database/README.md`](database/README.md) for the accounts and what
+the dataset contains.
+
 ## Contributing
 
 1. Take an issue in Linear (team `HOS`), move it to In Progress.

@@ -1,15 +1,15 @@
 # Database design
 
-Design artifacts for the Hospital Management System database. **Nothing here is implemented yet:** no DDL, no migrations, no seed SQL, no backend code.
+Design artifacts for the Hospital Management System database, implemented in [`database/schema.sql`](../../database/schema.sql).
 
 | File | Purpose |
 | --- | --- |
-| `erd.dbml` | Complete logical ERD source. Open in <https://dbdiagram.io> for the full canvas with all 18 tables and relationships. |
+| `erd.dbml` | Complete logical ERD source. Open in <https://dbdiagram.io> for the full canvas with all 19 tables and relationships. |
 | `erd.md` | Review document: entity catalogue, keys, cardinalities, constraints, indexes, role matrix, Firebase boundary, and the decision register. |
 
 Where the two differ, `erd.md` is normative for constraints DBML cannot express: partial indexes, the appointment exclusion constraint, and `CHECK` domains.
 
-Task: **HOS-9 — ERD and core schema**. Clinical and notification tables belong to HOS-10 but are already modelled so their names and keys do not change later.
+Implemented by **HOS-9** (core) and **HOS-10** (clinical, lab, notifications, audit). See [`database/README.md`](../../database/README.md) for run and validation instructions.
 
 ---
 
@@ -65,6 +65,7 @@ erDiagram
   LAB_TESTS ||--o{ LAB_ORDERS : "ordered as"
   LAB_ORDERS ||--o| LAB_RESULTS : "yields"
   USERS ||--o{ NOTIFICATIONS : "receives"
+  USERS ||--o{ AUDIT_LOGS : "acts in"
 ```
 
 ---
@@ -78,9 +79,9 @@ Firebase Authentication proves identity; `users.firebase_uid` links that identit
 ## Status
 
 - [x] ERD drafted
-- [ ] Team review and agreement (see `erd.md` section 9)
-- [ ] HOS-9 DDL and role/permission seed
-- [ ] HOS-10 clinical and notification DDL
-- [ ] Fictional seed data
+- [x] Team review and agreement (see `erd.md` section 9)
+- [x] HOS-9 DDL and role/permission seed
+- [x] HOS-10 clinical, lab, notification, and audit DDL
+- [x] Fictional seed data (HOS-11)
 
-Do not write migrations from this design until the decision register is resolved.
+The schema is implemented in [`database/schema.sql`](../../database/schema.sql); the one-command demo loader is [`database/seed/load_demo.sh`](../../database/seed/load_demo.sh). See [`database/README.md`](../../database/README.md) for run and validation instructions.

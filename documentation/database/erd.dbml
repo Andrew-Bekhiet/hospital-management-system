@@ -1,5 +1,5 @@
-// Hospital Management System — logical ERD (proposed)
-// Status: design only. No DDL, migrations, or application code.
+// Hospital Management System — logical ERD
+// Status: implemented in database/schema.sql (HOS-9 and HOS-10).
 // Target: PostgreSQL 15+. Framework-independent (Node.js backend confirmed, but not assumed by the schema).
 // Conventions: plural snake_case tables, singular snake_case columns, bigint identity PKs,
 // timestamptz stored in UTC, date/time values interpreted in Africa/Cairo.
@@ -137,7 +137,7 @@ Table appointments {
     (patient_id, starts_at) [name: 'appointments_patient_starts_idx']
   }
   Note: '''
-DOUBLE-BOOKING GUARD (proposed, not yet implemented):
+DOUBLE-BOOKING GUARD (implemented as appointments_no_doctor_overlap):
 EXCLUDE USING gist (doctor_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)
 WHERE (status = 'scheduled');
 Requires the btree_gist extension (installed once by the database administrator). Adjacent slots such as 09:00-09:30 and 09:30-10:00 do not conflict because the range is half-open.
@@ -282,6 +282,26 @@ Table notifications {
   Note: 'HOS-10. read_at replaces a duplicated is_read boolean; the API maps is_read = read_at IS NOT NULL. The unread index is partial: WHERE read_at IS NULL.'
 }
 
+Table audit_logs {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  action text [not null]
+  entity_type text [not null]
+  entity_id bigint
+  occurred_at timestamptz [not null, default: `now()`]
+  metadata jsonb [not null, default: `{}`]
+  indexes {
+    (user_id, occurred_at) [name: 'audit_logs_user_occurred_idx']
+    (entity_type, entity_id) [name: 'audit_logs_entity_idx']
+    (occurred_at) [name: 'audit_logs_occurred_idx']
+  }
+  Note: '''
+HOS-10. Append-only by application convention: the backend inserts and never updates or deletes. No database trigger or privilege enforces immutability.
+entity_id has no foreign key because the target table varies; read it together with entity_type.
+metadata must be a JSON object.
+'''
+}
+
 // ---------------------------------------------------------------------------
 // Foreign keys and relationships
 // ---------------------------------------------------------------------------
@@ -322,6 +342,7 @@ Ref: lab_results.uploaded_by_user_id > users.id
 Ref: lab_results.released_by_doctor_id > doctors.id
 
 Ref: notifications.user_id > users.id
+Ref: audit_logs.user_id > users.id
 
 // ---------------------------------------------------------------------------
 // Domain groups for the dbdiagram.io canvas
@@ -358,4 +379,8 @@ TableGroup clinical {
 
 TableGroup notifications_domain {
   notifications
+}
+
+TableGroup audit {
+  audit_logs
 }
