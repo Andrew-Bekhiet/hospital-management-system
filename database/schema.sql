@@ -1,10 +1,12 @@
--- Hospital Management System — HOS-9 core schema
+-- Hospital Management System — HOS-9 core and HOS-10 clinical schema
 -- Target: PostgreSQL 15+.
 --
--- Creates the 11 core identity, people, and scheduling tables from
--- documentation/database/erd.md. Clinical (HOS-10) tables are intentionally
--- absent. Firebase Authentication owns credentials; no password, reset-token,
--- or session columns exist here.
+-- Creates the 19 tables from documentation/database/erd.md: the 11 core
+-- identity, people, and scheduling tables, then the clinical, lab,
+-- notification, and audit tables. Firebase Authentication owns credentials;
+-- no password, reset-token, or session columns exist here. Medical records are
+-- visit metadata plus an object-storage key for the uploaded PDF, not
+-- structured clinical fields.
 --
 -- Run against a fresh database:
 --   psql -v ON_ERROR_STOP=1 -d hms -f database/schema.sql
@@ -272,5 +274,191 @@ CREATE INDEX queue_entries_doctor_date_status_idx
     ON queue_entries (doctor_id, queue_date, status);
 CREATE INDEX queue_entries_patient_date_idx
     ON queue_entries (patient_id, queue_date);
+
+-- ---------------------------------------------------------------------------
+-- Clinical (HOS-10)
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE encounters (
+    id                  bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    patient_id          bigint      NOT NULL,
+    doctor_id           bigint      NOT NULL,
+    appointment_id      bigint,
+    visit_date          date        NOT NULL,
+    record_file_name    text,
+    record_content_type text,
+    record_storage_key  text,
+    record_uploaded_at  timestamptz,
+    created_at          timestamptz NOT NULL DEFAULT now(),
+    updated_at          timestamptz NOT NULL DEFAULT now(),
+    -- NULL for a walk-in encounter; PostgreSQL allows multiple NULLs.
+    CONSTRAINT encounters_appointment_id_key UNIQUE (appointment_id),
+    CONSTRAINT encounters_record_storage_key_key UNIQUE (record_storage_key),
+    -- The PDF fields travel together: either no record or a complete one.
+    CONSTRAINT encounters_record_check CHECK (
+        num_nonnulls(
+            record_file_name,
+            record_content_type,
+            record_storage_key,
+            record_uploaded_at
+        ) IN (0, 4)
+    ),
+    CONSTRAINT encounters_patient_id_fkey
+        FOREIGN KEY (patient_id) REFERENCES patients (id) ON DELETE RESTRICT,
+    CONSTRAINT encounters_doctor_id_fkey
+        FOREIGN KEY (doctor_id) REFERENCES doctors (id) ON DELETE RESTRICT,
+    -- Same MATCH SIMPLE pattern as queue_entries: skipped when the encounter
+    -- is a walk-in, enforced when it is linked to an appointment.
+    CONSTRAINT encounters_appointment_fkey
+        FOREIGN KEY (appointment_id, patient_id, doctor_id)
+        REFERENCES appointments (id, patient_id, doctor_id)
+        ON DELETE RESTRICT
+);
+
+CREATE INDEX encounters_patient_visit_idx ON encounters (patient_id, visit_date);
+CREATE INDEX encounters_doctor_visit_idx ON encounters (doctor_id, visit_date);
+
+CREATE TABLE prescriptions (
+    id            bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    encounter_id  bigint      NOT NULL,
+    prescribed_on date        NOT NULL,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    updated_at    timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT prescriptions_encounter_id_fkey
+        FOREIGN KEY (encounter_id) REFERENCES encounters (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX prescriptions_encounter_idx ON prescriptions (encounter_id);
+
+CREATE TABLE prescription_items (
+    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    prescription_id bigint NOT NULL,
+    medication      text   NOT NULL,
+    dosage          text   NOT NULL,
+    instructions    text   NOT NULL,
+    CONSTRAINT prescription_items_prescription_id_fkey
+        FOREIGN KEY (prescription_id) REFERENCES prescriptions (id)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX prescription_items_prescription_idx
+    ON prescription_items (prescription_id);
+
+CREATE TABLE lab_tests (
+    id         bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    code       text        NOT NULL,
+    name       text        NOT NULL,
+    is_active  boolean     NOT NULL DEFAULT true,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT lab_tests_code_key UNIQUE (code),
+    CONSTRAINT lab_tests_name_key UNIQUE (name)
+);
+
+CREATE TABLE lab_orders (
+    id           bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    encounter_id bigint      NOT NULL,
+    lab_test_id  bigint      NOT NULL,
+    ordered_at   timestamptz NOT NULL DEFAULT now(),
+    status       text        NOT NULL DEFAULT 'pending',
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    updated_at   timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT lab_orders_status_check
+        CHECK (status IN ('pending', 'in_progress', 'ready_for_review', 'released')),
+    CONSTRAINT lab_orders_encounter_id_fkey
+        FOREIGN KEY (encounter_id) REFERENCES encounters (id) ON DELETE RESTRICT,
+    CONSTRAINT lab_orders_lab_test_id_fkey
+        FOREIGN KEY (lab_test_id) REFERENCES lab_tests (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX lab_orders_encounter_idx ON lab_orders (encounter_id);
+CREATE INDEX lab_orders_status_ordered_idx ON lab_orders (status, ordered_at);
+
+CREATE TABLE lab_results (
+    id                    bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    lab_order_id          bigint      NOT NULL,
+    uploaded_by_user_id   bigint      NOT NULL,
+    uploaded_at           timestamptz NOT NULL DEFAULT now(),
+    released_by_doctor_id bigint,
+    released_at           timestamptz,
+    result_file_name      text        NOT NULL,
+    result_content_type   text        NOT NULL,
+    result_storage_key    text        NOT NULL,
+    created_at            timestamptz NOT NULL DEFAULT now(),
+    updated_at            timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT lab_results_lab_order_id_key UNIQUE (lab_order_id),
+    CONSTRAINT lab_results_result_storage_key_key UNIQUE (result_storage_key),
+    -- A result is released by a doctor at a time, or not released at all.
+    CONSTRAINT lab_results_release_check CHECK (
+        num_nonnulls(released_by_doctor_id, released_at) IN (0, 2)
+    ),
+    CONSTRAINT lab_results_released_at_check
+        CHECK (released_at IS NULL OR released_at >= uploaded_at),
+    CONSTRAINT lab_results_lab_order_id_fkey
+        FOREIGN KEY (lab_order_id) REFERENCES lab_orders (id)
+        ON DELETE CASCADE,
+    CONSTRAINT lab_results_uploaded_by_user_id_fkey
+        FOREIGN KEY (uploaded_by_user_id) REFERENCES users (id)
+        ON DELETE RESTRICT,
+    CONSTRAINT lab_results_released_by_doctor_id_fkey
+        FOREIGN KEY (released_by_doctor_id) REFERENCES doctors (id)
+        ON DELETE RESTRICT
+);
+
+CREATE INDEX lab_results_released_by_idx
+    ON lab_results (released_by_doctor_id);
+CREATE INDEX lab_results_released_at_idx ON lab_results (released_at);
+
+-- ---------------------------------------------------------------------------
+-- Notifications (HOS-10)
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE notifications (
+    id         bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id    bigint      NOT NULL,
+    type       text        NOT NULL,
+    title      text        NOT NULL,
+    body       text        NOT NULL,
+    read_at    timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT notifications_type_check
+        CHECK (type IN ('booking', 'lab_result')),
+    CONSTRAINT notifications_user_id_fkey
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX notifications_user_created_idx
+    ON notifications (user_id, created_at);
+-- Unread badge and inbox queries; read rows leave the index.
+CREATE INDEX notifications_user_unread_idx
+    ON notifications (user_id)
+    WHERE read_at IS NULL;
+
+-- ---------------------------------------------------------------------------
+-- Audit log
+-- ---------------------------------------------------------------------------
+
+-- Append-only by convention: the backend inserts and never updates or deletes.
+-- There is deliberately no updated_at column. entity_id has no foreign key
+-- because the target table varies; it is always read together with
+-- entity_type.
+CREATE TABLE audit_logs (
+    id          bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id     bigint      NOT NULL,
+    action      text        NOT NULL,
+    entity_type text        NOT NULL,
+    entity_id   bigint,
+    occurred_at timestamptz NOT NULL DEFAULT now(),
+    metadata    jsonb       NOT NULL DEFAULT '{}',
+    CONSTRAINT audit_logs_metadata_check
+        CHECK (jsonb_typeof(metadata) = 'object'),
+    CONSTRAINT audit_logs_user_id_fkey
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX audit_logs_user_occurred_idx ON audit_logs (user_id, occurred_at);
+CREATE INDEX audit_logs_entity_idx ON audit_logs (entity_type, entity_id);
+CREATE INDEX audit_logs_occurred_idx ON audit_logs (occurred_at);
 
 COMMIT;
