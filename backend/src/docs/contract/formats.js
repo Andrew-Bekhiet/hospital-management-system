@@ -51,8 +51,9 @@ export const SUCCESS_FORMAT = {
     { code: 204, meaning: "Action succeeded; empty body." },
   ],
   rules: [
-    "No endpoint returns a `success`, `data`, `error`, or `errors` wrapper.",
-    "JSON field names are `snake_case`; resource IDs are integers.",
+    "No success response returns a `success`, `data`, `error`, or `errors` wrapper.",
+    "JSON field names are `snake_case`; every `id` is an integer, and human-readable numbers such as `patient_number` are separate string fields.",
+    "Responses may include read-only fields the client does not use. Clients must ignore unknown keys; removing or renaming a documented field is a breaking change.",
     "Timestamps are ISO 8601 UTC strings (`2026-12-14T07:00:00.000Z`); dates are `YYYY-MM-DD`; times are `HH:MM`.",
     "The API interprets schedules, queue dates, and visit dates in `Africa/Cairo`.",
   ],
@@ -60,19 +61,24 @@ export const SUCCESS_FORMAT = {
 
 export const ERROR_FORMAT = {
   summary:
-    "Every non-2xx JSON response has exactly this shape. `message` is a human-readable sentence safe to show to the user. `details` is optional and appears only when the server has field-level information.",
+    "Every non-2xx JSON response has exactly this shape. `message` is a human-readable sentence safe to show to the user. `errors` is optional and appears when the server has field-level validation messages: each key is a field path and each value is an array of messages.",
   schema: {
     type: "object",
     required: ["message"],
     properties: {
       message: { type: "string" },
-      details: { type: "object" },
+      errors: {
+        type: "object",
+        additionalProperties: { type: "array", items: { type: "string" } },
+      },
     },
   },
   example: { message: "Appointment not found." },
-  detailsExample: {
+  errorsExample: {
     message: "Request validation failed.",
-    details: { starts_at: "starts_at must be an ISO 8601 timestamp." },
+    errors: {
+      "emergency_contact.phone": ["Emergency contact phone is required."],
+    },
   },
   statuses: [
     {
@@ -114,6 +120,8 @@ export const ERROR_FORMAT = {
   ],
   rules: [
     "There is no nested `error` object and no `success: false` flag.",
+    "`errors` keys are field paths. Nested fields use dotted keys such as `emergency_contact.phone`.",
+    "When `errors` is absent, display `message`.",
     "A body that is not valid JSON returns `400` with the same shape.",
     "The API never returns a stack trace, SQL text, or an internal path.",
   ],

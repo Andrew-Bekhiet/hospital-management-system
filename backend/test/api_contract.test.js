@@ -9,6 +9,7 @@ import {
 } from "../src/docs/contract/operations/index.js";
 import { PERMISSIONS, ROLE_CODES } from "../src/docs/contract/roles.js";
 import { buildOpenApiSpec } from "../src/docs/openapi.js";
+import { AppError, errorHandler } from "../src/middleware/error_handler.js";
 import {
   collectApiRoutes,
   collectSpecOperations,
@@ -153,5 +154,83 @@ describe("API contract (HOS-26)", () => {
       expected,
       "documentation/api-contract.md is stale; run `npm run docs:api`.",
     );
+  });
+
+  it("confirms the shapes the Flutter client builds against", () => {
+    const register = spec.paths["/auth/register"].post;
+    assert.ok(register.responses[201], "registration returns 201");
+    const registered =
+      register.responses[201].content["application/json"].example;
+    assert.equal(typeof registered.access_token, "string");
+    assert.equal(typeof registered.user.id, "number");
+    assert.equal(typeof registered.user.name, "string");
+    assert.equal(typeof registered.user.role, "string");
+
+    const login = spec.paths["/auth/login"].post;
+    const loggedIn = login.responses[200].content["application/json"].example;
+    assert.deepEqual(
+      Object.keys(loggedIn).sort(),
+      Object.keys(registered).sort(),
+    );
+
+    const me =
+      spec.paths["/patients/me"].get.responses[200].content["application/json"]
+        .example;
+    for (const field of [
+      "id",
+      "name",
+      "email",
+      "phone",
+      "address",
+      "emergency_contact",
+    ]) {
+      assert.ok(field in me, `GET /patients/me is missing ${field}`);
+    }
+    assert.equal(Number.isInteger(me.id), true);
+
+    const update =
+      spec.paths["/patients/me"].patch.requestBody.content["application/json"]
+        .example;
+    for (const field of ["name", "phone", "address", "emergency_contact"]) {
+      assert.ok(field in update, `PATCH /patients/me is missing ${field}`);
+    }
+
+    const errorFormat = spec["x-contract"].error_format;
+    assert.deepEqual(Object.keys(errorFormat.schema.properties), [
+      "message",
+      "errors",
+    ]);
+    assert.deepEqual(Object.keys(errorFormat.errorsExample.errors), [
+      "emergency_contact.phone",
+    ]);
+  });
+
+  it("serializes field errors under errors with dotted keys", () => {
+    const res = {
+      statusCode: 0,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(body) {
+        this.body = body;
+        return this;
+      },
+    };
+    errorHandler(
+      new AppError(400, "Request validation failed.", {
+        "emergency_contact.phone": ["Emergency contact phone is required."],
+      }),
+      {},
+      res,
+      () => {},
+    );
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, {
+      message: "Request validation failed.",
+      errors: {
+        "emergency_contact.phone": ["Emergency contact phone is required."],
+      },
+    });
   });
 });

@@ -76,12 +76,7 @@ function renderSuccessFormat(format) {
 function renderErrorFormat(format) {
   const lines = ["### 1.2 Error format", "", format.summary, ""];
   lines.push(...codeBlock(format.example), "");
-  lines.push(
-    "Optional `details`: ",
-    "",
-    ...codeBlock(format.detailsExample),
-    "",
-  );
+  lines.push("Optional `errors`: ", "", ...codeBlock(format.errorsExample), "");
   lines.push("| Status | When |", "| --- | --- |");
   for (const status of format.statuses) {
     lines.push(`| \`${status.code}\` | ${status.when} |`);

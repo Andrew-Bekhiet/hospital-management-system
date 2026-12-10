@@ -1,8 +1,8 @@
 export class AppError extends Error {
-  constructor(status, message, details) {
+  constructor(status, message, errors) {
     super(message);
     this.status = status;
-    this.details = details;
+    this.errors = errors;
   }
 }
 
@@ -15,7 +15,7 @@ export function asyncHandler(handler) {
 export function errorHandler(error, req, res, _next) {
   if (error instanceof AppError) {
     const body = { message: error.message };
-    if (error.details !== undefined) body.details = error.details;
+    if (error.errors !== undefined) body.errors = error.errors;
     res.status(error.status).json(body);
     return;
   }

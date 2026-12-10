@@ -3,7 +3,10 @@ export const openApiSchemas = {
     type: "object",
     properties: {
       message: { type: "string" },
-      details: { type: "object" },
+      errors: {
+        type: "object",
+        additionalProperties: { type: "array", items: { type: "string" } },
+      },
     },
     required: ["message"],
   },

@@ -51,6 +51,9 @@ export const patientOperations = {
     request: null,
     response: { status: 200, body: patientProfile },
     errors: [403, 404],
+    notes: [
+      "Returns `id`, `patient_number`, `name`, `email`, `phone`, `gender`, `date_of_birth`, `address`, and `emergency_contact`. `id` is an integer; clients may ignore fields they do not display.",
+    ],
   },
   "PATCH /patients/me": {
     operationId: "updateMyPatientProfile",
@@ -80,7 +83,10 @@ export const patientOperations = {
       },
     },
     errors: [400, 403, 404],
-    notes: ["`name` and `phone` are required on every update."],
+    notes: [
+      "`name` and `phone` are required on every update; `address` and `emergency_contact` are optional. `gender` and `date_of_birth` are also accepted.",
+      "Returns the full profile. Nested validation failures use dotted keys such as `emergency_contact.phone`.",
+    ],
   },
   "GET /patients": {
     operationId: "searchPatients",

@@ -64,14 +64,15 @@ A successful response is the resource itself, never wrapped in a success/data en
 | `201`  | Resource created; JSON body.         |
 | `204`  | Action succeeded; empty body.        |
 
-- No endpoint returns a `success`, `data`, `error`, or `errors` wrapper.
-- JSON field names are `snake_case`; resource IDs are integers.
+- No success response returns a `success`, `data`, `error`, or `errors` wrapper.
+- JSON field names are `snake_case`; every `id` is an integer, and human-readable numbers such as `patient_number` are separate string fields.
+- Responses may include read-only fields the client does not use. Clients must ignore unknown keys; removing or renaming a documented field is a breaking change.
 - Timestamps are ISO 8601 UTC strings (`2026-12-14T07:00:00.000Z`); dates are `YYYY-MM-DD`; times are `HH:MM`.
 - The API interprets schedules, queue dates, and visit dates in `Africa/Cairo`.
 
 ### 1.2 Error format
 
-Every non-2xx JSON response has exactly this shape. `message` is a human-readable sentence safe to show to the user. `details` is optional and appears only when the server has field-level information.
+Every non-2xx JSON response has exactly this shape. `message` is a human-readable sentence safe to show to the user. `errors` is optional and appears when the server has field-level validation messages: each key is a field path and each value is an array of messages.
 
 ```json
 {
@@ -79,13 +80,13 @@ Every non-2xx JSON response has exactly this shape. `message` is a human-readabl
 }
 ```
 
-Optional `details`:
+Optional `errors`:
 
 ```json
 {
   "message": "Request validation failed.",
-  "details": {
-    "starts_at": "starts_at must be an ISO 8601 timestamp."
+  "errors": {
+    "emergency_contact.phone": ["Emergency contact phone is required."]
   }
 }
 ```
@@ -103,6 +104,8 @@ Optional `details`:
 | `502`  | The Firebase authentication service is unavailable.                                     |
 
 - There is no nested `error` object and no `success: false` flag.
+- `errors` keys are field paths. Nested fields use dotted keys such as `emergency_contact.phone`.
+- When `errors` is absent, display `message`.
 - A body that is not valid JSON returns `400` with the same shape.
 - The API never returns a stack trace, SQL text, or an internal path.
 
@@ -282,6 +285,7 @@ Register a patient account
 
 - Creates the Firebase account, the PostgreSQL user, and the patient profile in one flow.
 - The role is always `patient`; a role cannot be supplied in the body.
+- Returns `201` with `access_token` and the authenticated user. `user` includes `id`, `name`, `role`, `email`, and `permissions`; a client that only needs `id`, `name`, and `role` may ignore the extra fields.
 
 **Request**
 
@@ -345,6 +349,7 @@ Sign in with email and password
 
 **Scope:** Public
 
+- Returns `200` with the same session shape as registration: `access_token`, `token_type`, `expires_in`, and `user`. `user` includes `id`, `name`, `role`, `email`, and `permissions`.
 - Firebase Identity Toolkit checks the password; the API then loads the role and permissions from PostgreSQL.
 - A deactivated account returns 403 even when the password is correct.
 
@@ -401,6 +406,7 @@ Request a Firebase password-reset email
 **Scope:** Public
 
 - The response is identical for registered and unregistered emails so the endpoint cannot be used for enumeration.
+- The email contains a Firebase password-reset link. There is no OTP step in the API or the app.
 
 **Request**
 
@@ -428,7 +434,8 @@ Sign out the current token session
 
 **Scope:** Self
 
-- Revokes Firebase refresh tokens. Because ID tokens are verified with a revocation check, the current token stops working immediately.
+- Optional for clients: deleting the stored token on the device signs the user out. Calling this endpoint additionally revokes Firebase refresh tokens, so the token cannot be reused.
+- Returns `{message}`; there is no session body to keep.
 
 **Request:** no body.
 
@@ -746,6 +753,8 @@ Get the authenticated patient's personal profile
 
 **Scope:** Own record
 
+- Returns `id`, `patient_number`, `name`, `email`, `phone`, `gender`, `date_of_birth`, `address`, and `emergency_contact`. `id` is an integer; clients may ignore fields they do not display.
+
 **Request:** no body.
 
 **Response `200`**
@@ -778,7 +787,8 @@ Update the authenticated patient's personal profile
 
 **Scope:** Own record
 
-- `name` and `phone` are required on every update.
+- `name` and `phone` are required on every update; `address` and `emergency_contact` are optional. `gender` and `date_of_birth` are also accepted.
+- Returns the full profile. Nested validation failures use dotted keys such as `emergency_contact.phone`.
 
 **Request**
 
