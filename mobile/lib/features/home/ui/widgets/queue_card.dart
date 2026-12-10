@@ -128,7 +128,6 @@ class _StatusPill extends StatelessWidget {
           Icon(
             switch (status) {
               QueueTicketStatus.waiting => Icons.schedule,
-              QueueTicketStatus.checkedIn => Icons.check_circle,
               QueueTicketStatus.called => Icons.campaign_outlined,
             },
             size: 16,
@@ -138,7 +137,6 @@ class _StatusPill extends StatelessWidget {
           Text(
             switch (status) {
               QueueTicketStatus.waiting => 'Waiting',
-              QueueTicketStatus.checkedIn => 'Checked In',
               QueueTicketStatus.called => 'Called',
             },
             style: textTheme.bodySmall?.copyWith(color: colorScheme.onTertiary),

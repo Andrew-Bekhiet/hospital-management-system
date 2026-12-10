@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
 import 'package:hms_mobile/features/auth/ui/reset_password_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +22,7 @@ void main() {
   testWidgets('forgot password opens the reset screen and confirms', (
     tester,
   ) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
 
     await openResetPassword(tester);
     expect(find.byType(ResetPasswordPage), findsOneWidget);
@@ -44,7 +43,7 @@ void main() {
   });
 
   testWidgets('an empty reset form is not sent', (tester) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
     await openResetPassword(tester);
 
     await tester.tap(sendLinkButton);
@@ -55,7 +54,7 @@ void main() {
   });
 
   testWidgets('the app bar back button returns to login', (tester) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
     await openResetPassword(tester);
 
     await tester.tap(find.byType(BackButton));

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/core/storage/token_store.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
 import 'package:hms_mobile/features/home/ui/home_page.dart';
@@ -24,7 +23,7 @@ void main() {
   testWidgets('the seeded patient logs in and lands on their home screen', (
     tester,
   ) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
 
     await logIn(
       tester,
@@ -39,7 +38,7 @@ void main() {
   testWidgets('a wrong password shows the API message and stays on login', (
     tester,
   ) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
 
     await logIn(tester, email: seededPatientEmail, password: 'not-my-password');
 
@@ -49,7 +48,7 @@ void main() {
   });
 
   testWidgets('an empty login form is not sent', (tester) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
 
     await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await tester.pumpAndSettle();
@@ -63,7 +62,7 @@ void main() {
   testWidgets('an email without an @ is rejected before sending', (
     tester,
   ) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
 
     await logIn(tester, email: 'mariam.example.com', password: 'password123');
 

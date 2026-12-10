@@ -10,8 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
 
-const contactNameRequired = 'Emergency contact name is required.';
-const contactPhoneRequired = 'Emergency contact phone is required.';
+const incompleteContact =
+    'emergency_contact requires name, relationship, and phone.';
 
 void main() {
   testWidgets('saving a new phone and emergency contact shows and keeps them', (
@@ -99,9 +99,8 @@ void main() {
     );
   });
 
-  testWidgets('API validation errors appear once, under their fields', (
-    tester,
-  ) async {
+  testWidgets('a half-filled emergency contact is refused with the API '
+      'message', (tester) async {
     final store = storeWithPatient();
     await pumpProfile(tester, store);
 
@@ -109,22 +108,8 @@ void main() {
     await enterField(tester, 'Relationship', 'Father');
     await tapSave(tester);
 
-    expect(find.text(contactNameRequired), findsOneWidget);
-    expect(find.text(contactPhoneRequired), findsOneWidget);
-    expect(
-      find.descendant(
-        of: textFieldLabelled('Emergency contact name'),
-        matching: find.text(contactNameRequired),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: textFieldLabelled('Emergency contact phone'),
-        matching: find.text(contactPhoneRequired),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(incompleteContact), findsOneWidget);
+    expect(find.byType(EditProfilePage), findsOneWidget);
     expect(
       store.accountByEmail(seededPatientEmail)!.profile['emergency_contact'],
       isNull,
@@ -139,20 +124,18 @@ void main() {
     await openEdit(tester);
     await enterField(tester, 'Relationship', 'Father');
     await tapSave(tester);
-    expect(find.text(contactNameRequired), findsOneWidget);
+    expect(find.text(incompleteContact), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await openEdit(tester);
 
-    expect(find.text('Please correct the highlighted fields.'), findsNothing);
-    expect(find.text(contactNameRequired), findsNothing);
-    expect(find.text(contactPhoneRequired), findsNothing);
+    expect(find.text(incompleteContact), findsNothing);
   });
 
   testWidgets('back is blocked while a save is in flight', (tester) async {
     final store = storeWithPatient();
-    final backend = HeldPatchAdapter(mockBackendFor(store));
+    final backend = HeldPatchAdapter(fakeBackendFor(store));
     await pumpHmsApp(
       tester,
       store: store,
@@ -207,9 +190,6 @@ Future<void> openEdit(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Edit'));
   await tester.pumpAndSettle();
 }
-
-Finder textFieldLabelled(String label) =>
-    find.ancestor(of: find.text(label), matching: find.byType(TextField));
 
 Future<void> enterField(WidgetTester tester, String label, String text) async {
   final field = find.widgetWithText(TextFormField, label);

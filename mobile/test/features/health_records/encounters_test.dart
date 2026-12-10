@@ -62,7 +62,7 @@ void main() {
       storedToken: issueSeededPatientToken(store),
       documentOpener: opened,
       adapter: StubbedPathAdapter(
-        mockBackendFor(store),
+        fakeBackendFor(store),
         path: '/encounters/1/record',
         statusCode: 404,
         body: {'message': 'This record was withdrawn.'},
@@ -84,7 +84,7 @@ void main() {
       encounterRow(id: 1, date: '2026-11-20', doctor: 'Dr. Hana Mostafa'),
     ]);
     final backend = HeldPathAdapter(
-      mockBackendFor(store),
+      fakeBackendFor(store),
       path: '/encounters/1/record',
     );
     final opened = OpenedDocuments();
@@ -119,7 +119,7 @@ void main() {
       store: store,
       storedToken: issueSeededPatientToken(store),
       adapter: FlakyAdapter(
-        mockBackendFor(store),
+        fakeBackendFor(store),
         onlyPath: '/patients/me/encounters',
       ),
     );
@@ -141,7 +141,7 @@ void main() {
       encounterRow(id: 1, date: '2026-11-20', doctor: 'Dr. Hana Mostafa'),
     ]);
     final backend = FlakyAdapter(
-      mockBackendFor(store),
+      fakeBackendFor(store),
       failures: 0,
       onlyPath: '/patients/me/encounters',
     );

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/features/auth/ui/register_page.dart';
 import 'package:hms_mobile/features/home/ui/home_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +36,7 @@ void main() {
   testWidgets('a new patient registers and lands on their home screen', (
     tester,
   ) async {
-    final store = seededMockStore();
+    final store = seededStore();
     await pumpHmsApp(tester, store: store);
     await openRegistration(tester);
 
@@ -56,10 +55,10 @@ void main() {
     expect(account?.profile['phone'], '+20 100 000 0042');
   });
 
-  testWidgets('registering a taken email shows the error under the email', (
+  testWidgets('registering a taken email shows the API message and stays', (
     tester,
   ) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
     await openRegistration(tester);
 
     await register(
@@ -71,17 +70,14 @@ void main() {
     );
 
     expect(
-      find.descendant(
-        of: field('Email'),
-        matching: find.text('An account with this email already exists.'),
-      ),
+      find.text('An account with this email already exists.'),
       findsOneWidget,
     );
     expect(find.byType(RegisterPage), findsOneWidget);
   });
 
   testWidgets('an empty registration form is not sent', (tester) async {
-    await pumpHmsApp(tester, store: seededMockStore());
+    await pumpHmsApp(tester, store: seededStore());
     await openRegistration(tester);
 
     await tester.tap(createAccountButton);

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hms_mobile/app/mock_api.dart';
 
 import '../../support/test_app.dart';
 
@@ -7,7 +6,7 @@ void main() {
   testWidgets('the FAQ and hospital contacts open from the profile', (
     tester,
   ) async {
-    final store = seededMockStore();
+    final store = seededStore();
     await pumpHmsApp(
       tester,
       store: store,

@@ -37,6 +37,9 @@ Map<String, dynamic> _$AppointmentToJson(Appointment instance) =>
 const _$AppointmentStatusEnumMap = {
   AppointmentStatus.pending: 'pending',
   AppointmentStatus.confirmed: 'confirmed',
-  AppointmentStatus.cancelled: 'cancelled',
+  AppointmentStatus.checkedIn: 'checked_in',
+  AppointmentStatus.inProgress: 'in_progress',
   AppointmentStatus.completed: 'completed',
+  AppointmentStatus.cancelled: 'cancelled',
+  AppointmentStatus.noShow: 'no_show',
 };
