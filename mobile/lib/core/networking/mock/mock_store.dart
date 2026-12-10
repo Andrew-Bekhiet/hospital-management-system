@@ -1,5 +1,5 @@
-/// In-memory stand-in for the backend's database. Lives as long as the app
-/// process, so a restart forgets registrations and invalidates tokens.
+/// In-memory stand-in for the backend's database. Tests also register and log
+/// in accounts here; in the app the real backend does that.
 class MockStore {
   new({this.anyTokenAccount});
 
