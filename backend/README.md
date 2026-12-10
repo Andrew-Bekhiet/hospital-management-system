@@ -76,3 +76,7 @@ Demo PostgreSQL profiles (`database/seed/demo_data.sql`) do not create Firebase 
 Booking, rescheduling and cancelling an appointment insert a `booking` notification for the patient. Releasing a lab result inserts a `lab_result` notification. Notifications are stored in PostgreSQL only; push delivery is not implemented. Users can read and mark only their own notifications.
 
 `GET /admin/statistics` accepts optional `from` and `to` dates (`YYYY-MM-DD`) and defaults to the last 30 days in `Africa/Cairo`. It returns `appointments_per_day`, `appointments_per_department`, `no_shows` and `patient_count`.
+
+## Lily assistant
+
+`POST /api/v1/lily/chat` requires a Firebase bearer token with the existing `assistant.use` permission (patient and doctor roles). Send `{ "message": "...", "history": [] }`; `history` is optional and contains up to 12 prior `{ "role": "user" | "lily", "text": "...", "clarifying"?: boolean }` turns, oldest first. The response is Lily's reply, suggested department, clarification/emergency flags, and emergency phone numbers when relevant. The API does not persist conversation history or load clinical records. Do not send names, identifiers, or clinical-record details. Messages not matched by local emergency phrase detection are sent to Gemini. Set `GEMINI_API_KEY` in `.env`; Lily falls back to reception and emergency guidance when Gemini is unavailable.

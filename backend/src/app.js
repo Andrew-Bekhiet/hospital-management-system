@@ -23,6 +23,9 @@ import { createLabController } from "./features/lab/lab.controller.js";
 import { createLabRepository } from "./features/lab/lab.repository.js";
 import { createLabRouter } from "./features/lab/lab.routes.js";
 import { createLabService } from "./features/lab/lab.service.js";
+import { createLilyController } from "./features/LilyChat/lily.controller.js";
+import { createLilyRouter } from "./features/LilyChat/lily.routes.js";
+import { answerPatient } from "./features/LilyChat/lily_service.js";
 import { createNotificationsController } from "./features/notifications/notifications.controller.js";
 import { createNotificationsRepository } from "./features/notifications/notifications.repository.js";
 import { createNotificationsRouter } from "./features/notifications/notifications.routes.js";
@@ -54,6 +57,7 @@ export function createApp({
   db,
   authProvider = createDevAuthProvider({ password: "" }),
   timeZone = DEFAULT_TIMEZONE,
+  lilyService = { answerPatient },
 }) {
   const app = express();
   app.use(cors());
@@ -185,6 +189,12 @@ export function createApp({
     createLabRouter({
       authenticate,
       controller: createLabController(labService),
+    }),
+  );
+  v1.use(
+    createLilyRouter({
+      authenticate,
+      controller: createLilyController(lilyService),
     }),
   );
   v1.use(

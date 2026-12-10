@@ -1,6 +1,7 @@
 import { authSchemas } from "./auth_schemas.js";
 import { employeeSchemas } from "./employee_schemas.js";
 import { labSchemas } from "./lab_statistics_schemas.js";
+import { lilySchemas } from "./lily_schemas.js";
 import { notificationSchemas } from "./notification_schemas.js";
 
 export const openApiSchemas = {
@@ -8,6 +9,7 @@ export const openApiSchemas = {
   ...employeeSchemas,
   ...notificationSchemas,
   ...labSchemas,
+  ...lilySchemas,
   ErrorResponse: {
     type: "object",
     properties: {
