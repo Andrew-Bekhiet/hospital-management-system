@@ -10,6 +10,7 @@ export function createFakeSeedState() {
       { id: 2, code: "doctor" },
       { id: 3, code: "receptionist" },
       { id: 4, code: "administrator" },
+      { id: 5, code: "lab_technician" },
     ],
     rolePermissions: {
       patient: [
@@ -51,6 +52,8 @@ export function createFakeSeedState() {
         "notifications.read_own",
       ],
       administrator: [
+        "users.manage",
+        "staff.manage",
         "departments.manage",
         "doctors.read",
         "doctors.manage",
@@ -255,6 +258,8 @@ export function createFakeSeedState() {
     nextUserId: 7,
     nextPatientId: 3,
     nextNotificationId: 4,
+    nextStaffId: 3,
+    nextDoctorId: 3,
     nextDepartmentId: 3,
     nextScheduleId: 4,
     nextAppointmentId: 1,

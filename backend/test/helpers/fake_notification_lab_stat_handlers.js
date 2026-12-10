@@ -110,7 +110,8 @@ export function buildNotificationLabStatHandlers(state) {
       (_s, [from, to]) => ({ rows: perDayRows(state, from, to) }),
     ],
     [
-      (s) => s.includes("dep.code AS department_code"),
+      (s) =>
+        s.includes("dep.code AS department_code") && s.includes("count(a.id)"),
       (_s, [from, to]) => ({ rows: perDepartmentRows(state, from, to) }),
     ],
     [

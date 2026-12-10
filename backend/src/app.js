@@ -1,11 +1,16 @@
 import cors from "cors";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
+import { createDevAuthProvider } from "./auth/dev_provider.js";
 import { buildOpenApiSpec } from "./docs/openapi.js";
 import { createAppointmentsController } from "./features/appointments/appointments.controller.js";
 import { createAppointmentsRepository } from "./features/appointments/appointments.repository.js";
 import { createAppointmentsRouter } from "./features/appointments/appointments.routes.js";
 import { createAppointmentsService } from "./features/appointments/appointments.service.js";
+import { createAuthController } from "./features/auth/auth.controller.js";
+import { createAuthRepository } from "./features/auth/auth.repository.js";
+import { createAuthRouter } from "./features/auth/auth.routes.js";
+import { createAuthService } from "./features/auth/auth.service.js";
 import { createDepartmentsController } from "./features/departments/departments.controller.js";
 import { createDepartmentsRepository } from "./features/departments/departments.repository.js";
 import { createDepartmentsRouter } from "./features/departments/departments.routes.js";
@@ -22,6 +27,10 @@ import { createNotificationsController } from "./features/notifications/notifica
 import { createNotificationsRepository } from "./features/notifications/notifications.repository.js";
 import { createNotificationsRouter } from "./features/notifications/notifications.routes.js";
 import { createNotificationsService } from "./features/notifications/notifications.service.js";
+import { createEmployeesController } from "./features/employees/employees.controller.js";
+import { createEmployeesRepository } from "./features/employees/employees.repository.js";
+import { createEmployeesRouter } from "./features/employees/employees.routes.js";
+import { createEmployeesService } from "./features/employees/employees.service.js";
 import { createPatientsController } from "./features/patients/patients.controller.js";
 import { createPatientsRepository } from "./features/patients/patients.repository.js";
 import { createPatientsRouter } from "./features/patients/patients.routes.js";
@@ -37,14 +46,13 @@ import { createStatisticsService } from "./features/statistics/statistics.servic
 import {
   createAuthenticateMiddleware,
   createAuthenticateTokenOnly,
-  createDevTokenVerifier,
 } from "./middleware/authenticate.js";
 import { AppError, errorHandler } from "./middleware/error_handler.js";
 import { DEFAULT_TIMEZONE } from "./utils/cairo_time.js";
 
 export function createApp({
   db,
-  verifyToken = createDevTokenVerifier(),
+  authProvider = createDevAuthProvider({ password: "" }),
   timeZone = DEFAULT_TIMEZONE,
 }) {
   const app = express();
@@ -56,8 +64,13 @@ export function createApp({
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
   app.use("/api/v1/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
-  const authenticate = createAuthenticateMiddleware({ db, verifyToken });
-  const authenticateTokenOnly = createAuthenticateTokenOnly({ verifyToken });
+  const authenticate = createAuthenticateMiddleware({
+    db,
+    verifyToken: authProvider.verifyToken,
+  });
+  const authenticateTokenOnly = createAuthenticateTokenOnly({
+    verifyToken: authProvider.verifyToken,
+  });
 
   const appointmentsRepo = createAppointmentsRepository(db);
   const queueRepo = createQueueRepository(db);
@@ -67,6 +80,8 @@ export function createApp({
   const notificationsRepo = createNotificationsRepository(db);
   const labRepo = createLabRepository(db);
   const statisticsRepo = createStatisticsRepository(db);
+  const authRepo = createAuthRepository(db);
+  const employeesRepo = createEmployeesRepository(db);
 
   const appointmentsService = createAppointmentsService({
     db,
@@ -104,9 +119,31 @@ export function createApp({
     repo: statisticsRepo,
     timeZone,
   });
+  const authService = createAuthService({
+    repo: authRepo,
+    patientsService,
+    provider: authProvider,
+  });
+  const employeesService = createEmployeesService({
+    db,
+    repo: employeesRepo,
+    provider: authProvider,
+  });
 
   const v1 = express.Router();
   v1.get("/health", (_req, res) => res.json({ status: "ok" }));
+  v1.use(
+    createAuthRouter({
+      authenticate,
+      controller: createAuthController(authService),
+    }),
+  );
+  v1.use(
+    createEmployeesRouter({
+      authenticate,
+      controller: createEmployeesController(employeesService),
+    }),
+  );
   v1.use(
     createPatientsRouter({
       authenticate,
