@@ -37,11 +37,13 @@ class MockRequest {
     required this.body,
     this.bearerToken,
     this.pathParameters = const {},
+    this.queryParameters = const {},
   });
 
   final Map<String, Object?> body;
   final String? bearerToken;
   final Map<String, String> pathParameters;
+  final Map<String, Object?> queryParameters;
 }
 
 class MockResponse {

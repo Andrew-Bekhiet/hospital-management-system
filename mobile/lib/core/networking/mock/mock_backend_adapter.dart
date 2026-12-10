@@ -68,6 +68,7 @@ class MockBackendAdapter implements HttpClientAdapter {
           body: _bodyOf(options),
           bearerToken: _bearerTokenOf(options),
           pathParameters: pathParameters,
+          queryParameters: options.queryParameters,
         ),
         store,
       );

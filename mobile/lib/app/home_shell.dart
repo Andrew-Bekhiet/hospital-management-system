@@ -28,7 +28,11 @@ class HomeShell extends StatelessWidget {
             selectedIcon: Icon(Icons.calendar_month),
             label: 'Appointments',
           ),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+          NavigationDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view),
+            label: 'Browse',
+          ),
           NavigationDestination(icon: Icon(Icons.more_horiz), label: 'More'),
         ],
       ),
