@@ -82,25 +82,28 @@ class EmptyListMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = TextTheme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 96, 32, 32),
-      child: Column(
-        spacing: 8,
-        children: [
-          Icon(icon, size: 48, color: colorScheme.onSurfaceVariant),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: textTheme.titleMedium,
-          ),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 96, 32, 32),
+        child: Column(
+          spacing: 8,
+          children: [
+            Icon(icon, size: 48, color: colorScheme.onSurfaceVariant),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium,
             ),
-          ),
-        ],
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
