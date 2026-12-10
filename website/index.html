@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balshafa Hospital | Your Health, Our Priority</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>
+    /* الوضع الليلي قبل أول رسم، عشان مفيش وميض أبيض */
+    (function () {
+      var h = new Date().getHours();
+      if (h >= 18 || h < 6) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="site">
+
+  <!-- Header -->
+  <header class="site-head">
+    <div class="site-wrap site-head-inner">
+      <a class="site-brand" href="landing.html" aria-label="Balshafa Hospital">
+        <img src="assets/img/logo.png" alt="">
+        <span>
+          <span class="site-brand-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="site-brand-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <nav class="site-nav">
+        <a href="#about">About</a>
+        <a href="#departments">Departments</a>
+        <a href="#app">Mobile App</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <a class="btn btn-pill" href="login.html">Staff Login</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="site-wrap hero-inner">
+      <div class="hero-copy">
+        <h1 class="hero-title">Your Health,<br>Our Priority</h1>
+        <p class="hero-sub">
+          Caring people. Modern healthcare. A healthier you.
+          Find expert care and book your next appointment in just a few taps
+          with the Balshifa app.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-pill hero-btn-solid" href="#app">
+            Download the App
+            <img src="assets/img/icons/download.svg" alt="" width="12" height="12">
+          </a>
+          <a class="btn btn-pill hero-btn-out" href="login.html">Staff Login</a>
+        </div>
+      </div>
+
+      <img class="hero-art" src="assets/img/team.png" alt="Balshafa Hospital medical team">
+    </div>
+  </section>
+
+  <!-- Trust -->
+  <section class="trust" id="about">
+    <div class="site-wrap">
+      <h2 class="trust-title">Trusted Care for Every Generation</h2>
+      <p class="trust-sub">
+        BALSHIFA combines evidence-based medicine with a calm, welcoming environment.
+        Our multidisciplinary teams work together so patients receive attentive,
+        coordinated care from diagnosis through recovery.
+      </p>
+
+      <div class="trust-grid">
+        <article class="trust-card">
+          <span class="trust-icon">
+            <img src="assets/img/icons/records.svg" alt="" width="20" height="20">
+          </span>
+          <h3 class="trust-name">12 Departments</h3>
+          <p class="trust-desc">Coordinated inpatient, outpatient, and diagnostic units under one roof.</p>
+        </article>
+
+        <article class="trust-card">
+          <span class="trust-icon">
+            <img src="assets/img/icons/doctor.svg" alt="" width="20" height="20">
+          </span>
+          <h3 class="trust-name">80+ Doctors</h3>
+          <p class="trust-desc">Board-certified specialists dedicated to attentive, unhurried consultations.</p>
+        </article>
+
+        <article class="trust-card">
+          <span class="trust-icon">
+            <img src="assets/img/icons/star-outline.svg" alt="" width="20" height="20">
+          </span>
+          <h3 class="trust-name">20 Years of Experience</h3>
+          <p class="trust-desc">Two decades serving families across our community with clinical excellence.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Departments -->
+  <section class="depts-band" id="departments">
+    <div class="site-wrap">
+      <h2 class="depts-band-title">Our Departments</h2>
+      <p class="depts-band-sub">Explore our core clinical specialties and book directly through the Balshifa mobile app.</p>
+
+      <div class="depts">
+        <article class="dept">
+          <span class="dept-icon">
+            <img src="assets/img/icons/cardiology.svg" alt="" width="20" height="20">
+          </span>
+          <div>
+            <h3 class="dept-name">Cardiology</h3>
+            <p class="dept-desc">Preventive heart screening, echocardiography, and long-term cardiovascular care.</p>
+          </div>
+        </article>
+
+        <article class="dept">
+          <span class="dept-icon">
+            <img src="assets/img/icons/dermatology.svg" alt="" width="20" height="20">
+          </span>
+          <div>
+            <h3 class="dept-name">Dermatology</h3>
+            <p class="dept-desc">Clinical skin diagnostics, allergy testing, and gentle dermatological treatments.</p>
+          </div>
+        </article>
+
+        <article class="dept">
+          <span class="dept-icon">
+            <img src="assets/img/icons/pediatrics.svg" alt="" width="20" height="20">
+          </span>
+          <div>
+            <h3 class="dept-name">Pediatrics</h3>
+            <p class="dept-desc">Warm, family-centered care for infants, children, and adolescents at every milestone.</p>
+          </div>
+        </article>
+
+        <article class="dept">
+          <span class="dept-icon">
+            <img src="assets/img/icons/orthopedics.svg" alt="" width="20" height="20">
+          </span>
+          <div>
+            <h3 class="dept-name">Orthopedics</h3>
+            <p class="dept-desc">Joint care, sports injury rehabilitation, and minimally invasive mobility procedures.</p>
+          </div>
+        </article>
+
+        <article class="dept">
+          <span class="dept-icon">
+            <img src="assets/img/icons/neurology.svg" alt="" width="20" height="20">
+          </span>
+          <div>
+            <h3 class="dept-name">Neurology</h3>
+            <p class="dept-desc">Specialized evaluation and ongoing support for brain, nerve, and sleep disorders.</p>
+          </div>
+        </article>
+
+        <article class="dept">
+          <span class="dept-icon">
+            <img src="assets/img/icons/internal-medicine.svg" alt="" width="20" height="20">
+          </span>
+          <div>
+            <h3 class="dept-name">Internal Medicine</h3>
+            <p class="dept-desc">Comprehensive adult primary care, chronic condition management, and annual checkups.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- App promo -->
+  <section class="promo" id="app">
+    <div class="site-wrap promo-inner">
+      <div class="promo-art">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-head">
+              <div class="phone-status">
+                <span>9:41</span>
+                <img src="assets/img/icons/wifi.svg" alt="" width="9" height="9">
+              </div>
+              <span class="phone-island" aria-hidden="true"></span>
+
+              <div class="phone-hello">
+                <div class="phone-hello-name">Welcome back,<b>Sarah Jenkins</b></div>
+                <span class="phone-ava">SJ</span>
+              </div>
+            </div>
+
+            <div class="phone-body">
+              <div class="phone-queue">
+                <div class="phone-queue-top">
+                  <span class="phone-queue-label">Live clinic queue</span>
+                  <span class="phone-pill"><span class="phone-dot"></span>#14</span>
+                </div>
+                <p class="phone-wait">Est. wait: 10 mins</p>
+                <p class="phone-where">Cardiology &bull; Room 204</p>
+              </div>
+
+              <div class="phone-next">
+                <div>
+                  <p class="phone-next-title">Next Appointment</p>
+                  <p class="phone-next-doc">Dr. Elena Vance</p>
+                  <p class="phone-next-time">Today, 10:30 AM</p>
+                </div>
+                <span class="phone-next-icon">
+                  <img src="assets/img/icons/calendar.svg" alt="" width="15" height="15">
+                </span>
+              </div>
+
+              <div class="phone-actions">
+                <span class="phone-action">
+                  <img src="assets/img/icons/plus-circle.svg" alt="" width="16" height="16">
+                  Book
+                </span>
+                <span class="phone-action">
+                  <img src="assets/img/icons/rx.svg" alt="" width="16" height="16">
+                  Rx
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="promo-copy">
+        <h2 class="promo-title">Manage Your Care on the Balshifa App</h2>
+        <p class="promo-sub">
+          Patients use our mobile app for everything from scheduling visits to checking
+          prescriptions — no web portal sign up required.
+        </p>
+
+        <div class="promo-feats">
+          <div class="feat">
+            <span class="feat-icon">
+              <img src="assets/img/icons/calendar.svg" alt="" width="16" height="16">
+            </span>
+            <div>
+              <div class="feat-name">Book appointments in seconds</div>
+              <div class="feat-desc">Choose your department, pick a doctor, and confirm your visit in one tap.</div>
+            </div>
+          </div>
+
+          <div class="feat">
+            <span class="feat-icon">
+              <img src="assets/img/icons/clock.svg" alt="" width="16" height="16">
+            </span>
+            <div>
+              <div class="feat-name">Track your queue number live</div>
+              <div class="feat-desc">See real-time waiting room updates and estimated consultation times before you arrive.</div>
+            </div>
+          </div>
+
+          <div class="feat">
+            <span class="feat-icon">
+              <img src="assets/img/icons/phone-doc.svg" alt="" width="16" height="16">
+            </span>
+            <div>
+              <div class="feat-name">View your prescriptions</div>
+              <div class="feat-desc">Access doctor notes and active medication refills securely.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stores">
+          <a href="#app"><img src="assets/img/store-appstore.svg" alt="Download on the App Store"></a>
+          <a href="#app"><img src="assets/img/store-googleplay.svg" alt="Get it on Google Play"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-foot" id="contact">
+    <div class="site-wrap">
+      <div class="site-foot-grid">
+        <div>
+          <a class="site-foot-brand" href="landing.html">
+            <img src="assets/img/logo-on-blue.png" alt="">
+            <span>
+              <span class="site-brand-ar" lang="ar" dir="rtl">بالشفا</span>
+              <span class="site-brand-en">Balshafa Hospital</span>
+            </span>
+          </a>
+          <p class="site-foot-about">
+            Care, compassion, and clinical excellence backed by modern facilities
+            and seamless mobile access for patients.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="site-foot-title">Contact &amp; Location</h3>
+          <p class="site-foot-line">
+            <img src="assets/img/icons/pin-light.svg" alt="" width="13" height="13">
+            15 El Tahrir St, El Sheikh Zayed, Ismailia, Egypt
+          </p>
+          <p class="site-foot-line">
+            <img src="assets/img/icons/phone-light.svg" alt="" width="13" height="13">
+            General Inquiries: +20 64 332 4500
+          </p>
+          <a class="emergency" href="tel:+201005552900">
+            <img src="assets/img/icons/plus-brand.svg" alt="" width="12" height="12">
+            Emergency (24/7) · +20 100 555 2900
+          </a>
+        </div>
+
+        <div>
+          <h3 class="site-foot-title">Working Hours</h3>
+          <div class="site-foot-hours">
+            <div class="hours-row"><span>Monday – Friday</span><b>7:00 AM – 8:00 PM</b></div>
+            <div class="hours-row"><span>Saturday – Sunday</span><b>8:00 AM – 5:00 PM</b></div>
+            <div class="hours-row"><span>Emergency &amp; Trauma</span><b>Open 24 Hours</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-foot-bar">
+        <span>© 2026 BALSHIFA Hospital. All rights reserved.</span>
+        <span>Patients: download the Balshifa mobile app to book visits.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

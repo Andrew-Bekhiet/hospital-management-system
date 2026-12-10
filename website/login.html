@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Login | Balshafa Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<!-- Add the class "theme-evening" to <body> for the night version of this screen -->
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- Brand block (top left) -->
+  <a class="brand" href="login.html" aria-label="Balshafa Hospital">
+    <img class="brand-mark" src="assets/img/logo-on-blue.png" alt="">
+    <span class="brand-text">
+      <span class="brand-ar" lang="ar" dir="rtl">بالشفا</span>
+      <span class="brand-en">Balshafa Hospital</span>
+    </span>
+  </a>
+
+  <!-- Greeting (top right) -->
+  <div class="greeting">
+    <h1 class="greeting-title">Good morning</h1>
+    <p class="greeting-sub">Hope you have a great day</p>
+  </div>
+
+  <!-- Lanyard + badge -->
+  <div class="stage">
+    <div class="lanyard" aria-hidden="true">
+      <div class="lanyard-print">
+        <div class="strap-unit">
+          <img class="strap-unit-mark" src="assets/img/logo-on-blue.png" alt="">
+          <span class="strap-unit-text">
+            <span class="strap-unit-ar" lang="ar" dir="rtl">بالشفا</span>
+            <span class="strap-unit-en">Balshafa</span>
+          </span>
+        </div>
+        <div class="strap-unit">
+          <img class="strap-unit-mark" src="assets/img/logo-on-blue.png" alt="">
+          <span class="strap-unit-text">
+            <span class="strap-unit-ar" lang="ar" dir="rtl">بالشفا</span>
+            <span class="strap-unit-en">Balshafa</span>
+          </span>
+        </div>
+        <div class="strap-unit">
+          <img class="strap-unit-mark" src="assets/img/logo-on-blue.png" alt="">
+          <span class="strap-unit-text">
+            <span class="strap-unit-ar" lang="ar" dir="rtl">بالشفا</span>
+            <span class="strap-unit-en">Balshafa</span>
+          </span>
+        </div>
+      </div>
+      <span class="lanyard-clip"></span>
+    </div>
+
+    <main class="badge">
+      <header class="badge-header">
+        <img class="badge-ecg" src="assets/img/icons/ecg-badge.svg" alt="" width="480" height="86">
+        <span class="badge-plate" aria-hidden="true"></span>
+
+        <div class="badge-lockup">
+          <img class="badge-lockup-mark" src="assets/img/logo-on-blue.png" alt="">
+          <span class="badge-lockup-text">
+            <span class="badge-lockup-ar" lang="ar" dir="rtl">بالشفا</span>
+            <span class="badge-lockup-en">Balshafa Hospital</span>
+          </span>
+        </div>
+
+        <span class="badge-tag">Staff Access</span>
+      </header>
+      <div class="badge-body">
+        <!-- Login Screen -->
+        <div id="login-screen">
+          <img class="badge-art" src="assets/img/badge-illustration.png" alt="">
+          <p class="badge-hint">Your badge will activate after log in</p>
+
+          <form class="form" id="login-form" novalidate>
+            <div class="form-fields">
+              <label class="field">
+                <img class="field-icon" src="assets/img/icons/field-user.svg" alt="" width="19" height="19">
+                <input class="field-input" type="text" name="identity"
+                  placeholder="Email or Employee ID" autocomplete="username" required>
+              </label>
+
+              <label class="field">
+                <img class="field-icon" src="assets/img/icons/lock.svg" alt="" width="19" height="19">
+                <input class="field-input" id="password" type="password"
+                  name="password" placeholder="Password"
+                  autocomplete="current-password" required>
+
+                <button class="field-toggle" type="button"
+                  data-toggle-password aria-label="Show password"
+                  aria-controls="password" aria-pressed="false">
+                  <img class="icon-eye" src="assets/img/icons/eye.svg" alt="" width="18" height="18">
+                  <img class="icon-eye-off" src="assets/img/icons/eye-off.svg" alt="" width="18" height="18">
+                </button>
+              </label>
+            </div>
+
+            <div class="form-meta">
+              <a class="link-quiet" href="#" id="forgot-link">Forgot password?</a>
+            </div>
+
+            <button class="btn" type="submit">Login</button>
+            <p class="form-note" id="login-note" hidden>
+              Demo build: connect this form to the login API.
+            </p>
+          </form>
+        </div>
+
+        <!-- Forgot Password Screen -->
+        <div id="forgot-screen" hidden>
+          <img class="badge-art badge-art-icon"
+            src="assets/img/forgot-icon.png" alt="">
+
+          <h2 class="screen-title">Forgot password?</h2>
+          <p class="screen-sub">
+            Enter your hospital email address and we will send you a link to reset your password.
+          </p>
+
+          <form class="form" id="reset-form" novalidate>
+            <div class="form-fields">
+              <label class="field">
+                <img class="field-icon" src="assets/img/icons/mail.svg" alt="" width="19" height="19">
+                <input class="field-input" type="email" name="email"
+                  placeholder="Hospital Email" autocomplete="email" required>
+              </label>
+            </div>
+
+            <button class="btn btn-sm" type="submit">Send reset link</button>
+            <p class="form-note" id="reset-note" hidden>
+              Demo build: connect this form to the reset API.
+            </p>
+          </form>
+
+          <div class="back-row">
+            <a class="back-link" href="#" id="back-login">
+              <img src="assets/img/icons/arrow-left.svg" alt="" width="15" height="15">
+              Back to Login
+            </a>
+          </div>
+        </div>
+      </div>
+      <footer class="badge-footer">
+        <img class="badge-barcode" src="assets/img/barcode.svg" alt="">
+        <p class="badge-legal">Authorized personnel only</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

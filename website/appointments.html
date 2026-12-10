@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appointments | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>
+    /* الوضع الليلي قبل أول رسم، عشان مفيش وميض أبيض */
+    (function () {
+      var h = new Date().getHours();
+      if (h >= 18 || h < 6) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">
+          <img src="assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item is-active" href="appointments.html">
+          <img src="assets/img/icons/nav-appointments-light.svg" alt="" width="17" height="17">
+          <span>Appointments</span>
+        </a>
+
+        <a class="nav-item" href="appointments.html">
+          <img src="assets/img/icons/nav-queue.svg" alt="" width="17" height="17">
+          <span>Queue</span>
+        </a>
+
+        <a class="nav-item" href="appointments.html">
+          <img src="assets/img/icons/nav-patients.svg" alt="" width="17" height="17">
+          <span>Patients</span>
+        </a>
+
+        <a class="nav-item" href="book-appointment.html">
+          <img src="assets/img/icons/nav-new.svg" alt="" width="17" height="17">
+          <span>Register Patient</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="assets/img/logo-on-blue.png" alt="">
+              Reception
+            </div>
+            <div class="mini-ava"><img src="assets/img/staff-photo.jpg" alt=""></div>
+            <div class="mini-name">Mona Ali</div>
+            <div class="mini-role">Receptionist</div>
+            <a class="mini-out" href="login.html">
+              <img src="assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Mona
+          <img src="assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 9:45 AM · Morning shift</span>
+
+        <div class="topbar-search">
+          <img src="assets/img/icons/search.svg" alt="" width="13" height="13">
+          Search patient by name, ID or ph
+        </div>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+      <div class="page-head">
+        <h1 class="page-head-title">Appointments</h1>
+        <img class="page-head-ecg" src="assets/img/icons/ecg-page.svg" alt="" width="86" height="20">
+        <div class="page-head-actions">
+          <a class="btn btn-pill" href="book-appointment.html">
+            <img src="assets/img/icons/plus.svg" alt="" width="11" height="11">
+            Book Appointment
+          </a>
+        </div>
+      </div>
+
+      <!-- Week strip -->
+      <section class="card weekbar">
+        <button class="weekbar-arrow" type="button" aria-label="Previous week">
+          <img src="assets/img/icons/chevron-left.svg" alt="" width="11" height="11">
+        </button>
+
+        <div class="weekdays">
+          <button class="day" type="button"><span>Sun</span><b>6</b></button>
+          <button class="day" type="button"><span>Mon</span><b>7</b></button>
+          <button class="day" type="button"><span>Tue</span><b>8</b></button>
+          <button class="day is-active" type="button" aria-current="date"><span>Wed</span><b>9</b></button>
+          <button class="day" type="button"><span>Thu</span><b>10</b></button>
+          <button class="day" type="button"><span>Fri</span><b>11</b></button>
+          <button class="day" type="button"><span>Sat</span><b>12</b></button>
+        </div>
+
+        <button class="weekbar-arrow" type="button" aria-label="Next week">
+          <img src="assets/img/icons/chevron-right.svg" alt="" width="11" height="11">
+        </button>
+
+        <div class="seg" role="group" aria-label="View">
+          <button class="seg-btn is-active" type="button">Day</button>
+          <button class="seg-btn" type="button">Week</button>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="card filters">
+        <button class="select" type="button">
+          <img src="assets/img/icons/filter.svg" alt="" width="11" height="11">
+          Department: All
+          <img src="assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
+        </button>
+
+        <button class="select" type="button">
+          <img src="assets/img/icons/user.svg" alt="" width="11" height="11">
+          Doctor: All
+          <img src="assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
+        </button>
+
+        <button class="select" type="button">
+          <img src="assets/img/icons/status.svg" alt="" width="11" height="11">
+          Status: All
+          <img src="assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
+        </button>
+
+        <div class="search-mini">
+          <img src="assets/img/icons/search-mini.svg" alt="" width="11" height="11">
+          Search patient
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section class="card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Time</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Source</th><th>Status</th><th class="t-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="t-strong">09:30 AM</td>
+                <td>
+                  <div class="cell-user">
+                    <span class="ava ava-1">AH</span>
+                    <div><div class="t-strong">Ahmed Hassan</div><div class="t-sub">P-10234</div></div>
+                  </div>
+                </td>
+                <td>Dr. Sara Ahmed</td><td>Cardiology</td>
+                <td>
+                  <div class="cell-user">
+                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <span class="t-sub t-sub-lg">Reception</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-progress">In progress</span></td>
+                <td class="t-right">
+                  <button class="icon-btn" type="button" aria-label="More actions">
+                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                  </button>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="t-strong">09:45 AM</td>
+                <td>
+                  <div class="cell-user">
+                    <span class="ava ava-2">NM</span>
+                    <div><div class="t-strong">Nadia Mansour</div><div class="t-sub">P-10239</div></div>
+                  </div>
+                </td>
+                <td>Dr. Sara Ahmed</td><td>Cardiology</td>
+                <td>
+                  <div class="cell-user">
+                    <img src="assets/img/icons/id.svg" alt="" width="11" height="11">
+                    <span class="t-sub t-sub-lg">Mobile App</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-checked">Checked-in</span></td>
+                <td class="t-right">
+                  <button class="icon-btn" type="button" aria-label="More actions">
+                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                  </button>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="t-strong">10:00 AM</td>
+                <td>
+                  <div class="cell-user">
+                    <span class="ava ava-3">TA</span>
+                    <div><div class="t-strong">Tariq Al-Sayed</div><div class="t-sub">P-10242</div></div>
+                  </div>
+                </td>
+                <td>Dr. Khaled Nour</td><td>Orthopedics</td>
+                <td>
+                  <div class="cell-user">
+                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <span class="t-sub t-sub-lg">Reception</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-confirmed">Confirmed</span></td>
+                <td class="t-right">
+                  <button class="icon-btn" type="button" aria-label="More actions">
+                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                  </button>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="t-strong">10:15 AM</td>
+                <td>
+                  <div class="cell-user">
+                    <span class="ava ava-4">MI</span>
+                    <div><div class="t-strong">Maha Ibrahim</div><div class="t-sub">P-10248</div></div>
+                  </div>
+                </td>
+                <td>Dr. Hana Zaki</td><td>Pediatrics</td>
+                <td>
+                  <div class="cell-user">
+                    <img src="assets/img/icons/id.svg" alt="" width="11" height="11">
+                    <span class="t-sub t-sub-lg">Mobile App</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-pending">Pending</span></td>
+                <td class="t-right">
+                  <div class="row-actions">
+                    <button class="btn-ghost-sm" type="button">Confirm</button>
+                    <button class="btn-ghost-sm" type="button">Reschedule</button>
+                    <button class="btn-ghost-sm btn-ghost-sm-danger" type="button">Cancel</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="t-strong">09:00 AM</td>
+                <td>
+                  <div class="cell-user">
+                    <span class="ava ava-5">YA</span>
+                    <div><div class="t-strong">Youssef Adel</div><div class="t-sub">P-10210</div></div>
+                  </div>
+                </td>
+                <td>Dr. Karim Sami</td><td>Dermatology</td>
+                <td>
+                  <div class="cell-user">
+                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <span class="t-sub t-sub-lg">Reception</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-done">Completed</span></td>
+                <td class="t-right">
+                  <button class="icon-btn" type="button" aria-label="More actions">
+                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                  </button>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="t-strong">09:15 AM</td>
+                <td>
+                  <div class="cell-user">
+                    <span class="ava ava-1">RF</span>
+                    <div><div class="t-strong">Rania Fouad</div><div class="t-sub">P-10218</div></div>
+                  </div>
+                </td>
+                <td>Dr. Sara Ahmed</td><td>Cardiology</td>
+                <td>
+                  <div class="cell-user">
+                    <img src="assets/img/icons/id.svg" alt="" width="11" height="11">
+                    <span class="t-sub t-sub-lg">Mobile App</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-noshow">No-show</span></td>
+                <td class="t-right">
+                  <button class="icon-btn" type="button" aria-label="More actions">
+                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                  </button>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="t-strong">10:30 AM</td>
+                <td>
+                  <div class="cell-user">
+                    <span class="ava ava-5">HN</span>
+                    <div><div class="t-strong">Hossam Nabil</div><div class="t-sub">P-10255</div></div>
+                  </div>
+                </td>
+                <td>Dr. Omar Taha</td><td>Neurology</td>
+                <td>
+                  <div class="cell-user">
+                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <span class="t-sub t-sub-lg">Reception</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-cancelled">Cancelled</span></td>
+                <td class="t-right">
+                  <button class="icon-btn" type="button" aria-label="More actions">
+                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
