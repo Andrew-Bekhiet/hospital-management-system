@@ -1,35 +1,27 @@
 import 'package:hms_mobile/core/networking/mock/mock_route.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 
-const authMockRoutes = <MockRoute>[
+import 'blank_field.dart';
+
+const authRoutes = <MockRoute>[
   MockRoute('POST', '/auth/register', _register),
   MockRoute('POST', '/auth/login', _logIn),
   MockRoute('POST', '/auth/password-reset', _requestPasswordReset),
 ];
 
-const _requiredRegisterFields = {
-  'name': 'Name is required.',
-  'email': 'Email is required.',
-  'phone': 'Phone is required.',
-  'password': 'Password is required.',
-};
-
 MockResponse _register(MockRequest request, MockStore store) {
   final body = request.body;
-  final missing = {
-    for (final MapEntry(key: field, value: message)
-        in _requiredRegisterFields.entries)
-      if (isBlankField(body[field])) field: [message],
-  };
-  if (missing.isNotEmpty) return MockResponse.validationError(missing);
-
+  for (final field in ['email', 'password', 'name', 'phone']) {
+    if (isBlankField(body[field])) {
+      return MockResponse(400, {'message': '$field is required.'});
+    }
+  }
   final email = body['email']! as String;
   if (store.accountByEmail(email) != null) {
-    return MockResponse.validationError({
-      'email': ['An account with this email already exists.'],
+    return const MockResponse(409, {
+      'message': 'An account with this email already exists.',
     });
   }
-
   final account = store.addAccount(
     email: email,
     password: body['password']! as String,
@@ -40,7 +32,7 @@ MockResponse _register(MockRequest request, MockStore store) {
       'emergency_contact': null,
     },
   );
-  return _issueAuthResponse(account, store);
+  return MockResponse(201, _sessionOf(account, store));
 }
 
 MockResponse _logIn(MockRequest request, MockStore store) {
@@ -51,23 +43,24 @@ MockResponse _logIn(MockRequest request, MockStore store) {
       'message': 'Email or password is incorrect.',
     });
   }
-  return _issueAuthResponse(account, store);
+  return MockResponse(200, _sessionOf(account, store));
 }
 
-// Answers the same for every email so the screen never reveals whether an
-// account exists.
 MockResponse _requestPasswordReset(MockRequest request, MockStore store) =>
     const MockResponse(200, {
       'message':
           'If an account exists for that email, we have sent a reset link.',
     });
 
-MockResponse _issueAuthResponse(MockAccount account, MockStore store) =>
-    MockResponse(200, {
-      'access_token': store.issueToken(account),
-      'user': {
-        'id': account.profile['id'],
-        'name': account.profile['name'],
-        'role': 'patient',
-      },
-    });
+Map<String, Object?> _sessionOf(MockAccount account, MockStore store) => {
+  'access_token': store.issueToken(account),
+  'token_type': 'Bearer',
+  'expires_in': null,
+  'user': {
+    'id': account.profile['id'],
+    'name': account.profile['name'],
+    'email': account.profile['email'],
+    'role': 'patient',
+    'permissions': ['patients.read_own'],
+  },
+};

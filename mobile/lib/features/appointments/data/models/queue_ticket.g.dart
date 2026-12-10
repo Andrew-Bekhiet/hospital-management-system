@@ -38,6 +38,5 @@ Map<String, dynamic> _$QueueTicketToJson(QueueTicket instance) =>
 
 const _$QueueTicketStatusEnumMap = {
   QueueTicketStatus.waiting: 'waiting',
-  QueueTicketStatus.checkedIn: 'checked_in',
   QueueTicketStatus.called: 'called',
 };

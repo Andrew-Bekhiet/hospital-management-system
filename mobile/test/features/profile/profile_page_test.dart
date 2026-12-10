@@ -56,7 +56,7 @@ void main() {
   ) async {
     final store = storeWithPatient();
     final backend = FlakyAdapter(
-      mockBackendFor(store),
+      fakeBackendFor(store),
       failures: 0,
       onlyPath: '/patients/me',
     );

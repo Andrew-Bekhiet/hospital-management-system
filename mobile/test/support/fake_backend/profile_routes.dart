@@ -1,43 +1,36 @@
 import 'package:hms_mobile/core/networking/mock/mock_route.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 
-const profileMockRoutes = <MockRoute>[
-  MockRoute('GET', '/patients/me', _fetchProfile),
-  MockRoute('PATCH', '/patients/me', _updateProfile),
+import 'blank_field.dart';
+
+final profileRoutes = <MockRoute>[
+  MockRoute(
+    'GET',
+    '/patients/me',
+    requirePatient((_, patient) => MockResponse(200, patient.profile)),
+  ),
+  MockRoute('PATCH', '/patients/me', requirePatient(_updateProfile)),
 ];
 
 const _editableFields = ['name', 'phone', 'address', 'emergency_contact'];
 
-MockResponse _fetchProfile(MockRequest request, MockStore store) {
-  final account = store.accountByToken(request.bearerToken);
-  if (account == null) return const MockResponse.unauthorized();
-  return MockResponse(200, account.profile);
-}
-
-MockResponse _updateProfile(MockRequest request, MockStore store) {
-  final account = store.accountByToken(request.bearerToken);
-  if (account == null) return const MockResponse.unauthorized();
-  final errors = _validate(request.body);
-  if (errors.isNotEmpty) {
-    return MockResponse.validationError(errors);
+MockResponse _updateProfile(MockRequest request, MockAccount patient) {
+  final body = request.body;
+  for (final field in ['name', 'phone']) {
+    if (isBlankField(body[field])) {
+      return MockResponse(400, {'message': '$field is required.'});
+    }
   }
-  account.profile = {
-    ...account.profile,
-    for (final field in _editableFields)
-      if (request.body.containsKey(field)) field: request.body[field],
-  };
-  return MockResponse(200, account.profile);
-}
-
-Map<String, List<String>> _validate(Map<String, Object?> body) {
   final contact = body['emergency_contact'];
-  final hasContact = contact is Map<String, Object?>;
-  return {
-    if (isBlankField(body['name'])) 'name': ['Name is required.'],
-    if (isBlankField(body['phone'])) 'phone': ['Phone is required.'],
-    if (hasContact && isBlankField(contact['name']))
-      'emergency_contact.name': ['Emergency contact name is required.'],
-    if (hasContact && isBlankField(contact['phone']))
-      'emergency_contact.phone': ['Emergency contact phone is required.'],
+  if (contact is Map<String, Object?> &&
+      ['name', 'relationship', 'phone'].any((f) => isBlankField(contact[f]))) {
+    return const MockResponse(400, {
+      'message': 'emergency_contact requires name, relationship, and phone.',
+    });
+  }
+  patient.profile = {
+    ...patient.profile,
+    for (final field in _editableFields) field: body[field],
   };
+  return MockResponse(200, patient.profile);
 }

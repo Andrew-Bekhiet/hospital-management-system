@@ -5,7 +5,6 @@ import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/core/config/app_config.dart';
 import 'package:hms_mobile/core/files/document_opener.dart';
 import 'package:hms_mobile/core/networking/api_dio.dart';
-import 'package:hms_mobile/core/networking/mock/mock_backend_adapter.dart';
 import 'package:hms_mobile/core/session/session.dart';
 import 'package:hms_mobile/core/storage/token_store.dart';
 import 'package:hms_mobile/core/theme/theme_controller.dart';
@@ -49,10 +48,6 @@ class AppDependencies {
 
   static HttpClientAdapter? _mockAdapterIfEnabled() {
     if (!AppConfig.useMockApi) return null;
-    return MockBackendAdapter(
-      routes: mockRoutes,
-      store: seededMockStore(),
-      latency: const Duration(milliseconds: 400),
-    );
+    return mockUnreadyEndpoints(server: HttpClientAdapter());
   }
 }

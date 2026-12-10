@@ -5,7 +5,15 @@ part 'appointment.freezed.dart';
 part 'appointment.g.dart';
 
 @JsonEnum(fieldRename: FieldRename.snake)
-enum AppointmentStatus { pending, confirmed, cancelled, completed }
+enum AppointmentStatus {
+  pending,
+  confirmed,
+  checkedIn,
+  inProgress,
+  completed,
+  cancelled,
+  noShow,
+}
 
 /// A booked visit. The backend decides whether it can still be cancelled.
 @freezed

@@ -1,6 +1,12 @@
 /// In-memory stand-in for the backend's database. Lives as long as the app
 /// process, so a restart forgets registrations and invalidates tokens.
 class MockStore {
+  new({this.anyTokenAccount});
+
+  /// Answers for tokens this store did not issue: the real backend logs the
+  /// patient in, so the mocked endpoints cannot know its tokens.
+  final MockAccount? anyTokenAccount;
+
   final Map<String, MockAccount> _accountsByEmail = {};
   final Map<String, MockAccount> _accountsByToken = {};
   int _lastId = 0;
@@ -8,7 +14,8 @@ class MockStore {
   MockAccount? accountByEmail(String email) =>
       _accountsByEmail[email.toLowerCase()];
 
-  MockAccount? accountByToken(String? token) => _accountsByToken[token];
+  MockAccount? accountByToken(String? token) =>
+      token == null ? null : _accountsByToken[token] ?? anyTokenAccount;
 
   MockAccount addAccount({
     required String email,

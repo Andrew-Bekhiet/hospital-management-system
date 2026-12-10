@@ -4,7 +4,7 @@ part 'queue_ticket.freezed.dart';
 part 'queue_ticket.g.dart';
 
 @JsonEnum(fieldRename: FieldRename.snake)
-enum QueueTicketStatus { waiting, checkedIn, called }
+enum QueueTicketStatus { waiting, called }
 
 /// The patient's place in today's queue.
 @freezed

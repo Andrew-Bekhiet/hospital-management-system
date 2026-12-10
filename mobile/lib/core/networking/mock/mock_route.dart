@@ -50,20 +50,12 @@ class MockResponse {
   const new unauthorized()
     : this(401, const {'message': 'Please log in again.'});
 
-  new validationError(Map<String, List<String>> errors)
-    : this(400, {
-        'message': 'Please correct the highlighted fields.',
-        'errors': errors,
-      });
-
   final int statusCode;
 
   /// Sent as JSON, except a `Uint8List`, which is sent as a PDF file: the
   /// only files the patient app downloads are records and lab results.
   final Object? body;
 }
-
-bool isBlankField(Object? value) => value is! String || value.trim().isEmpty;
 
 /// Wraps a handler that needs the logged-in patient, answering 401 when the
 /// bearer token is unknown.

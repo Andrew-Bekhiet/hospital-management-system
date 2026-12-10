@@ -70,9 +70,10 @@ class _AppointmentDetails extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = TextTheme.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final date = localizations.formatShortDate(appointment.startsAt);
+    final startsAt = appointment.startsAt.toLocal();
+    final date = localizations.formatShortDate(startsAt);
     final time = localizations.formatTimeOfDay(
-      TimeOfDay.fromDateTime(appointment.startsAt),
+      TimeOfDay.fromDateTime(startsAt),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,8 +198,11 @@ class _AppointmentStatusChip extends StatelessWidget {
       child: Text(switch (status) {
         AppointmentStatus.pending => 'Pending',
         AppointmentStatus.confirmed => 'Confirmed',
-        AppointmentStatus.cancelled => 'Cancelled',
+        AppointmentStatus.checkedIn => 'Checked in',
+        AppointmentStatus.inProgress => 'In progress',
         AppointmentStatus.completed => 'Completed',
+        AppointmentStatus.cancelled => 'Cancelled',
+        AppointmentStatus.noShow => 'No-show',
       }, style: textTheme.bodySmall?.copyWith(color: colorScheme.onSecondary)),
     );
   }

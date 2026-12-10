@@ -25,7 +25,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('#024'), findsOneWidget);
-    expect(find.text('Checked In'), findsOneWidget);
+    expect(find.text('Waiting'), findsOneWidget);
     expect(find.text('~5 min'), findsOneWidget);
     expect(find.text('Dr. Ahmed Hassan'), findsOneWidget);
     expect(find.text('Cardiologist'), findsOneWidget);
@@ -44,6 +44,39 @@ void main() {
     expect(find.text('No upcoming appointments'), findsOneWidget);
   });
 
+  for (final (status, label) in [
+    ('checked_in', 'Checked in'),
+    ('in_progress', 'In progress'),
+  ]) {
+    testWidgets('a visit that is $status still shows on home', (tester) async {
+      final store = storeWithHome(appointment: appointmentRow(status: status));
+      await pumpHome(tester, store);
+
+      expect(find.text('Dr. Ahmed Hassan'), findsOneWidget);
+      expect(find.text(label), findsOneWidget);
+    });
+  }
+
+  testWidgets('a visit the backend refuses to cancel stays on home', (
+    tester,
+  ) async {
+    final store = storeWithHome(
+      appointment: appointmentRow(status: 'in_progress'),
+    );
+    await pumpHome(tester, store);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancel appointment'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Cannot cancel an appointment that is already in progress.'),
+      findsOneWidget,
+    );
+    expect(find.text('Dr. Ahmed Hassan'), findsOneWidget);
+  });
+
   testWidgets('a home that fails to load can be tried again', (tester) async {
     final store = storeWithHome(
       queueTicket: queueTicketRow(),
@@ -53,7 +86,7 @@ void main() {
       tester,
       store,
       adapter: FlakyAdapter(
-        mockBackendFor(store),
+        fakeBackendFor(store),
         onlyPath: '/patients/me/queue-ticket',
       ),
     );
@@ -75,7 +108,7 @@ void main() {
       appointment: appointmentRow(),
     );
     final backend = FlakyAdapter(
-      mockBackendFor(store),
+      fakeBackendFor(store),
       failures: 0,
       onlyPath: '/patients/me/queue-ticket',
     );
@@ -155,13 +188,17 @@ MockStore storeWithHome({
 Map<String, Object?> queueTicketRow() => {
   'id': 1,
   'queue_number': 24,
-  'status': 'checked_in',
+  'status': 'waiting',
+  'position': 2,
   'estimated_wait_minutes': 5,
+  'doctor_name': 'Dr. Ahmed Hassan',
 };
 
-Map<String, Object?> appointmentRow() => {
+Map<String, Object?> appointmentRow({String status = 'confirmed'}) => {
   'id': 7,
   'doctor': {'id': 3, 'name': 'Dr. Ahmed Hassan', 'specialty': 'Cardiologist'},
-  'starts_at': '2026-12-10T10:30:00',
-  'status': 'confirmed',
+  // The backend sends UTC. Built from a local time so the expected text is the
+  // same in every timezone the tests run in.
+  'starts_at': DateTime(2026, 12, 10, 10, 30).toUtc().toIso8601String(),
+  'status': status,
 };
