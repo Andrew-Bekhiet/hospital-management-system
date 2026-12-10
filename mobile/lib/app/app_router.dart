@@ -6,6 +6,15 @@ import 'package:hms_mobile/features/appointments/ui/appointments_page.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
 import 'package:hms_mobile/features/auth/ui/register_page.dart';
 import 'package:hms_mobile/features/auth/ui/reset_password_page.dart';
+import 'package:hms_mobile/features/browse/ui/book_appointment_page.dart';
+import 'package:hms_mobile/features/browse/ui/booking_scope.dart';
+import 'package:hms_mobile/features/browse/ui/browse_page.dart';
+import 'package:hms_mobile/features/browse/ui/departments_page.dart';
+import 'package:hms_mobile/features/browse/ui/departments_scope.dart';
+import 'package:hms_mobile/features/browse/ui/doctor_detail_page.dart';
+import 'package:hms_mobile/features/browse/ui/doctor_detail_scope.dart';
+import 'package:hms_mobile/features/browse/ui/doctors_page.dart';
+import 'package:hms_mobile/features/browse/ui/doctors_scope.dart';
 import 'package:hms_mobile/features/chat/ui/chat_page.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_page.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_scope.dart';
@@ -18,7 +27,6 @@ import 'package:hms_mobile/features/notifications/ui/notifications_scope.dart';
 import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
 import 'package:hms_mobile/features/profile/ui/profile_page.dart';
 import 'package:hms_mobile/features/profile/ui/profile_scope.dart';
-import 'package:hms_mobile/features/search/ui/search_page.dart';
 
 GoRouter createAppRouter(Session session) => GoRouter(
   initialLocation: AppRoutes.home,
@@ -86,8 +94,56 @@ GoRouter createAppRouter(Session session) => GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: AppRoutes.search,
-              builder: (_, _) => const SearchPage(),
+              path: AppRoutes.browse,
+              builder: (_, _) => const BrowsePage(),
+              routes: [
+                GoRoute(
+                  path: AppRoutes.departmentsSegment,
+                  builder: (_, _) =>
+                      const DepartmentsScope(child: DepartmentsPage()),
+                  routes: [
+                    GoRoute(
+                      path: ':departmentId',
+                      builder: (_, state) => DoctorsScope(
+                        departmentId: int.tryParse(
+                          state.pathParameters['departmentId'] ?? '',
+                        ),
+                        child: const DoctorsPage(),
+                      ),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: AppRoutes.doctorsSegment,
+                  builder: (_, _) => const DoctorsScope(child: DoctorsPage()),
+                  routes: [
+                    GoRoute(
+                      path: ':doctorId',
+                      builder: (_, state) => DoctorDetailScope(
+                        doctorId:
+                            int.tryParse(
+                              state.pathParameters['doctorId'] ?? '',
+                            ) ??
+                            0,
+                        child: const DoctorDetailPage(),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: AppRoutes.bookSegment,
+                          builder: (_, state) => BookingScope(
+                            doctorId:
+                                int.tryParse(
+                                  state.pathParameters['doctorId'] ?? '',
+                                ) ??
+                                0,
+                            child: const BookAppointmentPage(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),
