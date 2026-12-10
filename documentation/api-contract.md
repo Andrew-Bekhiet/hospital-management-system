@@ -8,8 +8,6 @@ This is the single contract agreed by backend and clients. The same content is s
 
 **Agreement.** The backend owner and the frontend owners confirm this version in the HOS-26 review. After confirmation, any change to a field, status, or permission is a contract change: update the source of truth, run `npm run docs:api`, and bump the contract version.
 
-**Delivery status:** 4 endpoints are marked **In review** because they are implemented on open PR #14 (Notifications, Laboratory, Statistics) and are not on `master` yet. They are part of the agreed contract and are expected to land unchanged; every other endpoint is implemented on `master`.
-
 ## 1. Conventions
 
 ### 1.1 Success format
@@ -2026,14 +2024,14 @@ Update queue entry status
 
 The caller's in-app notifications.
 
-| Method  | Path                       | Who       | Status             |
-| ------- | -------------------------- | --------- | ------------------ |
-| `GET`   | `/notifications`           | All roles | In review (PR #14) |
-| `PATCH` | `/notifications/{id}/read` | All roles | In review (PR #14) |
+| Method  | Path                       | Who       | Status      |
+| ------- | -------------------------- | --------- | ----------- |
+| `GET`   | `/notifications`           | All roles | Implemented |
+| `PATCH` | `/notifications/{id}/read` | All roles | Implemented |
 
 #### `GET /notifications`
 
-any of `notifications.read_own` · In review (PR #14)
+any of `notifications.read_own` · Implemented
 
 List the authenticated user's notifications
 
@@ -2064,7 +2062,7 @@ List the authenticated user's notifications
 
 #### `PATCH /notifications/{id}/read`
 
-any of `notifications.read_own` · In review (PR #14)
+any of `notifications.read_own` · Implemented
 
 Mark one of the user's notifications as read
 
@@ -2101,13 +2099,13 @@ Mark one of the user's notifications as read
 
 Lab result release.
 
-| Method | Path                       | Who    | Status             |
-| ------ | -------------------------- | ------ | ------------------ |
-| `POST` | `/lab-orders/{id}/release` | Doctor | In review (PR #14) |
+| Method | Path                       | Who    | Status      |
+| ------ | -------------------------- | ------ | ----------- |
+| `POST` | `/lab-orders/{id}/release` | Doctor | Implemented |
 
 #### `POST /lab-orders/{id}/release`
 
-any of `lab_results.release` · In review (PR #14)
+any of `lab_results.release` · Implemented
 
 Release a lab result to the patient
 
@@ -2149,13 +2147,13 @@ Release a lab result to the patient
 
 Administrator dashboard counts.
 
-| Method | Path                | Who           | Status             |
-| ------ | ------------------- | ------------- | ------------------ |
-| `GET`  | `/admin/statistics` | Administrator | In review (PR #14) |
+| Method | Path                | Who           | Status      |
+| ------ | ------------------- | ------------- | ----------- |
+| `GET`  | `/admin/statistics` | Administrator | Implemented |
 
 #### `GET /admin/statistics`
 
-any of `statistics.read` · In review (PR #14)
+any of `statistics.read` · Implemented
 
 Dashboard statistics
 

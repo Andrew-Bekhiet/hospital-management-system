@@ -1,10 +1,10 @@
 import { notification } from "../examples.js";
 
-const review = { status: "in-review", reviewPr: 14 };
+const implemented = { status: "implemented" };
 
 export const notificationOperations = {
   "GET /notifications": {
-    ...review,
+    ...implemented,
     operationId: "listNotifications",
     auth: "permission",
     mode: "any",
@@ -19,7 +19,7 @@ export const notificationOperations = {
     ],
   },
   "PATCH /notifications/{id}/read": {
-    ...review,
+    ...implemented,
     operationId: "markNotificationRead",
     auth: "permission",
     mode: "any",
