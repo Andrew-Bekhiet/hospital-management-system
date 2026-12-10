@@ -19,16 +19,18 @@ void main() {
               'type': 'lab_result',
               'title': 'Lab result released',
               'body': 'Your Lipid profile result is ready.',
-              'created_at': '2026-11-25T10:30:00',
+              'created_at': utcOf(DateTime(2026, 11, 25, 10, 30)),
               'is_read': false,
+              'read_at': null,
             },
             {
               'id': 10,
               'type': 'booking',
               'title': 'Appointment confirmed',
               'body': 'Your visit with Dr. Hana Mostafa is confirmed.',
-              'created_at': '2026-11-18T09:00:00',
+              'created_at': utcOf(DateTime(2026, 11, 18, 9)),
               'is_read': true,
+              'read_at': utcOf(DateTime(2026, 11, 18, 12)),
             },
           ],
         },
@@ -69,3 +71,7 @@ void main() {
     expect(find.text('No notifications yet'), findsOneWidget);
   });
 }
+
+/// The backend sends UTC. Built from a local time so the expected text is the
+/// same in every timezone the tests run in.
+String utcOf(DateTime local) => local.toUtc().toIso8601String();

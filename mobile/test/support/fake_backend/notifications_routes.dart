@@ -2,7 +2,7 @@ import 'package:hms_mobile/core/networking/mock/mock_route.dart';
 
 const notificationsTable = 'notifications';
 
-final notificationsMockRoutes = <MockRoute>[
+final notificationsRoutes = <MockRoute>[
   MockRoute(
     'GET',
     '/notifications',

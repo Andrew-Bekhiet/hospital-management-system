@@ -19,7 +19,7 @@ class NotificationsPage extends StatelessWidget {
           message: 'Booking changes and released lab results appear here.',
         ),
         itemBuilder: (_, notification) {
-          final createdAt = notification.createdAt;
+          final createdAt = notification.createdAt.toLocal();
           final time = localizations.formatTimeOfDay(
             TimeOfDay.fromDateTime(createdAt),
           );
