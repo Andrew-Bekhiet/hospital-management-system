@@ -85,6 +85,7 @@ class EmptyListMessage extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 96, 32, 32),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
           Icon(icon, size: 48, color: colorScheme.onSurfaceVariant),
