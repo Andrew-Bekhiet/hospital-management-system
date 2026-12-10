@@ -24,7 +24,10 @@ jobs:
           git status --porcelain -- . ':!pubspec.lock' | tee /dev/stderr | (! grep .)
       - run: dart format --set-exit-if-changed .
       - run: dart analyze --fatal-infos
+      # In UTC, a missing toLocal() would go unnoticed.
       - run: flutter test
+        env:
+          TZ: Africa/Cairo
 
   website:
     runs-on: ubuntu-latest
