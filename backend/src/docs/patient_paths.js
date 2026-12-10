@@ -88,7 +88,16 @@ export const patientPaths = {
           },
         },
       ],
-      responses: { 200: { description: "Matching patient personal profiles" } },
+      responses: {
+        200: {
+          description: "Matching patient personal profiles",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/PatientListResponse" },
+            },
+          },
+        },
+      },
     },
     post: {
       tags: ["Patients"],
@@ -149,6 +158,11 @@ export const patientPaths = {
         200: {
           description:
             "Medical summary (encounters, prescriptions, lab orders)",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/MedicalSummary" },
+            },
+          },
         },
         403: jsonError,
         404: jsonError,

@@ -9,6 +9,7 @@
     "seed": "node src/db/seed_sample.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint --fix .",
+    "docs:api": "node scripts/generate_api_contract.js",
     "test": "node --test"
   },
   "dependencies": {

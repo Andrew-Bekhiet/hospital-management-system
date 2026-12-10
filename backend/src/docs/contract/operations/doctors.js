@@ -1,0 +1,90 @@
+import { doctor, doctorSchedule, schedule } from "../examples.js";
+
+const newSchedule = {
+  ...schedule,
+  id: 4,
+  day_of_week: 5,
+  day_name: "Friday",
+  start_time: "09:00",
+  end_time: "12:00",
+  valid_from: "2026-12-11",
+};
+
+export const doctorOperations = {
+  "GET /doctors": {
+    operationId: "listDoctors",
+    status: "implemented",
+    auth: "permission",
+    mode: "any",
+    permissions: ["doctors.read"],
+    scope: "All active doctors",
+    request: null,
+    response: { status: 200, body: { doctors: [doctor] } },
+    errors: [400],
+    notes: [
+      "Optional filters: `department_id`, `specialty` (partial, case-insensitive), `gender` (exact), and `q` (name or specialty).",
+      "The list is not visible to laboratory technicians; they do not have `doctors.read`.",
+    ],
+  },
+  "GET /doctors/{id}": {
+    operationId: "getDoctorById",
+    status: "implemented",
+    auth: "permission",
+    mode: "any",
+    permissions: ["doctors.read"],
+    scope: "All active doctors",
+    request: null,
+    response: { status: 200, body: doctor },
+    errors: [404],
+  },
+  "GET /doctors/{id}/schedule": {
+    operationId: "getDoctorSchedule",
+    status: "implemented",
+    auth: "permission",
+    mode: "any",
+    permissions: ["schedules.read", "doctors.read"],
+    scope: "All active doctors",
+    request: null,
+    response: { status: 200, body: doctorSchedule },
+    errors: [404],
+    notes: [
+      "Returns the recurring weekly availability, not the bookable slots for one date. Use `/doctors/{doctorId}/slots` for those.",
+    ],
+  },
+  "POST /doctors/{id}/schedules": {
+    operationId: "addDoctorSchedule",
+    status: "implemented",
+    auth: "permission",
+    mode: "any",
+    permissions: ["schedules.manage"],
+    scope: "Any active doctor",
+    request: {
+      day_of_week: 5,
+      start_time: "09:00",
+      end_time: "12:00",
+      slot_minutes: 30,
+      valid_from: "2026-12-11",
+      valid_to: null,
+    },
+    response: { status: 201, body: newSchedule },
+    errors: [400, 404, 409],
+    notes: [
+      "`day_of_week` is 1 (Monday) through 7 (Sunday). Overlapping active windows for the same doctor are rejected with 409.",
+      "`valid_from` defaults to today in `Africa/Cairo`; `valid_to` may be null for an open-ended schedule.",
+    ],
+  },
+  "DELETE /doctors/{id}/schedules/{scheduleId}": {
+    operationId: "removeDoctorSchedule",
+    status: "implemented",
+    auth: "permission",
+    mode: "any",
+    permissions: ["schedules.manage"],
+    scope: "Any active doctor",
+    request: null,
+    response: { status: 204, body: null },
+    errors: [404],
+    notes: [
+      "Retires the schedule by setting `is_active = false`; existing appointments are not changed.",
+    ],
+  },
+};

@@ -11,6 +11,37 @@ function requireNonEmpty(value, fieldName) {
   return value.trim();
 }
 
+const EMERGENCY_CONTACT_FIELDS = ["name", "relationship", "phone"];
+
+function isBlankString(value) {
+  return typeof value !== "string" || !value.trim();
+}
+
+function emergencyContactErrors(contact) {
+  if (contact === undefined || contact === null) return {};
+  if (typeof contact !== "object" || Array.isArray(contact)) {
+    return {
+      emergency_contact: ["Emergency contact must be an object or null."],
+    };
+  }
+  const errors = {};
+  for (const field of EMERGENCY_CONTACT_FIELDS) {
+    if (isBlankString(contact[field])) {
+      errors[`emergency_contact.${field}`] = [
+        `Emergency contact ${field} is required.`,
+      ];
+    }
+  }
+  return errors;
+}
+
+function personalProfileErrors(body) {
+  const errors = {};
+  if (isBlankString(body?.name)) errors.name = ["Name is required."];
+  if (isBlankString(body?.phone)) errors.phone = ["Phone is required."];
+  return { ...errors, ...emergencyContactErrors(body?.emergency_contact) };
+}
+
 function parsePatientInput(body, { requireEmail }) {
   const name = requireNonEmpty(body?.name, "name");
   const phone = requireNonEmpty(body?.phone, "phone");
@@ -60,6 +91,10 @@ export function createPatientsController(service) {
     }),
 
     updateMyProfile: asyncHandler(async (req, res) => {
+      const errors = personalProfileErrors(req.body);
+      if (Object.keys(errors).length > 0) {
+        throw new AppError(400, "Request validation failed.", errors);
+      }
       const name = requireNonEmpty(req.body?.name, "name");
       const phone = requireNonEmpty(req.body?.phone, "phone");
       const updated = await service.updateMyProfile({

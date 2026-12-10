@@ -48,7 +48,14 @@ export const queuePaths = {
         },
       },
       responses: {
-        201: { description: "Queue entry created" },
+        201: {
+          description: "Queue entry created",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/QueueEntry" },
+            },
+          },
+        },
         409: jsonError,
       },
     },
@@ -85,7 +92,16 @@ export const queuePaths = {
         { name: "patient_id", in: "query", schema: { type: "integer" } },
         { name: "status", in: "query", schema: { type: "string" } },
       ],
-      responses: { 200: { description: "Queue listing" } },
+      responses: {
+        200: {
+          description: "Queue listing",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/QueueListResponse" },
+            },
+          },
+        },
+      },
     },
   },
   "/queue/{id}/status": {
@@ -119,7 +135,14 @@ export const queuePaths = {
         },
       },
       responses: {
-        200: { description: "Updated queue entry" },
+        200: {
+          description: "Updated queue entry",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/QueueEntry" },
+            },
+          },
+        },
         409: jsonError,
       },
     },

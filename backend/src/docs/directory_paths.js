@@ -15,7 +15,16 @@ export const departmentPaths = {
       parameters: [
         { name: "include_inactive", in: "query", schema: { type: "boolean" } },
       ],
-      responses: { 200: { description: "Department list" } },
+      responses: {
+        200: {
+          description: "Department list",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/DepartmentListResponse" },
+            },
+          },
+        },
+      },
     },
     post: {
       tags: ["Departments"],
@@ -92,7 +101,14 @@ export const departmentPaths = {
         },
       },
       responses: {
-        200: { description: "Updated department" },
+        200: {
+          description: "Updated department",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Department" },
+            },
+          },
+        },
         404: jsonError,
         409: jsonError,
       },
@@ -118,7 +134,16 @@ export const doctorPaths = {
         },
         { name: "q", in: "query", schema: { type: "string" } },
       ],
-      responses: { 200: { description: "Doctor list with schedules" } },
+      responses: {
+        200: {
+          description: "Doctor list with schedules",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/DoctorListResponse" },
+            },
+          },
+        },
+      },
     },
   },
   "/doctors/{id}": {
@@ -149,7 +174,14 @@ export const doctorPaths = {
         { name: "id", in: "path", required: true, schema: { type: "integer" } },
       ],
       responses: {
-        200: { description: "Doctor weekly schedule" },
+        200: {
+          description: "Doctor weekly schedule",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/DoctorSchedule" },
+            },
+          },
+        },
         404: jsonError,
       },
     },
@@ -186,7 +218,17 @@ export const doctorPaths = {
           },
         },
       },
-      responses: { 201: { description: "Schedule created" }, 409: jsonError },
+      responses: {
+        201: {
+          description: "Schedule created",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Schedule" },
+            },
+          },
+        },
+        409: jsonError,
+      },
     },
   },
   "/doctors/{id}/schedules/{scheduleId}": {
