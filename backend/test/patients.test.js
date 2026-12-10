@@ -139,4 +139,26 @@ describe("Patients API (HOS-16)", () => {
     assert.equal(updated.body.address, "99 Maadi, Cairo");
     assert.equal(updated.body.emergency_contact, null);
   });
+
+  it("returns nested field errors with dotted keys", async () => {
+    const res = await ctx.request("/patients/me", {
+      method: "PATCH",
+      token: "dev:demo-patient-mariam",
+      body: {
+        name: "Mariam Adel",
+        phone: "+20 100 000 0001",
+        emergency_contact: {
+          name: "Youssef Adel",
+          relationship: "Brother",
+          phone: "",
+        },
+      },
+    });
+
+    assert.equal(res.status, 400);
+    assert.equal(res.body.message, "Request validation failed.");
+    assert.deepEqual(res.body.errors, {
+      "emergency_contact.phone": ["Emergency contact phone is required."],
+    });
+  });
 });
