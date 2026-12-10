@@ -1,3 +1,8 @@
+import {
+  labOrderFixtures,
+  notificationFixtures,
+} from "./fake_clinical_fixtures.js";
+
 export function createFakeSeedState() {
   return {
     roles: [
@@ -19,6 +24,7 @@ export function createFakeSeedState() {
         "appointments.cancel_own",
         "queue.read_own",
         "encounters.read_own",
+        "notifications.read_own",
       ],
       doctor: [
         "doctors.read",
@@ -29,6 +35,8 @@ export function createFakeSeedState() {
         "queue.read_own",
         "encounters.read",
         "lab_results.read",
+        "lab_results.release",
+        "notifications.read_own",
       ],
       receptionist: [
         "doctors.read",
@@ -41,6 +49,7 @@ export function createFakeSeedState() {
         "appointments.update_status_any",
         "appointments.cancel_any",
         "queue.manage",
+        "notifications.read_own",
       ],
       administrator: [
         "users.manage",
@@ -53,6 +62,8 @@ export function createFakeSeedState() {
         "patients.read",
         "patients.manage",
         "appointments.read_all",
+        "notifications.read_own",
+        "statistics.read",
       ],
     },
     users: [
@@ -218,6 +229,13 @@ export function createFakeSeedState() {
         visit_date: "2026-12-07",
         record_file_name: "visit-2026-12-07.pdf",
       },
+      {
+        id: 2,
+        patient_id: 2,
+        doctor_id: 1,
+        visit_date: "2026-12-08",
+        record_file_name: null,
+      },
     ],
     prescriptions: [
       {
@@ -233,22 +251,13 @@ export function createFakeSeedState() {
         ],
       },
     ],
-    labOrders: [
-      {
-        id: 1,
-        encounter_id: 1,
-        test_name: "Complete Blood Count",
-        ordered_on: "2026-12-07",
-        status: "released",
-        released_at: "2026-12-09T09:00:00Z",
-        released_on: "2026-12-09",
-        result_file_name: "cbc.pdf",
-      },
-    ],
+    labOrders: labOrderFixtures.map((order) => ({ ...order })),
+    notifications: notificationFixtures.map((item) => ({ ...item })),
     appointments: [],
     queueEntries: [],
     nextUserId: 7,
     nextPatientId: 3,
+    nextNotificationId: 4,
     nextStaffId: 3,
     nextDoctorId: 3,
     nextDepartmentId: 3,
