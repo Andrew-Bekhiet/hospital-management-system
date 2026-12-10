@@ -33,9 +33,15 @@ MockResponse _cancelAppointment(MockRequest request, MockAccount patient) {
     request.pathParameters['id'],
   );
   if (appointment == null) return notFound('Appointment');
-  if (appointment['status'] == 'in_progress') {
+  final status = appointment['status'];
+  if (status == 'in_progress') {
     return const MockResponse(409, {
       'message': 'Cannot cancel an appointment that is already in progress.',
+    });
+  }
+  if (!_upcomingStatuses.contains(status)) {
+    return MockResponse(409, {
+      'message': 'This appointment can no longer be cancelled ($status).',
     });
   }
   appointment['status'] = 'cancelled';

@@ -16,6 +16,11 @@ MockResponse _register(MockRequest request, MockStore store) {
       return MockResponse(400, {'message': '$field is required.'});
     }
   }
+  if ((body['password']! as String).length < 8) {
+    return const MockResponse(400, {
+      'message': 'password must be at least 8 characters.',
+    });
+  }
   final email = body['email']! as String;
   if (store.accountByEmail(email) != null) {
     return const MockResponse(409, {
