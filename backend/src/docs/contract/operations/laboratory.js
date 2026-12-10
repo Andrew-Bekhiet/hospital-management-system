@@ -1,10 +1,10 @@
 import { labOrder } from "../examples.js";
 
-const review = { status: "in-review", reviewPr: 14 };
+const implemented = { status: "implemented" };
 
 export const laboratoryOperations = {
   "POST /lab-orders/{id}/release": {
-    ...review,
+    ...implemented,
     operationId: "releaseLabResult",
     auth: "permission",
     mode: "any",

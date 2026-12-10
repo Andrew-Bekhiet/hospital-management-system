@@ -1,7 +1,4 @@
-// Path documents for endpoints implemented on the still-open PR #14
-// (notifications, lab release, statistics). They are part of the agreed
-// HOS-26 contract and are marked x-status: in-review. Merge them with the
-// feature path modules when that PR lands.
+// Path documents for notifications, lab release, and statistics endpoints.
 
 const json = (schema) => ({
   "application/json": { schema },

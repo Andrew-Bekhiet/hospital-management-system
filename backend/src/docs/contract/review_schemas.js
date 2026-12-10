@@ -1,7 +1,4 @@
-// Response schemas for the endpoints implemented on the still-open PR #14
-// (notifications, lab release, statistics). They are part of the agreed
-// HOS-26 contract and are marked x-status: in-review. Replace this module
-// with the feature schema modules when that PR merges.
+// Response schemas for notifications, lab release, and statistics endpoints.
 
 export const reviewSchemas = {
   Notification: {
