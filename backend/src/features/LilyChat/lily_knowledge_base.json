@@ -1,0 +1,25 @@
+{
+  "is_fictional": true,
+  "hospital": {
+    "working_hours": "Outpatient clinics: Saturday to Thursday, 09:00 to 17:00. Emergency room: 24 hours.",
+    "reception_phone": "123-4567-8901",
+    "er_phone": "222-3333-4444",
+    "ambulance_phone": "123"
+  },
+  "departments": [
+    { "name_en": "Dermatology", "name_ar": "الجلدية", "handles": ["skin problem", "rash", "acne", "itching", "hair loss", "حساسية في الجلد", "حبوب", "هرش"] },
+    { "name_en": "Cardiology", "name_ar": "القلب", "handles": ["blood pressure follow-up", "heart check-up", "متابعة الضغط", "كشف قلب"] },
+    { "name_en": "Orthopedics", "name_ar": "العظام", "handles": ["joint pain", "back pain", "knee pain", "وجع ضهر", "وجع ركبة"] },
+    { "name_en": "Pediatrics", "name_ar": "الأطفال", "handles": ["child check-up", "sick child", "كشف أطفال"] },
+    { "name_en": "Ophthalmology", "name_ar": "الرمد", "handles": ["blurry vision follow-up", "eye itching", "glasses", "كشف نظر"] },
+    { "name_en": "Internal Medicine", "name_ar": "الباطنة", "handles": ["stomach ache", "tiredness", "general check-up", "وجع بطن", "إرهاق"] }
+  ],
+  "faq": [
+    { "topic": "book_appointment", "answer": "Open Appointments, choose a department, a doctor and a free time slot, then confirm. The booking stays pending until the hospital confirms it." },
+    { "topic": "cancel_appointment", "answer": "Open Appointments, select the upcoming appointment, then tap Cancel." }
+  ],
+  "emergency_phrases": [
+    "chest pain", "chest pressure", "can't breathe", "cannot breathe", "face drooping", "slurred speech", "sudden weakness", "sudden numbness",
+    "وجع في صدري", "ألم في الصدر", "صدري بيوجعني", "مش قادر اتنفس", "مش قادرة اتنفس", "بقي معووج", "وشي معووج", "كلامي تقيل", "ايدي تقلت فجأة", "تنميل مفاجئ"
+  ]
+}
