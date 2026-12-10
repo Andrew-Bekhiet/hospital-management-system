@@ -1,10 +1,8 @@
 import { statistics } from "../examples.js";
 
-const review = { status: "in-review", reviewPr: 14 };
-
 export const statisticsOperations = {
   "GET /admin/statistics": {
-    ...review,
+    status: "implemented",
     operationId: "getDashboardStatistics",
     auth: "permission",
     mode: "any",
