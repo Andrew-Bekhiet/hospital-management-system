@@ -1,4 +1,9 @@
+import { authSchemas } from "./auth_schemas.js";
+import { employeeSchemas } from "./employee_schemas.js";
+
 export const openApiSchemas = {
+  ...authSchemas,
+  ...employeeSchemas,
   ErrorResponse: {
     type: "object",
     properties: {

@@ -1,5 +1,7 @@
 import { appointmentPaths } from "./appointment_paths.js";
+import { authPaths } from "./auth_paths.js";
 import { departmentPaths, doctorPaths } from "./directory_paths.js";
+import { employeePaths } from "./employee_paths.js";
 import { patientPaths } from "./patient_paths.js";
 import { queuePaths } from "./queue_paths.js";
 import { openApiSchemas } from "./schemas.js";
@@ -11,7 +13,7 @@ export function buildOpenApiSpec() {
       title: "Hospital Management System API",
       version: "1.0.0",
       description:
-        "REST API under /api/v1/ for patients, departments, doctors, appointments, and queue management.",
+        "REST API under /api/v1/ for authentication, employee accounts, patients, departments, doctors, appointments, and queue management.",
     },
     servers: [{ url: "/api/v1" }],
     components: {
@@ -35,6 +37,8 @@ export function buildOpenApiSpec() {
       ...doctorPaths,
       ...appointmentPaths,
       ...queuePaths,
+      ...authPaths,
+      ...employeePaths,
     },
   };
 }

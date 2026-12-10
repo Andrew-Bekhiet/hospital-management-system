@@ -1,9 +1,9 @@
 import { createApp } from "../../src/app.js";
 import { createSeededFakeDb } from "./fake_db.js";
 
-export async function startTestServer() {
+export async function startTestServer({ authProvider } = {}) {
   const db = createSeededFakeDb();
-  const app = createApp({ db });
+  const app = createApp({ db, authProvider });
   const server = await new Promise((resolve) => {
     const instance = app.listen(0, "127.0.0.1", () => resolve(instance));
   });

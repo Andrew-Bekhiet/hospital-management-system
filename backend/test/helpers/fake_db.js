@@ -4,6 +4,7 @@ import {
   hydrateAppointment,
 } from "./fake_queries.js";
 import { buildDirectoryHandlers } from "./fake_directory_handlers.js";
+import { buildEmployeeHandlers } from "./fake_employee_handlers.js";
 import { buildQueueHandlers } from "./fake_queue_handlers.js";
 import { createFakeSeedState } from "./fake_seed.js";
 
@@ -183,6 +184,7 @@ export function createSeededFakeDb() {
     ...buildDirectoryHandlers(state),
     ...buildAppointmentHandlers(state),
     ...buildQueueHandlers(state),
+    ...buildEmployeeHandlers(state),
   ];
 
   async function query(sql, params = []) {
