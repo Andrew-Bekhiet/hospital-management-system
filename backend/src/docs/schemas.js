@@ -79,6 +79,22 @@ export const openApiSchemas = {
       position: { type: "integer", nullable: true },
       ahead_count: { type: "integer" },
       estimated_wait_minutes: { type: "integer" },
+      doctor: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string" },
+          specialty: { type: "string" },
+        },
+      },
+      patient: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string" },
+          patient_number: { type: "string" },
+        },
+      },
       checked_in_at: { type: "string", format: "date-time" },
       called_at: { type: "string", format: "date-time", nullable: true },
       completed_at: { type: "string", format: "date-time", nullable: true },

@@ -27,6 +27,10 @@ npm run lint
 npm test
 ```
 
+## API contract
+
+[`documentation/api-contract.md`](../documentation/api-contract.md) is generated from the OpenAPI document. Do not edit it by hand: run `npm run docs:api` after changing a route, schema, permission, or example. `npm test` fails when the document, the Express routes, the database seed grants, or `documentation/database/erd.md` section 6.4 drift apart. The same contract is served by Swagger UI and `/api/openapi.json`.
+
 ## Authentication (until HOS-12 lands)
 
 Production verifies Firebase ID tokens via Firebase Admin SDK (`AUTH_MODE=firebase`).

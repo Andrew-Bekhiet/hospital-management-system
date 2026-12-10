@@ -81,7 +81,16 @@ export const appointmentPaths = {
         { name: "patient_id", in: "query", schema: { type: "integer" } },
         { name: "status", in: "query", schema: { type: "string" } },
       ],
-      responses: { 200: { description: "Schedule appointments" } },
+      responses: {
+        200: {
+          description: "Schedule appointments",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/AppointmentSchedule" },
+            },
+          },
+        },
+      },
     },
     post: {
       tags: ["Appointments"],
@@ -139,7 +148,14 @@ export const appointmentPaths = {
         },
       },
       responses: {
-        200: { description: "Rescheduled appointment" },
+        200: {
+          description: "Rescheduled appointment",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Appointment" },
+            },
+          },
+        },
         409: jsonError,
       },
     },
@@ -169,7 +185,14 @@ export const appointmentPaths = {
         },
       },
       responses: {
-        200: { description: "Updated appointment" },
+        200: {
+          description: "Updated appointment",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Appointment" },
+            },
+          },
+        },
         409: jsonError,
       },
     },
