@@ -1,11 +1,13 @@
 import { AppError } from "./error_handler.js";
 
-const USER_CONTEXT_SQL = `
+export const USER_CONTEXT_SQL = `
   SELECT
     u.id,
     u.firebase_uid,
     u.email,
     u.full_name,
+    u.phone,
+    u.gender,
     u.is_active,
     r.code AS role,
     p.id AS patient_id,
@@ -79,6 +81,8 @@ export function createAuthenticateMiddleware({ db, verifyToken }) {
         firebaseUid: user.firebase_uid,
         email: user.email,
         name: user.full_name,
+        phone: user.phone,
+        gender: user.gender,
         role: user.role,
         patientId: user.patient_id ? Number(user.patient_id) : null,
         doctorId: user.doctor_id ? Number(user.doctor_id) : null,

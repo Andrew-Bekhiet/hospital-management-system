@@ -72,6 +72,7 @@ export function createPatientsRepository(db) {
           emergency_contact_name, emergency_contact_relationship, emergency_contact_phone
         )
         VALUES ($1, $2, $3::date, $4, $5, $6, $7)
+        ON CONFLICT (patient_number) DO NOTHING
         RETURNING id
       `;
       const res = await client.query(sql, [
@@ -83,7 +84,7 @@ export function createPatientsRepository(db) {
         patient.emergencyContact.relationship,
         patient.emergencyContact.phone,
       ]);
-      return Number(res.rows[0].id);
+      return res.rows[0] ? Number(res.rows[0].id) : null;
     },
 
     async searchPatients({ q, gender }, client = db) {

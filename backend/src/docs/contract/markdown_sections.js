@@ -19,9 +19,25 @@ function operationEntries(spec) {
 
 export function renderHeader(spec) {
   const contract = spec["x-contract"];
-  const reviewCount = operationEntries(spec).filter(
+  const reviewOperations = operationEntries(spec).filter(
     ({ operation }) => operation["x-status"] === "in-review",
-  ).length;
+  );
+  const reviewCount = reviewOperations.length;
+  const reviewPrs = [
+    ...new Set(
+      reviewOperations.map(({ operation }) => operation["x-review-pr"]),
+    ),
+  ].sort((left, right) => left - right);
+  const reviewSources = reviewPrs.map((pr) => {
+    const tags = [
+      ...new Set(
+        reviewOperations
+          .filter(({ operation }) => operation["x-review-pr"] === pr)
+          .map(({ operation }) => operation.tags[0]),
+      ),
+    ];
+    return `PR #${pr} (${tags.join(", ")})`;
+  });
   const lines = [
     "# Hospital Management System API contract",
     "",
@@ -44,10 +60,10 @@ export function renderHeader(spec) {
   if (reviewCount > 0) {
     lines.push(
       `**Delivery status:** ${reviewCount} endpoints are marked **In review** ` +
-        "because they are implemented on open PR #13 (auth, employees) or " +
-        "PR #14 (notifications, lab release, statistics) and are not on `master` " +
-        "yet. They are part of the agreed contract and are expected to land " +
-        "unchanged; every other endpoint is implemented on `master`.",
+        `because they are implemented on open ${reviewSources.join(" or ")} and ` +
+        "are not on `master` yet. They are part of the agreed contract and are " +
+        "expected to land unchanged; every other endpoint is implemented on " +
+        "`master`.",
       "",
     );
   }

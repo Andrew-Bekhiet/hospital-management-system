@@ -1,7 +1,5 @@
 import { employee } from "../examples.js";
 
-const review = { status: "in-review", reviewPr: 13 };
-
 const createdEmployee = {
   ...employee,
   id: 7,
@@ -23,7 +21,7 @@ const createdEmployee = {
 
 export const employeeOperations = {
   "GET /admin/employees": {
-    ...review,
+    status: "implemented",
     operationId: "listEmployees",
     auth: "permission",
     mode: "any",
@@ -37,7 +35,7 @@ export const employeeOperations = {
     ],
   },
   "POST /admin/employees": {
-    ...review,
+    status: "implemented",
     operationId: "createEmployee",
     auth: "permission",
     mode: "all",
@@ -64,7 +62,7 @@ export const employeeOperations = {
     ],
   },
   "PATCH /admin/employees/{id}": {
-    ...review,
+    status: "implemented",
     operationId: "updateEmployee",
     auth: "permission",
     mode: "all",

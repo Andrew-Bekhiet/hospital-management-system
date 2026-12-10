@@ -8,7 +8,7 @@ This is the single contract agreed by backend and clients. The same content is s
 
 **Agreement.** The backend owner and the frontend owners confirm this version in the HOS-26 review. After confirmation, any change to a field, status, or permission is a contract change: update the source of truth, run `npm run docs:api`, and bump the contract version.
 
-**Delivery status:** 12 endpoints are marked **In review** because they are implemented on open PR #13 (auth, employees) or PR #14 (notifications, lab release, statistics) and are not on `master` yet. They are part of the agreed contract and are expected to land unchanged; every other endpoint is implemented on `master`.
+**Delivery status:** 4 endpoints are marked **In review** because they are implemented on open PR #14 (Notifications, Laboratory, Statistics) and are not on `master` yet. They are part of the agreed contract and are expected to land unchanged; every other endpoint is implemented on `master`.
 
 ## 1. Conventions
 
@@ -196,9 +196,9 @@ Each group below lists its endpoints, the roles that can call them, and a reques
 - `GET /health` — System
 - `POST /auth/register` — Auth
 - `POST /auth/login` — Auth
-- `POST /auth/password-reset` — Auth
 - `POST /auth/logout` — Auth
 - `GET /auth/me` — Auth
+- `POST /auth/password-reset` — Auth
 - `GET /admin/employees` — Employees
 - `POST /admin/employees` — Employees
 - `PATCH /admin/employees/{id}` — Employees
@@ -267,17 +267,17 @@ Health check
 
 Firebase sign-in, session, and password reset.
 
-| Method | Path                   | Who                | Status             |
-| ------ | ---------------------- | ------------------ | ------------------ |
-| `POST` | `/auth/register`       | Public             | In review (PR #13) |
-| `POST` | `/auth/login`          | Public             | In review (PR #13) |
-| `POST` | `/auth/password-reset` | Public             | In review (PR #13) |
-| `POST` | `/auth/logout`         | Any signed-in user | In review (PR #13) |
-| `GET`  | `/auth/me`             | Any signed-in user | In review (PR #13) |
+| Method | Path                   | Who                | Status      |
+| ------ | ---------------------- | ------------------ | ----------- |
+| `POST` | `/auth/register`       | Public             | Implemented |
+| `POST` | `/auth/login`          | Public             | Implemented |
+| `POST` | `/auth/logout`         | Any signed-in user | Implemented |
+| `GET`  | `/auth/me`             | Any signed-in user | Implemented |
+| `POST` | `/auth/password-reset` | Public             | Implemented |
 
 #### `POST /auth/register`
 
-Public · In review (PR #13)
+Public · Implemented
 
 Register a patient account
 
@@ -343,7 +343,7 @@ Register a patient account
 
 #### `POST /auth/login`
 
-Public · In review (PR #13)
+Public · Implemented
 
 Sign in with email and password
 
@@ -397,38 +397,9 @@ Sign in with email and password
 
 **Errors:** `400` Validation error · `401` Authentication required · `403` Permission denied · `429` Too many attempts · `502` Authentication service unavailable
 
-#### `POST /auth/password-reset`
-
-Public · In review (PR #13)
-
-Request a Firebase password-reset email
-
-**Scope:** Public
-
-- The response is identical for registered and unregistered emails so the endpoint cannot be used for enumeration.
-- The email contains a Firebase password-reset link. There is no OTP step in the API or the app.
-
-**Request**
-
-```json
-{
-  "email": "mariam@example.com"
-}
-```
-
-**Response `200`**
-
-```json
-{
-  "message": "If an account exists for that email, we have sent a reset link."
-}
-```
-
-**Errors:** `400` Validation error · `502` Authentication service unavailable
-
 #### `POST /auth/logout`
 
-Any signed-in user · In review (PR #13)
+Any signed-in user · Implemented
 
 Sign out the current token session
 
@@ -451,7 +422,7 @@ Sign out the current token session
 
 #### `GET /auth/me`
 
-Any signed-in user · In review (PR #13)
+Any signed-in user · Implemented
 
 Get the current user, role and permissions
 
@@ -496,21 +467,50 @@ Get the current user, role and permissions
 
 **Errors:** `401` Authentication required · `403` Permission denied
 
+#### `POST /auth/password-reset`
+
+Public · Implemented
+
+Request a Firebase password-reset email
+
+**Scope:** Public
+
+- The response is identical for registered and unregistered emails so the endpoint cannot be used for enumeration.
+- The email contains a Firebase password-reset link. There is no OTP step in the API or the app.
+
+**Request**
+
+```json
+{
+  "email": "mariam@example.com"
+}
+```
+
+**Response `200`**
+
+```json
+{
+  "message": "If an account exists for that email, we have sent a reset link."
+}
+```
+
+**Errors:** `400` Validation error · `502` Authentication service unavailable
+
 ### 3.3 Employees
 
 Administrator employee accounts.
 
-| Method  | Path                    | Who           | Status             |
-| ------- | ----------------------- | ------------- | ------------------ |
-| `GET`   | `/admin/employees`      | Administrator | In review (PR #13) |
-| `POST`  | `/admin/employees`      | Administrator | In review (PR #13) |
-| `PATCH` | `/admin/employees/{id}` | Administrator | In review (PR #13) |
+| Method  | Path                    | Who           | Status      |
+| ------- | ----------------------- | ------------- | ----------- |
+| `GET`   | `/admin/employees`      | Administrator | Implemented |
+| `POST`  | `/admin/employees`      | Administrator | Implemented |
+| `PATCH` | `/admin/employees/{id}` | Administrator | Implemented |
 
 #### `GET /admin/employees`
 
-any of `users.manage` · In review (PR #13)
+any of `users.manage` · Implemented
 
-List employee accounts
+List employee accounts (administrator only)
 
 **Scope:** Any employee account
 
@@ -564,9 +564,9 @@ List employee accounts
 
 #### `POST /admin/employees`
 
-all of `users.manage`, `staff.manage` · In review (PR #13)
+all of `users.manage`, `staff.manage` · Implemented
 
-Create an employee account
+Create an employee account (administrator only)
 
 **Scope:** Any employee account
 
@@ -625,9 +625,9 @@ Create an employee account
 
 #### `PATCH /admin/employees/{id}`
 
-all of `users.manage`, `staff.manage` · In review (PR #13)
+all of `users.manage`, `staff.manage` · Implemented
 
-Activate, deactivate or reassign an employee
+Activate, deactivate or reassign an employee (administrator only)
 
 **Scope:** Any employee account except the caller's own destructive changes
 
@@ -636,9 +636,9 @@ Activate, deactivate or reassign an employee
 
 **Parameters**
 
-| Name | In   | Type    | Required | Description          |
-| ---- | ---- | ------- | :------: | -------------------- |
-| `id` | path | integer |   Yes    | Resource identifier. |
+| Name | In   | Type    | Required | Description              |
+| ---- | ---- | ------- | :------: | ------------------------ |
+| `id` | path | integer |   Yes    | users.id of the employee |
 
 **Request**
 

@@ -31,7 +31,35 @@ npm test
 
 [`documentation/api-contract.md`](../documentation/api-contract.md) is generated from the OpenAPI document. Do not edit it by hand: run `npm run docs:api` after changing a route, schema, permission, or example. `npm test` fails when the document, the Express routes, the database seed grants, or `documentation/database/erd.md` section 6.4 drift apart. The same contract is served by Swagger UI and `/api/openapi.json`.
 
-## Authentication (until HOS-12 lands)
+## Authentication (HOS-12)
 
-Production verifies Firebase ID tokens via Firebase Admin SDK (`AUTH_MODE=firebase`).
-In local development (`AUTH_MODE=dev`), pass `Authorization: Bearer dev:<firebase_uid>` (for example `dev:demo-patient-mariam`, `dev:demo-doctor-hana`, `dev:demo-reception-nour`); the backend still loads the user's role and permissions directly from PostgreSQL and never trusts client-supplied roles.
+The API uses Firebase Authentication. Credentials are owned by Firebase; PostgreSQL stores only profiles linked by `users.firebase_uid`. On every authenticated request the backend verifies the token with Firebase, checks token revocation, then loads the role, permissions and `is_active` flag from PostgreSQL. Client-supplied roles and permissions are never trusted.
+
+### Auth endpoints
+
+| Method | Path                   | Auth   | Purpose                                                                                                                            |
+| ------ | ---------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/auth/register`       | public | Create a Firebase account, user and patient profile, then return a session. The role is always `patient`.                          |
+| `POST` | `/auth/login`          | public | Sign in with email and password; returns a Firebase ID token and the database role/permissions. Deactivated accounts are rejected. |
+| `POST` | `/auth/logout`         | bearer | Revoke the user's refresh tokens; existing ID tokens stop working for this API.                                                    |
+| `GET`  | `/auth/me`             | bearer | Current user, role, permissions and linked patient/doctor IDs.                                                                     |
+| `POST` | `/auth/password-reset` | public | Ask Firebase to send a reset email. Always returns the same message.                                                               |
+
+### Administrator employee management
+
+These endpoints require `users.manage` and `staff.manage`, which the seeded `administrator` role has:
+
+| Method  | Path                   | Purpose                                                                                                                              |
+| ------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`   | `/admin/employees`     | List employees. Filters: `role`, `is_active`, `q`.                                                                                   |
+| `POST`  | `/admin/employees`     | Create an employee (Firebase account + user + staff, plus doctor profile when `role_code` is `doctor`).                              |
+| `PATCH` | `/admin/employees/:id` | Activate/deactivate (`is_active`) and/or reassign `role_code`. Administrators cannot deactivate themselves or change their own role. |
+
+Only the five project roles exist: `patient`, `doctor`, `receptionist`, `administrator`, `lab_technician`. Patients self-register through `/auth/register`; employee accounts are created by an administrator.
+
+### Modes
+
+- `AUTH_MODE=firebase` (production): set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` and `FIREBASE_API_KEY` from a Firebase service account and the Web API key. `FIREBASE_AUTH_EMULATOR_HOST` and `FIREBASE_AUTH_BASE_URL` are available for emulator/stub testing.
+- `AUTH_MODE=dev` (default locally): email/password login accepts `DEV_AUTH_PASSWORD`, and every authenticated endpoint also accepts `Authorization: Bearer dev:<firebase_uid>` (for example `dev:demo-patient-mariam`). The backend still loads role, permissions and `is_active` from PostgreSQL.
+
+Demo PostgreSQL profiles (`database/seed/demo_data.sql`) do not create Firebase users. To sign in against a real Firebase project, provision matching Firebase accounts whose UIDs equal the seeded `firebase_uid` values, or use dev mode for the demo.

@@ -1,10 +1,8 @@
 import { authSession, currentUser } from "../examples.js";
 
-const review = { status: "in-review", reviewPr: 13 };
-
 export const authOperations = {
   "POST /auth/register": {
-    ...review,
+    status: "implemented",
     operationId: "registerPatientAccount",
     auth: "public",
     permissions: [],
@@ -32,7 +30,7 @@ export const authOperations = {
     ],
   },
   "POST /auth/login": {
-    ...review,
+    status: "implemented",
     operationId: "login",
     auth: "public",
     permissions: [],
@@ -50,7 +48,7 @@ export const authOperations = {
     ],
   },
   "POST /auth/password-reset": {
-    ...review,
+    status: "implemented",
     operationId: "requestPasswordReset",
     auth: "public",
     permissions: [],
@@ -70,7 +68,7 @@ export const authOperations = {
     ],
   },
   "POST /auth/logout": {
-    ...review,
+    status: "implemented",
     operationId: "logout",
     auth: "token",
     permissions: [],
@@ -84,7 +82,7 @@ export const authOperations = {
     ],
   },
   "GET /auth/me": {
-    ...review,
+    status: "implemented",
     operationId: "getCurrentUser",
     auth: "token",
     permissions: [],
