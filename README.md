@@ -9,6 +9,8 @@ A Flutter app for patients and a website for hospital staff, sharing one backend
 | `backend/` | REST API | framework chosen on day 1, see `backend/README.md` |
 | `documentation/` | API contract, standards, diagrams, report | |
 
+The app logs in through the backend, so start the backend first. By default it calls `http://10.0.2.2:8000/api/v1`, which is how the Android emulator reaches this machine. On any other device, add `--dart-define=API_BASE_URL=http://<this-machine-ip>:8000/api/v1` to the run command.
+
 The website starts in mock mode (`website/js/config.js`), so it runs before the backend exists. Mock login works with any email and password.
 
 ## Demo data
