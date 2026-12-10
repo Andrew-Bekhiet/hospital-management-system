@@ -2,8 +2,6 @@ import { appointmentPaths } from "./appointment_paths.js";
 import { authPaths } from "./auth_paths.js";
 import { applyContract } from "./contract/decorate.js";
 import { contractSchemas } from "./contract/response_schemas.js";
-import { reviewPaths } from "./contract/review_paths.js";
-import { reviewSchemas } from "./contract/review_schemas.js";
 import { departmentPaths, doctorPaths } from "./directory_paths.js";
 import { employeePaths } from "./employee_paths.js";
 import { patientPaths } from "./patient_paths.js";
@@ -24,7 +22,7 @@ export function buildOpenApiSpec() {
       securitySchemes: {
         bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
       },
-      schemas: { ...openApiSchemas, ...contractSchemas, ...reviewSchemas },
+      schemas: { ...openApiSchemas, ...contractSchemas },
     },
     security: [{ bearerAuth: [] }],
     paths: {
@@ -52,7 +50,6 @@ export function buildOpenApiSpec() {
       ...queuePaths,
       ...authPaths,
       ...employeePaths,
-      ...reviewPaths,
     },
   };
   return applyContract(spec);
