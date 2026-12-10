@@ -10,7 +10,7 @@ const jsonError = {
 export const labStatisticsPaths = {
   "/lab-orders/{id}/release": {
     post: {
-      tags: ["Lab"],
+      tags: ["Laboratory"],
       summary: "Release a lab result to the patient",
       description:
         "The doctor who owns the encounter releases an uploaded result. Releasing sets lab_orders.status to released, stamps lab_results.released_at, and sends the patient a lab-result notification. Requires lab_results.release.",
