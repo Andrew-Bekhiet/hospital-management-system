@@ -3,12 +3,8 @@ import 'package:hms_mobile/core/networking/mock/mock_backend_adapter.dart';
 import 'package:hms_mobile/core/networking/mock/mock_route.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 import 'package:hms_mobile/features/health_records/data/mock/health_records_mock_routes.dart';
-import 'package:hms_mobile/features/notifications/data/mock/notifications_mock_routes.dart';
 
-final mockRoutes = <MockRoute>[
-  ...healthRecordsMockRoutes,
-  ...notificationsMockRoutes,
-];
+final mockRoutes = <MockRoute>[...healthRecordsMockRoutes];
 
 /// Mocks the endpoints the backend does not serve yet and sends every other
 /// request to [server].
@@ -65,24 +61,6 @@ final _fictionalPatient = MockAccount(
         'doctor': _omarSaleh,
         'status': 'released',
         'result': {'released_on': '2026-09-06'},
-      },
-    ],
-    notificationsTable: [
-      {
-        'id': 2,
-        'type': 'booking',
-        'title': 'Appointment confirmed',
-        'body': 'Your visit with Dr. Hana Mostafa on Nov 20 is confirmed.',
-        'created_at': '2026-11-18T09:00:00',
-        'is_read': false,
-      },
-      {
-        'id': 1,
-        'type': 'lab_result',
-        'title': 'Lab result released',
-        'body': 'Your Lipid profile result is ready to view.',
-        'created_at': '2026-09-06T14:15:00',
-        'is_read': true,
       },
     ],
   },
