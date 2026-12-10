@@ -1,4 +1,0 @@
-{
-  "access_token": "mock-token",
-  "user": { "id": 1, "name": "Mock Receptionist", "role": "receptionist" }
-}
