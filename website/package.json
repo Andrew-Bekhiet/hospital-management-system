@@ -1,0 +1,8 @@
+{
+  "name": "hospital-management-website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "node --check assets/js/app.js && node --check assets/js/booking.js"
+  }
+}
