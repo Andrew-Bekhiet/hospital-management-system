@@ -4,6 +4,7 @@ import { applyContract } from "./contract/decorate.js";
 import { contractSchemas } from "./contract/response_schemas.js";
 import { departmentPaths, doctorPaths } from "./directory_paths.js";
 import { labStatisticsPaths } from "./lab_statistics_paths.js";
+import { lilyPaths } from "./lily_paths.js";
 import { notificationPaths } from "./notification_paths.js";
 import { employeePaths } from "./employee_paths.js";
 import { patientPaths } from "./patient_paths.js";
@@ -17,7 +18,7 @@ export function buildOpenApiSpec() {
       title: "Hospital Management System API",
       version: "1.0.0",
       description:
-        "REST API under /api/v1/ for authentication, employee accounts, patients, departments, doctors, appointments, queue management, notifications, lab results, and statistics.",
+        "REST API under /api/v1/ for authentication, employee accounts, patients, Lily assistant, departments, doctors, appointments, queue management, notifications, lab results, and statistics.",
     },
     servers: [{ url: "/api/v1" }],
     components: {
@@ -52,6 +53,7 @@ export function buildOpenApiSpec() {
       ...queuePaths,
       ...notificationPaths,
       ...labStatisticsPaths,
+      ...lilyPaths,
       ...authPaths,
       ...employeePaths,
     },

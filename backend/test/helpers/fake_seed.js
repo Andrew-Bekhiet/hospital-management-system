@@ -25,6 +25,7 @@ export function createFakeSeedState() {
         "queue.read_own",
         "encounters.read_own",
         "notifications.read_own",
+        "assistant.use",
       ],
       doctor: [
         "doctors.read",
@@ -37,6 +38,7 @@ export function createFakeSeedState() {
         "lab_results.read",
         "lab_results.release",
         "notifications.read_own",
+        "assistant.use",
       ],
       receptionist: [
         "doctors.read",

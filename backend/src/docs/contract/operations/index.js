@@ -4,6 +4,7 @@ import { departmentOperations } from "./departments.js";
 import { doctorOperations } from "./doctors.js";
 import { employeeOperations } from "./employees.js";
 import { laboratoryOperations } from "./laboratory.js";
+import { lilyOperations } from "./lily.js";
 import { notificationOperations } from "./notifications.js";
 import { patientOperations } from "./patients.js";
 import { queueOperations } from "./queue.js";
@@ -21,6 +22,7 @@ export const OPERATIONS = {
   ...queueOperations,
   ...notificationOperations,
   ...laboratoryOperations,
+  ...lilyOperations,
   ...statisticsOperations,
 };
 
@@ -50,4 +52,9 @@ export const API_TAGS = [
   { name: "Notifications", description: "The caller's in-app notifications." },
   { name: "Laboratory", description: "Lab result release." },
   { name: "Statistics", description: "Administrator dashboard counts." },
+  {
+    name: "Lily",
+    description:
+      "Authenticated hospital-assistant chat and emergency guidance.",
+  },
 ];
