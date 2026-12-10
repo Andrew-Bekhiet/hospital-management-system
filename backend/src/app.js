@@ -19,6 +19,14 @@ import { createDoctorsController } from "./features/doctors/doctors.controller.j
 import { createDoctorsRepository } from "./features/doctors/doctors.repository.js";
 import { createDoctorsRouter } from "./features/doctors/doctors.routes.js";
 import { createDoctorsService } from "./features/doctors/doctors.service.js";
+import { createLabController } from "./features/lab/lab.controller.js";
+import { createLabRepository } from "./features/lab/lab.repository.js";
+import { createLabRouter } from "./features/lab/lab.routes.js";
+import { createLabService } from "./features/lab/lab.service.js";
+import { createNotificationsController } from "./features/notifications/notifications.controller.js";
+import { createNotificationsRepository } from "./features/notifications/notifications.repository.js";
+import { createNotificationsRouter } from "./features/notifications/notifications.routes.js";
+import { createNotificationsService } from "./features/notifications/notifications.service.js";
 import { createEmployeesController } from "./features/employees/employees.controller.js";
 import { createEmployeesRepository } from "./features/employees/employees.repository.js";
 import { createEmployeesRouter } from "./features/employees/employees.routes.js";
@@ -31,6 +39,10 @@ import { createQueueController } from "./features/queue/queue.controller.js";
 import { createQueueRepository } from "./features/queue/queue.repository.js";
 import { createQueueRouter } from "./features/queue/queue.routes.js";
 import { createQueueService } from "./features/queue/queue.service.js";
+import { createStatisticsController } from "./features/statistics/statistics.controller.js";
+import { createStatisticsRepository } from "./features/statistics/statistics.repository.js";
+import { createStatisticsRouter } from "./features/statistics/statistics.routes.js";
+import { createStatisticsService } from "./features/statistics/statistics.service.js";
 import {
   createAuthenticateMiddleware,
   createAuthenticateTokenOnly,
@@ -65,12 +77,16 @@ export function createApp({
   const patientsRepo = createPatientsRepository(db);
   const departmentsRepo = createDepartmentsRepository(db);
   const doctorsRepo = createDoctorsRepository(db);
+  const notificationsRepo = createNotificationsRepository(db);
+  const labRepo = createLabRepository(db);
+  const statisticsRepo = createStatisticsRepository(db);
   const authRepo = createAuthRepository(db);
   const employeesRepo = createEmployeesRepository(db);
 
   const appointmentsService = createAppointmentsService({
     db,
     repo: appointmentsRepo,
+    notificationsRepo,
     timeZone,
   });
   const queueService = createQueueService({
@@ -89,6 +105,18 @@ export function createApp({
   });
   const doctorsService = createDoctorsService({
     repo: doctorsRepo,
+    timeZone,
+  });
+  const notificationsService = createNotificationsService({
+    repo: notificationsRepo,
+  });
+  const labService = createLabService({
+    db,
+    repo: labRepo,
+    notificationsRepo,
+  });
+  const statisticsService = createStatisticsService({
+    repo: statisticsRepo,
     timeZone,
   });
   const authService = createAuthService({
@@ -145,6 +173,24 @@ export function createApp({
     createQueueRouter({
       authenticate,
       controller: createQueueController(queueService),
+    }),
+  );
+  v1.use(
+    createNotificationsRouter({
+      authenticate,
+      controller: createNotificationsController(notificationsService),
+    }),
+  );
+  v1.use(
+    createLabRouter({
+      authenticate,
+      controller: createLabController(labService),
+    }),
+  );
+  v1.use(
+    createStatisticsRouter({
+      authenticate,
+      controller: createStatisticsController(statisticsService),
     }),
   );
 

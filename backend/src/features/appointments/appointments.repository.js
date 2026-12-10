@@ -13,6 +13,7 @@ const APPOINTMENT_SELECT = `
     d.specialty AS doctor_specialty,
     dept.name AS department_name,
     pu.full_name AS patient_name,
+    pu.id AS patient_user_id,
     p.patient_number,
     q.id AS queue_entry_id,
     q.queue_number,
