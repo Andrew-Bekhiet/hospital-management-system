@@ -1,18 +1,43 @@
+import 'dart:async';
+
+import 'package:hms_mobile/app/app_routes.dart';
 import 'package:hms_mobile/core/networking/api_exception.dart';
 import 'package:hms_mobile/core/state/load_notifier.dart';
 import 'package:hms_mobile/core/state/load_state.dart';
+import 'package:hms_mobile/core/ui/active_tab.dart';
+import 'package:hms_mobile/features/appointments/ui/widgets/queue_card.dart';
 import 'package:hms_mobile/features/home/data/home_summary.dart';
 import 'package:hms_mobile/features/home/ui/widgets/home_banner.dart';
 import 'package:hms_mobile/features/home/ui/widgets/home_greeting.dart';
 import 'package:hms_mobile/features/home/ui/widgets/home_header.dart';
-import 'package:hms_mobile/features/home/ui/widgets/queue_card.dart';
 import 'package:hms_mobile/features/home/ui/widgets/records_card.dart';
 import 'package:hms_mobile/features/home/ui/widgets/upcoming_appointment_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const new({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> with RefreshOnTabActivation {
+  @override
+  int get tabIndex => AppRoutes.homeTab;
+
+  /// Re-reads the queue and the next visit: reception may have checked the
+  /// patient in, or the visit may have started, while another tab was open.
+  @override
+  void onTabActivated() => unawaited(_reloadQuietly());
+
+  Future<void> _reloadQuietly() async {
+    try {
+      await context.read<LoadNotifier<HomeSummary>>().refresh();
+    } on ApiException {
+      // The screen still shows the last good summary.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

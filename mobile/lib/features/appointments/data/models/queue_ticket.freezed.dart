@@ -28,20 +28,20 @@ $QueueTicketCopyWith<QueueTicket> get copyWith => _$QueueTicketCopyWithImpl<Queu
 @override
 bool operator ==(Object other) {
   final _this = this as QueueTicket;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueueTicket&&(identical(other.queueNumber, _this.queueNumber) || other.queueNumber == _this.queueNumber)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.estimatedWaitMinutes, _this.estimatedWaitMinutes) || other.estimatedWaitMinutes == _this.estimatedWaitMinutes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueueTicket&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.queueNumber, _this.queueNumber) || other.queueNumber == _this.queueNumber)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.estimatedWaitMinutes, _this.estimatedWaitMinutes) || other.estimatedWaitMinutes == _this.estimatedWaitMinutes)&&(identical(other.doctorName, _this.doctorName) || other.doctorName == _this.doctorName)&&(identical(other.position, _this.position) || other.position == _this.position));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as QueueTicket;
-  return Object.hash(runtimeType,_this.queueNumber,_this.status,_this.estimatedWaitMinutes);
+  return Object.hash(runtimeType,_this.id,_this.queueNumber,_this.status,_this.estimatedWaitMinutes,_this.doctorName,_this.position);
 }
 
 @override
 String toString() {
   final _this = this as QueueTicket;
-  return 'QueueTicket(queueNumber: ${_this.queueNumber}, status: ${_this.status}, estimatedWaitMinutes: ${_this.estimatedWaitMinutes})';
+  return 'QueueTicket(id: ${_this.id}, queueNumber: ${_this.queueNumber}, status: ${_this.status}, estimatedWaitMinutes: ${_this.estimatedWaitMinutes}, doctorName: ${_this.doctorName}, position: ${_this.position})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $QueueTicketCopyWith<$Res>  {
   factory $QueueTicketCopyWith(QueueTicket value, $Res Function(QueueTicket) _then) = _$QueueTicketCopyWithImpl;
 @useResult
 $Res call({
- int queueNumber, QueueTicketStatus status, int estimatedWaitMinutes
+ int id, int queueNumber, QueueTicketStatus status, int estimatedWaitMinutes, String doctorName, int? position
 });
 
 
@@ -69,12 +69,15 @@ class _$QueueTicketCopyWithImpl<$Res>
 
 /// Create a copy of QueueTicket
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? queueNumber = null,Object? status = null,Object? estimatedWaitMinutes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? queueNumber = null,Object? status = null,Object? estimatedWaitMinutes = null,Object? doctorName = null,Object? position = freezed,}) {
   return _then(QueueTicket(
-queueNumber: null == queueNumber ? _self.queueNumber : queueNumber // ignore: cast_nullable_to_non_nullable
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,queueNumber: null == queueNumber ? _self.queueNumber : queueNumber // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as QueueTicketStatus,estimatedWaitMinutes: null == estimatedWaitMinutes ? _self.estimatedWaitMinutes : estimatedWaitMinutes // ignore: cast_nullable_to_non_nullable
-as int,
+as int,doctorName: null == doctorName ? _self.doctorName : doctorName // ignore: cast_nullable_to_non_nullable
+as String,position: freezed == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

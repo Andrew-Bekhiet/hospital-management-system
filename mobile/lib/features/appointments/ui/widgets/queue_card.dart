@@ -74,6 +74,15 @@ class _QueueDetails extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: _StatusPill(status: ticket.status),
                   ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '~${ticket.estimatedWaitMinutes} min',
+                      style: textTheme.bodySmall?.copyWith(color: onCard),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -87,15 +96,19 @@ class _QueueDetails extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.schedule, color: onCard, size: 20),
+                  Icon(Icons.people_outline, color: onCard, size: 20),
                   const SizedBox(height: 4),
                   Text(
-                    'Est. Time',
+                    'Position',
                     style: textTheme.bodySmall?.copyWith(color: onCard),
                   ),
-                  Text(
-                    '~${ticket.estimatedWaitMinutes} min',
-                    style: textTheme.titleMedium?.copyWith(color: onCard),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      _positionLabel(ticket.position),
+                      style: textTheme.titleMedium?.copyWith(color: onCard),
+                    ),
                   ),
                 ],
               ),
@@ -104,6 +117,24 @@ class _QueueDetails extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _positionLabel(int? position) => switch (position) {
+    0 => 'Now',
+    1 => 'Next',
+    null => '—',
+    final position => _ordinal(position),
+  };
+
+  String _ordinal(int value) {
+    final lastTwo = value % 100;
+    if (lastTwo >= 11 && lastTwo <= 13) return '${value}th';
+    return switch (value % 10) {
+      1 => '${value}st',
+      2 => '${value}nd',
+      3 => '${value}rd',
+      _ => '${value}th',
+    };
   }
 }
 
