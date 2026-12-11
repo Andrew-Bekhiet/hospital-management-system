@@ -67,13 +67,28 @@ if (backLogin && forgotScreen && loginScreen) {
 ========================================= */
 
 var loginForm = document.getElementById("login-form");
-var loginNote = document.getElementById("login-note");
 
-if (loginForm && loginNote) {
+if (loginForm) {
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    loginNote.hidden = false;
+    /* ===== الدور: صفحة login واحدة وكل دور له فولدره =====
+       مؤقتاً (ديمو): بنستنتج الدور من الإيميل / كود الموظف.
+       لما الـAPI يجهز: امسحي السطرين اللي تحت و حطي مكانهم
+         var role = String(res.role || "").toLowerCase();
+    */
+    var identityEl = loginForm.querySelector('[name="identity"]');
+    var identity = String(identityEl ? identityEl.value : "").trim().toLowerCase();
+    var role = identity.indexOf("admin") === 0 ? "admin"
+             : (identity.indexOf("dr") === 0 || identity.indexOf("doctor") === 0 ? "doctor" : "reception");
+
+    var ROUTES = {
+      reception: "reception/dashboard.html",
+      doctor: "doctor/dashboard.html",
+      admin: "admin/dashboard.html"
+    };
+
+    window.location.href = ROUTES[role] || ROUTES.reception;
   });
 }
 
@@ -98,13 +113,23 @@ if (resetForm && resetNote) {
    5. Automatically Switch Day / Evening Theme
 ========================================= */
 
-var SUN_ICON = "assets/img/icons/sun.svg";
-var MOON_ICON = "assets/img/icons/moon.svg";
+var SUN_ICON = "../assets/img/icons/sun.svg";
+var MOON_ICON = "../assets/img/icons/moon.svg";
+
+/* ?theme=day / ?theme=evening يثبّت الثيم، مفيد للعرض والسكرين شوتس */
+(function () {
+  var m = /[?&]theme=(day|evening)/.exec(window.location.search);
+  if (m) window.__themeLock = m[1];
+})();
 
 function updateLoginTheme() {
   var hour = new Date().getHours();
 
   var isEvening = hour >= 18 || hour < 6;
+
+  /* ?theme=day / ?theme=evening locks the theme for demos and screenshots. */
+  if (window.__themeLock === "evening") isEvening = true;
+  if (window.__themeLock === "day") isEvening = false;
 
   // Switch page theme
   document.documentElement.classList.toggle("theme-evening", isEvening);

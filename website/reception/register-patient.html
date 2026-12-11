@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register New Patient | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var h = new Date().getHours();
+      if (h >= 18 || h < 6) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" href="appointments.html">
+          <img src="../assets/img/icons/nav-appointments.svg" alt="" width="17" height="17">
+          <span>Appointments</span>
+        </a>
+
+        <a class="nav-item" href="queue.html">
+          <img src="../assets/img/icons/nav-queue.svg" alt="" width="17" height="17">
+          <span>Queue</span>
+        </a>
+
+        <a class="nav-item" href="patients.html">
+          <img src="../assets/img/icons/nav-patients.svg" alt="" width="17" height="17">
+          <span>Patients</span>
+        </a>
+
+        <a class="nav-item is-active" href="register-patient.html">
+          <img src="../assets/img/icons/nav-new-light.svg" alt="" width="17" height="17">
+          <span>Register Patient</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              RECEPTION
+            </div>
+            <div class="mini-ava"><img src="../assets/img/staff-photo.jpg" alt=""></div>
+            <div class="mini-name">Mona Ali</div>
+            <div class="mini-role">Receptionist</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Mona
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 10:24 AM · Morning shift</span>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+
+      <div class="page-head-block">
+        <div class="crumbs"><a href="patients.html">Patients</a> / <b>Register Patient</b></div>
+        <h1 class="page-head-title">Register New Patient
+          <img class="page-head-ecg" src="../assets/img/icons/ecg-page.svg" alt="" width="70" height="18" style="display:inline-block;vertical-align:middle;margin-left:10px">
+        </h1>
+        <p class="page-head-sub">For walk-in patients without an app account</p>
+      </div>
+
+      <section class="panel reg-progress">
+        <div class="rp-head">
+          <h2 class="rp-title">Registration progress</h2>
+          <span class="rp-count" id="rpCount">Step 1 of 3</span>
+        </div>
+        <div class="rp-track" id="rpTrack" style="--p:20%">
+          <span class="rp-rail"></span>
+          <img class="rp-wave" src="../assets/img/icons/ecg-progress.svg" alt="">
+          <span class="rp-knob"></span>
+          <div class="rp-steps">
+            <div class="rp-step is-active" data-step-dot="1"><span class="rp-num">1</span><span class="rp-label">Personal Info</span></div>
+            <div class="rp-step" data-step-dot="2"><span class="rp-num">2</span><span class="rp-label">Contact</span></div>
+            <div class="rp-step" data-step-dot="3"><span class="rp-num">3</span><span class="rp-label">Emergency Contact</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="reg-layout">
+        <section class="panel reg-form" id="regCard">
+          <div class="reg-form-head">
+            <h2 class="panel-title" id="regTitle" style="font-size:13.5px">Personal Info</h2>
+            <p class="panel-sub" id="regSub" style="font-size:9px">Enter the patient's name, age and gender.</p>
+          </div>
+
+          <div class="reg-grid" id="regFields">
+            <div class="rf rf-full" data-step="12">
+              <label class="rf-label" for="rpName">Full name</label>
+              <div class="rf-box"><input id="rpName" placeholder="Youssef Adel" autocomplete="off"></div>
+            </div>
+            <div class="rf" data-step="12">
+              <label class="rf-label" for="rpAge">Age</label>
+              <div class="rf-box"><input id="rpAge" placeholder="28" inputmode="numeric" autocomplete="off"></div>
+            </div>
+            <div class="rf" data-step="12">
+              <label class="rf-label">Gender</label>
+              <div class="rf-box rf-box-seg" id="rpSexBox">
+                <input type="hidden" id="rpSex">
+                <button class="seg-btn" type="button" data-sex="Male">Male</button>
+                <button class="seg-btn" type="button" data-sex="Female">Female</button>
+              </div>
+            </div>
+            <div class="rf rf-full" data-step="12">
+              <label class="rf-label" for="rpPhone">Phone number</label>
+              <div class="rf-box" id="rpPhoneBox">
+                <img src="../assets/img/icons/phone.svg" alt="" width="12" height="12">
+                <span class="rf-prefix">+20</span>
+                <input id="rpPhone" placeholder="010 1234 5678" inputmode="numeric" autocomplete="off">
+              </div>
+              <p class="rf-error is-hidden" id="rpPhoneErr">
+                <img src="../assets/img/icons/alert.svg" alt="" width="9" height="9">
+                Enter a valid 11-digit phone number
+              </p>
+            </div>
+            <div class="rf rf-full" data-step="12">
+              <label class="rf-label" for="rpEmail">Email (optional)</label>
+              <div class="rf-box">
+                <img src="../assets/img/icons/mail.svg" alt="" width="12" height="12">
+                <input id="rpEmail" placeholder="Enter email address" autocomplete="off">
+              </div>
+            </div>
+            <div class="rf rf-full" data-step="12">
+              <label class="rf-label" for="rpGovBtn">Governorate</label>
+                            <div class="rf-box rf-box-select" id="rpGovBox">
+                <img src="../assets/img/icons/pin.svg" alt="" width="12" height="12">
+                <input type="hidden" id="rpGov">
+                <button class="cselect-btn" type="button" id="rpGovBtn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="cselect-value is-ph" id="rpGovValue">Select governorate</span>
+                </button>
+                <img class="cselect-caret" src="../assets/img/icons/chevron-down.svg" alt="" width="10" height="10" style="opacity:.6">
+                <div class="cselect-panel" id="rpGovPanel" hidden>
+                  <div class="cselect-search">
+                    <img src="../assets/img/icons/search.svg" alt="" width="11" height="11">
+                    <input id="rpGovSearch" type="text" placeholder="Search governorate" autocomplete="off">
+                  </div>
+                  <div class="cselect-list" id="rpGovList" role="listbox" aria-label="Governorate"></div>
+                  <div class="cselect-foot" id="rpGovFoot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="rf rf-full" data-step="12">
+              <label class="rf-label" for="rpCityBtn">City</label>
+                            <div class="rf-box rf-box-select" id="rpCityBox">
+                <img src="../assets/img/icons/pin.svg" alt="" width="12" height="12">
+                <input type="hidden" id="rpCity">
+                <button class="cselect-btn" type="button" id="rpCityBtn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="cselect-value is-ph" id="rpCityValue">Select city</span>
+                </button>
+                <img class="cselect-caret" src="../assets/img/icons/chevron-down.svg" alt="" width="10" height="10" style="opacity:.6">
+                <div class="cselect-panel" id="rpCityPanel" hidden>
+                  <div class="cselect-search">
+                    <img src="../assets/img/icons/search.svg" alt="" width="11" height="11">
+                    <input id="rpCitySearch" type="text" placeholder="Search city" autocomplete="off">
+                  </div>
+                  <div class="cselect-list" id="rpCityList" role="listbox" aria-label="City"></div>
+                  <div class="cselect-foot" id="rpCityFoot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="rf rf-full" data-step="12">
+              <label class="rf-label" for="rpStreet">Street address</label>
+              <div class="rf-box">
+                <img src="../assets/img/icons/pin.svg" alt="" width="12" height="12">
+                <input id="rpStreet" placeholder="Enter street address" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="rf" data-step="3">
+              <label class="rf-label" for="rpEmName">Contact name</label>
+              <div class="rf-box">
+                <img src="../assets/img/icons/user.svg" alt="" width="12" height="12">
+                <input id="rpEmName" placeholder="Omar Hassan" autocomplete="off">
+              </div>
+            </div>
+            <div class="rf" data-step="3">
+              <label class="rf-label" for="rpEmRel">Relation</label>
+              <div class="rf-box">
+                <select id="rpEmRel">
+                  <option value="">Select relation</option>
+                  <option>Brother</option><option>Sister</option><option>Spouse</option>
+                  <option>Parent</option><option>Child</option><option>Friend</option>
+                </select>
+                <img src="../assets/img/icons/chevron-down.svg" alt="" width="10" height="10" style="opacity:.6">
+              </div>
+            </div>
+            <div class="rf rf-full" data-step="3">
+              <label class="rf-label" for="rpEmPhone">Phone number</label>
+              <div class="rf-box">
+                <img src="../assets/img/icons/phone.svg" alt="" width="12" height="12">
+                <span class="rf-prefix">+20</span>
+                <input id="rpEmPhone" placeholder="010 0000 0190" inputmode="numeric" autocomplete="off">
+              </div>
+            </div>
+            <div class="rf rf-full" data-step="3">
+              <label class="rf-label" for="rpNotes">Notes (optional)</label>
+              <div class="rf-box">
+                <img src="../assets/img/icons/info.svg" alt="" width="12" height="12">
+                <input id="rpNotes" placeholder="Anything reception should know" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <div class="is-hidden" id="regSuccess">
+            <div class="succ-top">
+              <span class="succ-ico"><img src="../assets/img/icons/check-green.svg" alt="" width="14" height="14"></span>
+              <div>
+                <h2 class="succ-title">Patient registered successfully</h2>
+                <p class="succ-sub" id="succSub">Youssef Adel has been added to the patient directory.</p>
+              </div>
+            </div>
+
+            <div class="record">
+              <div class="record-head">Patient record</div>
+              <div class="record-row"><span>Patient name</span><b id="succName">Youssef Adel</b></div>
+              <div class="record-row"><span>Patient ID</span><b id="succId">P-10241</b></div>
+              <div class="record-row"><span>Phone number</span><b id="succPhone">+20 10 1234 5678</b></div>
+            </div>
+
+            <div class="succ-next">
+              <h3>Next steps</h3>
+              <p>Print the wristband for check-in or book an appointment for the patient.</p>
+            </div>
+          </div>
+
+          <div class="reg-foot" id="regFoot">
+            <a class="btn btn-pill btn-ghost" id="regBack" href="patients.html">
+              <img src="../assets/img/icons/arrow-left.svg" alt="" width="11" height="11">
+              Back
+            </a>
+            <button class="btn btn-pill reg-next" id="regNext" type="button">
+              Next: Emergency Contact
+              <img src="../assets/img/icons/arrow-right.svg" alt="" width="11" height="11">
+            </button>
+          </div>
+
+          <div class="succ-foot is-hidden" id="succFoot">
+            <button class="btn btn-pill btn-dark" type="button" id="succPrint">
+              <img src="../assets/img/icons/printer.svg" alt="" width="12" height="12">
+              Print Wristband
+            </button>
+            <a class="btn btn-pill btn-ghost" href="book-appointment.html">
+              <img src="../assets/img/icons/calendar.svg" alt="" width="11" height="11">
+              Book Appointment
+            </a>
+            <a class="succ-back" href="patients.html">
+              <img src="../assets/img/icons/arrow-left.svg" alt="" width="9" height="9" style="display:inline;vertical-align:middle">
+              Back to Patients
+            </a>
+          </div>
+        </section>
+
+        <div class="reg-side">
+          <section class="panel wrist-card">
+            <h2 class="panel-title" style="font-size:12px">Live Wristband Preview</h2>
+            <p class="panel-sub" id="wristSub">The wristband updates as you enter patient details.</p>
+
+            <div class="wrist-stage">
+              <div class="wrist-band">
+                <span class="wrist-hole"></span>
+                <div class="wrist-main">
+                  <span class="wrist-name" id="wName"></span><span class="wrist-id" id="wId">P-•••••</span>
+                  <div class="wrist-meta" id="wMeta"></div>
+                </div>
+                <div class="wrist-side">
+                  <span class="wrist-dots"><i></i><i></i><i></i><i></i></span>
+                  <img class="wrist-bar" src="../assets/img/barcode.svg" alt="">
+                  <span class="wrist-bar-id" id="wBarId">P-•••••</span>
+                </div>
+              </div>
+            </div>
+            <p class="wrist-note" id="wristNote">Preview · Not saved</p>
+
+            <div class="chk-title">Registration checklist</div>
+            <div class="chk" data-chk="1">
+              <img class="chk-ico" src="../assets/img/icons/check-circle.svg" alt="" width="13" height="13">
+              <span class="chk-label">Personal</span>
+              <span class="chk-state">Pending …</span>
+            </div>
+            <div class="chk" data-chk="2">
+              <img class="chk-ico" src="../assets/img/icons/check-circle.svg" alt="" width="13" height="13">
+              <span class="chk-label">Contact</span>
+              <span class="chk-state">Pending …</span>
+            </div>
+            <div class="chk" data-chk="3">
+              <img class="chk-ico" src="../assets/img/icons/check-circle.svg" alt="" width="13" height="13">
+              <span class="chk-label">Emergency</span>
+              <span class="chk-state">Pending …</span>
+            </div>
+
+            <div class="reg-note">
+              <img src="../assets/img/icons/info.svg" alt="" width="11" height="11">
+              The patient ID is generated automatically
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/select.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+</body>
+</html>

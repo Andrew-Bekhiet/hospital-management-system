@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employees | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var wanted = new URLSearchParams(location.search).get("theme");
+      if (wanted === "evening" || wanted === "day") window.__themeLock = wanted;
+      var h = new Date().getHours();
+      var evening = window.__themeLock ? window.__themeLock === "evening" : (h >= 18 || h < 6);
+      if (evening) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item is-active" href="employees.html">
+          <img src="../assets/img/icons/nav-employees-light.svg" alt="" width="17" height="17">
+          <span>Employees</span>
+        </a>
+
+        <a class="nav-item" href="departments.html">
+          <img src="../assets/img/icons/nav-departments.svg" alt="" width="17" height="17">
+          <span>Departments &amp; Doctors</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              Admin
+            </div>
+            <div class="mini-ava-initials">OF</div>
+            <div class="mini-name">Omar Fathy</div>
+            <div class="mini-role">Administrator</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Omar
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 10:24 AM · Morning shift</span>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+      <!-- Head -->
+      <section class="card emp-head">
+        <div class="emp-top">
+          <h1 class="emp-title">Employees</h1>
+          <img class="page-head-ecg" src="../assets/img/icons/ecg-page.svg" alt="" width="86" height="20" style="width:60px;height:14px;">
+          <span class="emp-count" id="empCount">64 employees</span>
+
+          <div class="emp-search">
+            <img src="../assets/img/icons/search-mini.svg" alt="" width="11" height="11">
+            <input id="empSearch" type="search" placeholder="Search by name, ID or email" aria-label="Search employees">
+          </div>
+
+          <a class="btn btn-pill" href="employees.html?panel=add" style="width:auto;">
+            <img src="../assets/img/icons/plus.svg" alt="" width="11" height="11">
+            Add Employee
+          </a>
+        </div>
+
+        <div class="emp-filters">
+          <span class="filter-label">Role</span>
+          <button class="fp is-active" type="button" data-role="all">All</button>
+          <button class="fp" type="button" data-role="doctor">Doctors</button>
+          <button class="fp" type="button" data-role="receptionist">Receptionists</button>
+          <button class="fp" type="button" data-role="admin">Admins</button>
+
+          <span class="filter-gap"></span>
+
+          <span class="filter-label">Status</span>
+          <button class="fp" type="button" data-status="active">Active</button>
+          <button class="fp" type="button" data-status="inactive">Deactivated</button>
+
+          <div class="view-toggle">
+            <button class="view-btn is-active" type="button" data-view="grid">
+              <img src="../assets/img/icons/grid.svg" alt="" width="10" height="10">
+              Grid
+            </button>
+            <button class="view-btn" type="button" data-view="list">
+              <img src="../assets/img/icons/list.svg" alt="" width="10" height="10">
+              List
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Directory -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Staff directory</h2>
+          <span class="card-sub" id="empSub">Showing 8 of 64 employees</span>
+        </div>
+
+        <div class="staff-rows" id="empRows"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Add employee drawer -->
+  <div class="sheet-scrim is-hidden" data-scrim="add" aria-hidden="true"></div>
+
+  <section class="sheet is-hidden" data-panel="add" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="sheet-head">
+      <div class="sheet-title-row">
+        <span class="sheet-icon">
+          <img src="../assets/img/icons/nav-employees-light.svg" alt="" width="15" height="15">
+        </span>
+        <h2 class="sheet-title" id="add-title">Add Employee</h2>
+        <a class="sheet-close" href="employees.html" aria-label="Close">
+          <img src="../assets/img/icons/close.svg" alt="" width="11" height="11">
+        </a>
+      </div>
+
+      <div class="sheet-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sheet.svg" alt="" width="560" height="22">
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <div class="dp-panel">
+        <h3 class="dp-panel-title">Live badge preview</h3>
+        <p class="dp-panel-sub">The badge updates with employee details.</p>
+
+        <div class="pv-stage">
+          <div class="pv-badge">
+            <div class="pv-top">
+              <img class="ecg" src="../assets/img/icons/ecg-page.svg" alt="">
+              <span class="pv-role" data-pv-role>Doctor</span>
+            </div>
+            <div class="pv-photo">
+              <img src="../assets/img/icons/field-user.svg" alt="">
+            </div>
+            <div class="pv-name" data-pv-name>Dr. Youssef Kamal</div>
+            <div class="pv-role-line" data-pv-line>Doctor · Cardiology</div>
+            <span class="pv-emp">EMP-••••• (auto)</span>
+            <div class="pv-state"><i></i> Pending</div>
+            <img class="pv-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+
+      <h3 class="dp-section">Employee details</h3>
+
+      <label class="dp-field">
+        <span class="dp-label">Full name</span>
+        <span class="dp-input">
+          <input type="text" data-emp-name placeholder="Dr. Youssef Kamal" value="Dr. Youssef Kamal" autocomplete="off">
+        </span>
+      </label>
+
+      <div class="dp-row">
+        <label class="dp-field">
+          <span class="dp-label">Email</span>
+          <span class="dp-input">
+            <input type="email" placeholder="name@balshifa.example" value="y.kamal@balshifa.example" autocomplete="off">
+          </span>
+        </label>
+
+        <label class="dp-field">
+          <span class="dp-label">Phone</span>
+          <span class="dp-input">
+            <input type="tel" placeholder="+20 10 0000 0000" value="+20 10 0000 1085" autocomplete="off">
+          </span>
+        </label>
+      </div>
+
+      <div class="dp-field">
+        <span class="dp-label">Role</span>
+        <div class="role-seg" data-group="emp-role">
+          <button class="role-btn is-active" type="button" data-role-name="Doctor">Doctor</button>
+          <button class="role-btn" type="button" data-role-name="Receptionist">Receptionist</button>
+          <button class="role-btn" type="button" data-role-name="Admin">Admin</button>
+        </div>
+      </div>
+
+      <label class="dp-field">
+        <span class="dp-label">Department</span>
+        <span class="dp-input">
+          <select data-emp-dept>
+            <option>Cardiology</option>
+            <option>Dermatology</option>
+            <option>Orthopedics</option>
+            <option>Pediatrics</option>
+            <option>Internal Medicine</option>
+            <option>Reception</option>
+          </select>
+          <img src="../assets/img/icons/chevron-down.svg" alt="">
+        </span>
+      </label>
+
+      <div class="dp-switch">
+        <div class="dp-switch-body">
+          <div class="dp-switch-title">Send login invite by email</div>
+          <div class="dp-switch-sub">Send sign-in instructions when the account is created.</div>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Send login invite by email"></button>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <a class="btn btn-pill btn-ghost" href="employees.html">Cancel</a>
+      <button class="btn btn-pill" id="empCreate" type="button">Create Account</button>
+    </div>
+  </section>
+
+  <!-- Employee created drawer -->
+  <div class="sheet-scrim is-hidden" data-scrim="created" aria-hidden="true"></div>
+
+  <section class="sheet is-hidden" data-panel="created" role="dialog" aria-modal="true" aria-labelledby="created-title">
+    <div class="sheet-head">
+      <div class="sheet-title-row">
+        <span class="sheet-icon">
+          <img src="../assets/img/icons/nav-employees-light.svg" alt="" width="15" height="15">
+        </span>
+        <h2 class="sheet-title" id="created-title">Employee Created</h2>
+        <a class="sheet-close" href="employees.html" aria-label="Close">
+          <img src="../assets/img/icons/close.svg" alt="" width="11" height="11">
+        </a>
+      </div>
+
+      <div class="sheet-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sheet.svg" alt="" width="560" height="22">
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <div class="dp-panel">
+        <h3 class="dp-panel-title">Activated staff badge</h3>
+        <p class="dp-panel-sub" id="createdSub">Dr. Youssef Kamal's account is active.</p>
+
+        <div class="pv-stage">
+          <div class="pv-badge">
+            <div class="pv-top">
+              <img class="ecg" src="../assets/img/icons/ecg-page.svg" alt="">
+              <span class="pv-role" id="createdRole">Doctor</span>
+            </div>
+            <div class="pv-photo">
+              <img src="../assets/img/icons/field-user.svg" alt="">
+            </div>
+            <div class="pv-name" id="createdName">Dr. Youssef Kamal</div>
+            <div class="pv-role-line" id="createdLine">Doctor · Cardiology</div>
+            <span class="pv-emp" id="createdId">EMP-1065</span>
+            <div class="pv-state is-active"><i></i> Active</div>
+            <img class="pv-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+
+      <div class="success-box">
+        <span class="success-chip">
+          <img src="../assets/img/icons/check.svg" alt="" width="9" height="9">
+          Account created
+        </span>
+        <p class="success-title">Login invite sent to the employee's email</p>
+        <p class="success-sub" id="createdEmail">y.kamal@balshifa.example</p>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <a class="btn btn-pill" href="employees.html">Done</a>
+    </div>
+  </section>
+
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+</body>
+</html>

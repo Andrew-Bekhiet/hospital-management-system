@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Patients | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var h = new Date().getHours();
+      if (h >= 18 || h < 6) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item is-active" href="patients.html">
+          <img src="../assets/img/icons/nav-patients-light.svg" alt="" width="17" height="17">
+          <span>My Patients</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              DOCTOR
+            </div>
+            <div class="mini-ava"><img src="../assets/img/staff-photo.jpg" alt=""></div>
+            <div class="mini-name">Dr. Sara Ahmed</div>
+            <div class="mini-role">Cardiologist</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Dr. Sara
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 10:24 AM · Morning shift</span>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+
+      <div class="page-head">
+        <h1 class="page-head-title">My Patients</h1>
+        <span class="count-chip" id="dpCount">86 patients</span>
+        <img class="page-head-ecg" src="../assets/img/icons/ecg-page.svg" alt="" width="86" height="20">
+      </div>
+
+      <section class="panel" style="padding:12px 16px 14px">
+        <div class="searchbar">
+          <img src="../assets/img/icons/search.svg" alt="" width="13" height="13">
+          <input id="dpSearch" type="search" placeholder="Search by name, patient ID or phone" autocomplete="off" aria-label="Search patients">
+        </div>
+        <div class="fchips" style="margin-top:11px" id="dpFilters">
+          <button class="fchip is-active" type="button" data-dp-filter="all">All</button>
+          <button class="fchip" type="button" data-dp-filter="today">Today</button>
+          <button class="fchip" type="button" data-dp-filter="followup">Follow-up due</button>
+          <button class="fchip" type="button" data-dp-filter="allergy">Has allergies</button>
+        </div>
+      </section>
+
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Patient directory</h2>
+          </div>
+          <div class="list-rows" id="dpList"></div>
+          <div class="pager">
+            <span class="pager-info" id="dpShowing">Showing 1-7 of 86</span>
+            <div class="pager-btns">
+              <button class="pg" type="button" aria-label="Previous page"><img src="../assets/img/icons/chevron-left.svg" alt=""></button>
+              <button class="pg is-active" type="button">1</button>
+              <button class="pg" type="button">2</button>
+              <button class="pg" type="button">3</button>
+              <span class="pg-gap">…</span>
+              <button class="pg" type="button">13</button>
+              <button class="pg" type="button" aria-label="Next page"><img src="../assets/img/icons/chevron-right.svg" alt=""></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="dpDetail"></section>
+      </div>
+
+    </div>
+  </div>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+</body>
+</html>

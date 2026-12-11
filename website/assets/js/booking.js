@@ -39,7 +39,7 @@ if (sheet) {
 
       if (pillStep < number) {
         /* finished steps show a tick instead of the number */
-        counter.innerHTML = '<img src="assets/img/icons/check-step.svg" alt="" width="8" height="8">';
+        counter.innerHTML = '<img src="../assets/img/icons/check-step.svg" alt="" width="8" height="8">';
       } else if (counter.textContent.trim() === "") {
         counter.textContent = String(pillStep);
       }

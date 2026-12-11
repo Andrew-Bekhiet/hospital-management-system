@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient Check-in | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var h = new Date().getHours();
+      if (h >= 18 || h < 6) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" href="appointments.html">
+          <img src="../assets/img/icons/nav-appointments.svg" alt="" width="17" height="17">
+          <span>Appointments</span>
+        </a>
+
+        <a class="nav-item is-active" href="queue.html">
+          <img src="../assets/img/icons/nav-queue-light.svg" alt="" width="17" height="17">
+          <span>Queue</span>
+        </a>
+
+        <a class="nav-item" href="patients.html">
+          <img src="../assets/img/icons/nav-patients.svg" alt="" width="17" height="17">
+          <span>Patients</span>
+        </a>
+
+        <a class="nav-item" href="register-patient.html">
+          <img src="../assets/img/icons/nav-new.svg" alt="" width="17" height="17">
+          <span>Register Patient</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              RECEPTION
+            </div>
+            <div class="mini-ava"><img src="../assets/img/staff-photo.jpg" alt=""></div>
+            <div class="mini-name">Mona Ali</div>
+            <div class="mini-role">Receptionist</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Mona
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 10:24 AM · Morning shift</span>
+
+        <div class="topbar-search">
+          <img src="../assets/img/icons/search.svg" alt="" width="13" height="13">
+          <input type="text" autocomplete="off" placeholder="Search patient by name, ID or phone" aria-label="Search patient by name, ID or phone">
+        </div>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+
+      <div class="split-60">
+      <section class="panel checkin">
+        <div class="panel-head">
+          <div>
+            <h1 class="panel-title" style="font-size:15px">Patient Check-in</h1>
+            <p class="checkin-note">Search today's confirmed appointments</p>
+          </div>
+          <img class="checkin-ecg" src="../assets/img/icons/ecg-page.svg" alt="" width="70" height="18">
+        </div>
+
+        <div class="searchbar">
+          <img src="../assets/img/icons/search.svg" alt="" width="13" height="13">
+          <input id="queueSearch" type="search" placeholder="Search by name, patient ID or phone" autocomplete="off" aria-label="Search patient">
+        </div>
+
+        <div id="queueResult">
+          <div class="empty-state">
+            <div class="empty-icon"><img src="../assets/img/icons/search.svg" alt="" width="18" height="18"></div>
+            <p class="empty-title">Search for a patient to check them in</p>
+            <p class="empty-sub">Only today's confirmed appointments appear here</p>
+          </div>
+        </div>
+
+        <div class="checkin-foot">
+          <a class="btn btn-pill btn-ghost is-hidden" id="queueBook" href="book-appointment.html">
+            <img src="../assets/img/icons/plus.svg" alt="" width="11" height="11">
+            Book Appointment
+          </a>
+          <button class="btn btn-pill" id="queueCheckin" type="button" disabled>
+            <img src="../assets/img/icons/printer.svg" alt="" width="12" height="12">
+            Check-in &amp; Print Ticket
+          </button>
+        </div>
+      </section>
+
+      <section class="panel ticket-panel" id="ticketPanel">
+        <div class="ticket">
+          <div class="ticket-top">
+            <img src="../assets/img/logo-on-blue.png" alt="">
+            <div class="ticket-lockup">
+              <span class="ticket-ar" lang="ar" dir="rtl">بالشفا</span>
+              <span class="ticket-en">Balshafa Hospital</span>
+            </div>
+          </div>
+          <div class="ticket-ghost">
+            <img src="../assets/img/icons/printer.svg" alt="" width="20" height="20">
+            <p>Tickets will print here</p>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div class="lanes-head">
+        <h2 class="lanes-title">Doctor Lanes</h2>
+        <div class="fchips" id="laneFilters">
+          <button class="fchip is-active" type="button" data-dept="all">All departments</button>
+          <button class="fchip" type="button" data-dept="Cardiology">Cardiology</button>
+          <button class="fchip" type="button" data-dept="Dermatology">Dermatology</button>
+          <button class="fchip" type="button" data-dept="Pediatrics">Pediatrics</button>
+          <button class="fchip" type="button" data-dept="Orthopedics">Orthopedics</button>
+        </div>
+        <span class="lanes-count"><i></i> <span id="laneCount">18</span> patients waiting</span>
+      </div>
+
+      <div class="lane-line" aria-hidden="true"></div>
+      <div class="lanes" id="lanes"></div>
+
+    </div>
+  </div>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+  <script src="../assets/js/topbar-search.js"></script>
+</body>
+</html>
