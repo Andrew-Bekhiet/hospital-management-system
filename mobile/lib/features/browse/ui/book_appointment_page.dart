@@ -1,9 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/core/networking/api_exception.dart';
-import 'package:hms_mobile/core/state/load_state.dart';
 import 'package:hms_mobile/core/ui/load_failed_message.dart';
 import 'package:hms_mobile/features/appointments/data/models/appointment.dart';
-import 'package:hms_mobile/features/appointments/data/models/appointment_slot.dart';
+import 'package:hms_mobile/features/appointments/ui/widgets/slot_picker.dart';
 import 'package:hms_mobile/features/browse/data/models/doctor.dart';
 import 'package:hms_mobile/features/browse/state/booking_notifier.dart';
 import 'package:hms_mobile/features/browse/ui/widgets/doctor_avatar.dart';
@@ -65,10 +64,7 @@ class _BookingContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = TextTheme.of(context);
-    final selectedDate = notifier.selectedDate;
-    final firstDate = DateUtils.dateOnly(DateTime.now());
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
@@ -88,62 +84,17 @@ class _BookingContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Text('Choose a date', style: textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Card(
-          elevation: 0,
-          margin: EdgeInsets.zero,
-          color: colorScheme.surface,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: SizedBox(
-            height: 360,
-            child: CalendarDatePicker(
-              initialDate: selectedDate ?? firstDate,
-              firstDate: firstDate,
-              lastDate: firstDate.add(const Duration(days: 60)),
-              selectableDayPredicate: (date) =>
-                  doctor.workingDays.isEmpty ||
-                  doctor.workingDays.contains(date.weekday),
-              onDateChanged: notifier.selectDate,
-            ),
-          ),
+        SlotPicker(
+          selectedDate: notifier.selectedDate,
+          slots: notifier.slots,
+          selectedSlot: notifier.selectedSlot,
+          onDateSelected: notifier.selectDate,
+          onSlotSelected: notifier.selectSlot,
+          onRetry: notifier.retry,
+          selectableDayPredicate: doctor.workingDays.isEmpty
+              ? null
+              : (date) => doctor.workingDays.contains(date.weekday),
         ),
-        const SizedBox(height: 24),
-        Text('Available times', style: textTheme.titleMedium),
-        const SizedBox(height: 12),
-        switch (notifier.slots) {
-          Loading() => const Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: CircularProgressIndicator(),
-            ),
-          ),
-          LoadFailed(:final message) => _SlotsFailed(
-            message: message,
-            onRetry: notifier.retry,
-          ),
-          Loaded(:final data) =>
-            data.isEmpty
-                ? Text(
-                    'No free slots on this day. Choose another date.',
-                    style: textTheme.bodyMedium,
-                  )
-                : Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final slot in data)
-                        ChoiceChip(
-                          label: Text(_slotLabel(context, slot)),
-                          selected: notifier.selectedSlot == slot,
-                          onSelected: (_) => notifier.selectSlot(slot),
-                        ),
-                    ],
-                  ),
-        },
         const SizedBox(height: 20),
         Text(
           'The doctor works on ${_workingDaysLabel(doctor.workingDays)}.',
@@ -152,29 +103,6 @@ class _BookingContent extends StatelessWidget {
       ],
     );
   }
-}
-
-class _SlotsFailed extends StatelessWidget {
-  const new({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(message)),
-        TextButton(onPressed: onRetry, child: const Text('Try again')),
-      ],
-    );
-  }
-}
-
-String _slotLabel(BuildContext context, AppointmentSlot slot) {
-  final local = slot.startsAt.toLocal();
-  return MaterialLocalizations.of(context)
-      .formatTimeOfDay(TimeOfDay.fromDateTime(local));
 }
 
 String _workingDaysLabel(List<int> workingDays) =>
@@ -191,8 +119,7 @@ Future<void> _book(BuildContext context, BookingNotifier notifier) async {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   } on ApiException catch (error) {
     messenger.showSnackBar(SnackBar(content: Text(error.message)));
-    final date = notifier.selectedDate;
-    if (date != null) await notifier.selectDate(date);
+    await notifier.retrySlots();
   }
 }
 

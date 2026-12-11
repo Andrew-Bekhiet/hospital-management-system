@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:hms_mobile/core/ui/active_tab.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The logged-in app: one tab per area, each keeping its own back stack.
@@ -10,7 +11,12 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
+      // Tells each tab's screens whether they are the one on screen, so they
+      // can reload what changed elsewhere when the patient comes back to them.
+      body: ActiveTab(
+        index: navigationShell.currentIndex,
+        child: navigationShell,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) => navigationShell.goBranch(

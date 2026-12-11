@@ -2,7 +2,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/app/app_routes.dart';
 import 'package:hms_mobile/app/home_shell.dart';
 import 'package:hms_mobile/core/session/session.dart';
+import 'package:hms_mobile/features/appointments/data/models/appointment.dart';
 import 'package:hms_mobile/features/appointments/ui/appointments_page.dart';
+import 'package:hms_mobile/features/appointments/ui/appointments_scope.dart';
+import 'package:hms_mobile/features/appointments/ui/reschedule_page.dart';
+import 'package:hms_mobile/features/appointments/ui/reschedule_scope.dart';
 import 'package:hms_mobile/features/auth/ui/login_page.dart';
 import 'package:hms_mobile/features/auth/ui/register_page.dart';
 import 'package:hms_mobile/features/auth/ui/reset_password_page.dart';
@@ -87,7 +91,20 @@ GoRouter createAppRouter(Session session) => GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.appointments,
-              builder: (_, _) => const AppointmentsPage(),
+              builder: (_, _) =>
+                  const AppointmentsScope(child: AppointmentsPage()),
+              routes: [
+                GoRoute(
+                  path: ':appointmentId/reschedule',
+                  builder: (_, state) {
+                    final extra = state.extra;
+                    return RescheduleScope(
+                      appointment: extra is Appointment ? extra : null,
+                      child: const ReschedulePage(),
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),

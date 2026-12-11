@@ -12,6 +12,11 @@ final appointmentsRoutes = <MockRoute>[
     requirePatient(_upcomingAppointments),
   ),
   MockRoute('DELETE', '/appointments/{id}', requirePatient(_cancelAppointment)),
+  MockRoute(
+    'PATCH',
+    '/appointments/{id}/reschedule',
+    requirePatient(_rescheduleAppointment),
+  ),
 ];
 
 const _upcomingStatuses = {'confirmed', 'checked_in', 'in_progress'};
@@ -46,4 +51,18 @@ MockResponse _cancelAppointment(MockRequest request, MockAccount patient) {
   }
   appointment['status'] = 'cancelled';
   return const MockResponse(204);
+}
+
+MockResponse _rescheduleAppointment(MockRequest request, MockAccount patient) {
+  final appointment = patient.rowById(
+    appointmentsTable,
+    request.pathParameters['id'],
+  );
+  if (appointment == null) return notFound('Appointment');
+  final startsAt = request.body['starts_at'];
+  if (startsAt is! String) {
+    return const MockResponse(400, {'message': 'starts_at is required.'});
+  }
+  appointment['starts_at'] = startsAt;
+  return MockResponse(200, appointment);
 }

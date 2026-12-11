@@ -2,8 +2,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/app/app_routes.dart';
 import 'package:hms_mobile/core/networking/api_exception.dart';
 import 'package:hms_mobile/core/state/load_notifier.dart';
+import 'package:hms_mobile/core/ui/initials.dart';
 import 'package:hms_mobile/features/appointments/data/appointments_repository.dart';
 import 'package:hms_mobile/features/appointments/data/models/appointment.dart';
+import 'package:hms_mobile/features/appointments/ui/widgets/appointment_status_chip.dart';
 import 'package:hms_mobile/features/home/data/home_summary.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -84,7 +86,7 @@ class _AppointmentDetails extends StatelessWidget {
               radius: 28,
               backgroundColor: colorScheme.secondary,
               child: Text(
-                _initials(appointment.doctor.name),
+                initialsOf(appointment.doctor.name),
                 style: textTheme.titleMedium?.copyWith(
                   color: colorScheme.onSecondary,
                 ),
@@ -103,7 +105,7 @@ class _AppointmentDetails extends StatelessWidget {
                 ],
               ),
             ),
-            _AppointmentStatusChip(status: appointment.status),
+            AppointmentStatusChip(status: appointment.status),
           ],
         ),
         const SizedBox(height: 12),
@@ -170,41 +172,6 @@ class _AppointmentDetails extends StatelessWidget {
     } on ApiException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }
-  }
-
-  String _initials(String name) => name
-      .split(RegExp(r'\s+'))
-      .where((word) => word.isNotEmpty && !word.endsWith('.'))
-      .take(2)
-      .map((word) => word[0].toUpperCase())
-      .join();
-}
-
-class _AppointmentStatusChip extends StatelessWidget {
-  const new({required this.status});
-
-  final AppointmentStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = TextTheme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: colorScheme.secondary,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(switch (status) {
-        AppointmentStatus.pending => 'Pending',
-        AppointmentStatus.confirmed => 'Confirmed',
-        AppointmentStatus.checkedIn => 'Checked in',
-        AppointmentStatus.inProgress => 'In progress',
-        AppointmentStatus.completed => 'Completed',
-        AppointmentStatus.cancelled => 'Cancelled',
-        AppointmentStatus.noShow => 'No-show',
-      }, style: textTheme.bodySmall?.copyWith(color: colorScheme.onSecondary)),
-    );
   }
 }
 
