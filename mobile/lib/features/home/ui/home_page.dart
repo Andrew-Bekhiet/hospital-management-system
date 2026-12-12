@@ -23,8 +23,29 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with RefreshOnTabActivation {
+  // Reception calls the next patient every few minutes; 15 s keeps the
+  // position current without a request storm from an idle phone.
+  static const _queuePollInterval = Duration(seconds: 15);
+
+  late final Timer _queuePoll;
+
   @override
   int get tabIndex => AppRoutes.homeTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _queuePoll = Timer.periodic(_queuePollInterval, (_) {
+      final activeTab = context.getInheritedWidgetOfExactType<ActiveTab>();
+      if (activeTab?.index == tabIndex) unawaited(_reloadQuietly());
+    });
+  }
+
+  @override
+  void dispose() {
+    _queuePoll.cancel();
+    super.dispose();
+  }
 
   /// Re-reads the queue and the next visit: reception may have checked the
   /// patient in, or the visit may have started, while another tab was open.

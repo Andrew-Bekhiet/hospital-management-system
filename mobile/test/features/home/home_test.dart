@@ -34,6 +34,22 @@ void main() {
     expect(find.text('10:30 AM'), findsOneWidget);
   });
 
+  testWidgets('the queue card follows the queue without a pull to refresh', (
+    tester,
+  ) async {
+    final store = storeWithHome(queueTicket: queueTicketRow());
+    await pumpHome(tester, store);
+    expect(find.text('2nd'), findsOneWidget);
+
+    store.accountByEmail(seededPatientEmail)!.rowsOf('queue_tickets').first
+      ..['position'] = 1
+      ..['estimated_wait_minutes'] = 0;
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Next'), findsOneWidget);
+  });
+
   testWidgets('a patient with no queue ticket or visit is told so', (
     tester,
   ) async {
