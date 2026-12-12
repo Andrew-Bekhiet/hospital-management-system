@@ -5,6 +5,7 @@ import 'package:hms_mobile/core/state/load_notifier.dart';
 import 'package:hms_mobile/core/ui/initials.dart';
 import 'package:hms_mobile/features/appointments/data/appointments_repository.dart';
 import 'package:hms_mobile/features/appointments/data/models/appointment.dart';
+import 'package:hms_mobile/features/appointments/ui/open_reschedule.dart';
 import 'package:hms_mobile/features/appointments/ui/widgets/appointment_status_chip.dart';
 import 'package:hms_mobile/features/home/data/home_summary.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,17 +126,32 @@ class _AppointmentDetails extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: colorScheme.onSurface,
-              foregroundColor: colorScheme.surface,
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => openReschedule(
+                  context,
+                  appointment,
+                  refresh: context.read<LoadNotifier<HomeSummary>>().refresh,
+                ),
+                icon: const Icon(Icons.edit_calendar_outlined),
+                label: const Text('Reschedule'),
+              ),
             ),
-            onPressed: () => _confirmCancel(context),
-            icon: const Icon(Icons.close),
-            label: const Text('Cancel'),
-          ),
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: colorScheme.onSurface,
+                  foregroundColor: colorScheme.surface,
+                ),
+                onPressed: () => _confirmCancel(context),
+                icon: const Icon(Icons.close),
+                label: const Text('Cancel'),
+              ),
+            ),
+          ],
         ),
       ],
     );
