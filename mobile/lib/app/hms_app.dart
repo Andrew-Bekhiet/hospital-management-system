@@ -12,6 +12,8 @@ import 'package:hms_mobile/features/auth/data/auth_api.dart';
 import 'package:hms_mobile/features/auth/data/auth_repository.dart';
 import 'package:hms_mobile/features/browse/data/browse_api.dart';
 import 'package:hms_mobile/features/browse/data/browse_repository.dart';
+import 'package:hms_mobile/features/chat/data/chat_api.dart';
+import 'package:hms_mobile/features/chat/data/chat_repository.dart';
 import 'package:hms_mobile/features/health_records/data/health_records_api.dart';
 import 'package:hms_mobile/features/health_records/data/health_records_repository.dart';
 import 'package:hms_mobile/features/notifications/data/notifications_api.dart';
@@ -63,6 +65,9 @@ class _HmsAppState extends State<HmsApp> {
         ),
         Provider<BrowseRepository>(
           create: (context) => BrowseRepository(BrowseApi(context.read<Dio>())),
+        ),
+        Provider<ChatRepository>(
+          create: (context) => ChatRepository(ChatApi(context.read<Dio>())),
         ),
         Provider<ProfileRepository>(
           create: (context) =>

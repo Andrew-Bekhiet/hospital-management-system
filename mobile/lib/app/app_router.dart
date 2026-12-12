@@ -20,6 +20,7 @@ import 'package:hms_mobile/features/browse/ui/doctor_detail_scope.dart';
 import 'package:hms_mobile/features/browse/ui/doctors_page.dart';
 import 'package:hms_mobile/features/browse/ui/doctors_scope.dart';
 import 'package:hms_mobile/features/chat/ui/chat_page.dart';
+import 'package:hms_mobile/features/chat/ui/chat_scope.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_page.dart';
 import 'package:hms_mobile/features/health_records/ui/health_records_scope.dart';
 import 'package:hms_mobile/features/help/ui/help_page.dart';
@@ -51,7 +52,10 @@ GoRouter createAppRouter(Session session) => GoRouter(
       builder: (_, _) => const ResetPasswordPage(),
     ),
     GoRoute(path: AppRoutes.help, builder: (_, _) => const HelpPage()),
-    GoRoute(path: AppRoutes.chat, builder: (_, _) => const ChatPage()),
+    GoRoute(
+      path: AppRoutes.chat,
+      builder: (_, _) => const ChatScope(child: ChatPage()),
+    ),
     GoRoute(
       path: AppRoutes.records,
       builder: (_, _) => const HealthRecordsScope(child: HealthRecordsPage()),

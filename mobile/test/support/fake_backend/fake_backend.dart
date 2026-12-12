@@ -5,6 +5,7 @@ import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 import 'appointments_routes.dart';
 import 'auth_routes.dart';
 import 'browse_routes.dart';
+import 'chat_routes.dart';
 import 'notifications_routes.dart';
 import 'profile_routes.dart';
 
@@ -18,6 +19,7 @@ MockBackendAdapter fakeBackendFor(MockStore store) => MockBackendAdapter(
     ...profileRoutes,
     ...appointmentsRoutes,
     ...browseRoutes,
+    ...chatRoutes,
     ...notificationsRoutes,
     ...mockRoutes,
   ],
