@@ -177,15 +177,18 @@ Every value is fictional, per Egypt's Law 151/2020: invented names, phone
 numbers, addresses, staff and patient numbers, and clinical records. The
 dataset contains:
 
-- 4 departments: Cardiology, Dermatology, Laboratory, Administration.
-- 3 doctors with 6 recurring weekly schedule windows.
-- 11 accounts covering all five roles: 5 patients, 3 doctors, 1 receptionist,
+- 10 departments: Cardiology, Dermatology, Pediatrics, Neurology, Internal
+  Medicine, Orthopedics, Ophthalmology, ENT, Laboratory, Administration.
+- 9 doctors, one in each clinical department (two in Cardiology), with 18
+  recurring weekly schedule windows; every doctor works on Monday.
+- 17 accounts covering all five roles: 5 patients, 9 doctors, 1 receptionist,
   1 administrator, 1 lab technician.
 - 7 appointments covering every status: 4 `scheduled`, 1 `completed`,
   1 `cancelled`, 1 `no_show`.
 - 3 lab catalog entries: CBC, LFT, LIPID.
-- One completed visit for Mariam Adel: an encounter, a two-item prescription,
-  and a CBC order with an uploaded and released result.
+- One completed visit for Mariam Adel: an encounter with an uploaded visit
+  record, a two-item prescription, and a CBC order with an uploaded and
+  released result. Both files download as PDFs from the API.
 - 2 notifications for the demo patient: an unread booking confirmation and a
   read lab-result notice.
 
@@ -279,10 +282,10 @@ then running it three more times:
 
 - From scratch, it creates the database, applies `schema.sql`, and loads
   reference and demo data in one invocation.
-- Re-runs exit `0` and leave identical row counts: 11 users, 6 staff, 3
-  doctors, 5 patients, 6 schedules, 7 appointments, 1 encounter, 1
-  prescription, 2 items, 3 lab tests, 1 lab order, 1 lab result, and 2
-  notifications.
+- Re-runs exit `0` and leave identical row counts: 17 users, 12 staff, 9
+  doctors, 10 departments, 5 patients, 18 schedules, 7 appointments, 1
+  encounter, 1 prescription, 2 items, 3 lab tests, 1 lab order, 1 lab result,
+  and 2 notifications.
 - A second CBC order on the demo encounter does not break a re-run: the loader
   matches the demo order by visit date and `ordered_at`, so the result storage
   key stays unique and the extra order is left untouched.

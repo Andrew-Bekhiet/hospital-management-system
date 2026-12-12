@@ -37,6 +37,21 @@ function successStatuses(operation) {
     .filter((status) => status >= 200 && status < 300);
 }
 
+function assertSuccessBody(label, response) {
+  const pdf = response.content?.["application/pdf"];
+  if (pdf) {
+    assert.deepEqual(
+      pdf.schema,
+      { type: "string", format: "binary" },
+      `${label} PDF must be a binary string`,
+    );
+    return;
+  }
+  const success = response.content?.["application/json"];
+  assert.ok(success?.schema, `${label} has no success schema`);
+  assert.ok(success.example, `${label} has no success example`);
+}
+
 describe("API contract (HOS-26)", () => {
   it("covers every Express route and no undeclared route", () => {
     assert.deepEqual(
@@ -113,9 +128,7 @@ describe("API contract (HOS-26)", () => {
           assert.equal(response.content, undefined, `${key} 204 must be empty`);
           continue;
         }
-        const success = response.content?.["application/json"];
-        assert.ok(success?.schema, `${key} ${status} has no success schema`);
-        assert.ok(success.example, `${key} ${status} has no success example`);
+        assertSuccessBody(`${key} ${status}`, response);
       }
     }
   });

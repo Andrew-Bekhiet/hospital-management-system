@@ -7,6 +7,7 @@ import { buildDirectoryHandlers } from "./fake_directory_handlers.js";
 import { buildEmployeeHandlers } from "./fake_employee_handlers.js";
 import { buildNotificationLabStatHandlers } from "./fake_notification_lab_stat_handlers.js";
 import { buildQueueHandlers } from "./fake_queue_handlers.js";
+import { buildRecordHandlers } from "./fake_record_handlers.js";
 import { createFakeSeedState } from "./fake_seed.js";
 
 function buildAppointmentHandlers(state) {
@@ -182,6 +183,7 @@ function buildAppointmentHandlers(state) {
 export function createSeededFakeDb() {
   const state = createFakeSeedState();
   const handlers = [
+    ...buildRecordHandlers(state),
     ...buildNotificationLabStatHandlers(state),
     ...buildDirectoryHandlers(state),
     ...buildAppointmentHandlers(state),
