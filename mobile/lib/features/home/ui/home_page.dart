@@ -37,7 +37,11 @@ class _HomePageState extends State<HomePage> with RefreshOnTabActivation {
     super.initState();
     _queuePoll = Timer.periodic(_queuePollInterval, (_) {
       final activeTab = context.getInheritedWidgetOfExactType<ActiveTab>();
-      if (activeTab?.index == tabIndex) unawaited(_reloadQuietly());
+      final isLoaded =
+          context.read<LoadNotifier<HomeSummary>>().state is Loaded;
+      if (activeTab?.index == tabIndex && isLoaded) {
+        unawaited(_reloadQuietly());
+      }
     });
   }
 

@@ -145,6 +145,23 @@ void main() {
     expect(find.text('#024'), findsOneWidget);
   });
 
+  testWidgets('a home that failed to load waits for Try again', (tester) async {
+    final store = storeWithHome(queueTicket: queueTicketRow());
+    await pumpHome(
+      tester,
+      store,
+      adapter: FlakyAdapter(
+        fakeBackendFor(store),
+        onlyPath: '/patients/me/queue-ticket',
+      ),
+    );
+
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pumpAndSettle();
+
+    expect(find.text(unreachableMessage), findsOneWidget);
+  });
+
   testWidgets('a failed refresh keeps the queue and visit on screen', (
     tester,
   ) async {
