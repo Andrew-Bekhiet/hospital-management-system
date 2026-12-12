@@ -118,6 +118,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
             ),
             DropdownButtonFormField<Gender>(
               initialValue: _gender,
+              style: textTheme.bodyLarge,
               decoration: const InputDecoration(
                 labelText: 'Gender',
                 prefixIcon: Icon(Icons.wc_outlined),
