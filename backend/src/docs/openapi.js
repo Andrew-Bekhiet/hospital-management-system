@@ -9,6 +9,7 @@ import { notificationPaths } from "./notification_paths.js";
 import { employeePaths } from "./employee_paths.js";
 import { patientPaths } from "./patient_paths.js";
 import { queuePaths } from "./queue_paths.js";
+import { recordPaths } from "./record_paths.js";
 import { openApiSchemas } from "./schemas.js";
 
 export function buildOpenApiSpec() {
@@ -53,6 +54,7 @@ export function buildOpenApiSpec() {
       ...queuePaths,
       ...notificationPaths,
       ...labStatisticsPaths,
+      ...recordPaths,
       ...lilyPaths,
       ...authPaths,
       ...employeePaths,

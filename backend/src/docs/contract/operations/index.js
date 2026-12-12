@@ -8,6 +8,7 @@ import { lilyOperations } from "./lily.js";
 import { notificationOperations } from "./notifications.js";
 import { patientOperations } from "./patients.js";
 import { queueOperations } from "./queue.js";
+import { recordOperations } from "./records.js";
 import { statisticsOperations } from "./statistics.js";
 import { systemOperations } from "./system.js";
 
@@ -22,6 +23,7 @@ export const OPERATIONS = {
   ...queueOperations,
   ...notificationOperations,
   ...laboratoryOperations,
+  ...recordOperations,
   ...lilyOperations,
   ...statisticsOperations,
 };
@@ -40,7 +42,7 @@ export const API_TAGS = [
   {
     name: "Patients",
     description:
-      "Patient profiles, search, walk-in registration, and the medical summary.",
+      "Patient profiles, search, walk-in registration, the medical summary, and visit record downloads.",
   },
   { name: "Departments", description: "Department directory." },
   { name: "Doctors", description: "Doctor directory and recurring schedules." },
@@ -50,7 +52,10 @@ export const API_TAGS = [
   },
   { name: "Queue", description: "Check-in and the daily queue board." },
   { name: "Notifications", description: "The caller's in-app notifications." },
-  { name: "Laboratory", description: "Lab result release." },
+  {
+    name: "Laboratory",
+    description: "Lab result release and result downloads.",
+  },
   { name: "Statistics", description: "Administrator dashboard counts." },
   {
     name: "Lily",

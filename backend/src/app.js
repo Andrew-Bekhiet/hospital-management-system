@@ -38,6 +38,10 @@ import { createPatientsController } from "./features/patients/patients.controlle
 import { createPatientsRepository } from "./features/patients/patients.repository.js";
 import { createPatientsRouter } from "./features/patients/patients.routes.js";
 import { createPatientsService } from "./features/patients/patients.service.js";
+import { createRecordsController } from "./features/records/records.controller.js";
+import { createRecordsRepository } from "./features/records/records.repository.js";
+import { createRecordsRouter } from "./features/records/records.routes.js";
+import { createRecordsService } from "./features/records/records.service.js";
 import { createQueueController } from "./features/queue/queue.controller.js";
 import { createQueueRepository } from "./features/queue/queue.repository.js";
 import { createQueueRouter } from "./features/queue/queue.routes.js";
@@ -83,6 +87,7 @@ export function createApp({
   const doctorsRepo = createDoctorsRepository(db);
   const notificationsRepo = createNotificationsRepository(db);
   const labRepo = createLabRepository(db);
+  const recordsRepo = createRecordsRepository(db);
   const statisticsRepo = createStatisticsRepository(db);
   const authRepo = createAuthRepository(db);
   const employeesRepo = createEmployeesRepository(db);
@@ -119,6 +124,7 @@ export function createApp({
     repo: labRepo,
     notificationsRepo,
   });
+  const recordsService = createRecordsService({ repo: recordsRepo });
   const statisticsService = createStatisticsService({
     repo: statisticsRepo,
     timeZone,
@@ -189,6 +195,12 @@ export function createApp({
     createLabRouter({
       authenticate,
       controller: createLabController(labService),
+    }),
+  );
+  v1.use(
+    createRecordsRouter({
+      authenticate,
+      controller: createRecordsController(recordsService),
     }),
   );
   v1.use(
