@@ -55,6 +55,12 @@ INSERT INTO demo_users (firebase_uid, email, full_name, phone, gender, role_code
     ('demo-doctor-hana',    'hana.mostafa@demo.hms',    'Dr. Hana Mostafa',   '+20 100 000 0011', 'female', 'doctor'),
     ('demo-doctor-omar',    'omar.saleh@demo.hms',      'Dr. Omar Saleh',     '+20 100 000 0012', 'male',   'doctor'),
     ('demo-doctor-yasmine', 'yasmine.khaled@demo.hms',  'Dr. Yasmine Khaled', '+20 100 000 0013', 'female', 'doctor'),
+    ('demo-doctor-mona',    'mona.farouk@demo.hms',     'Dr. Mona Farouk',    '+20 100 000 0014', 'female', 'doctor'),
+    ('demo-doctor-karim',   'karim.abdelrahman@demo.hms', 'Dr. Karim Abdelrahman', '+20 100 000 0015', 'male', 'doctor'),
+    ('demo-doctor-sherif',  'sherif.wagdy@demo.hms',    'Dr. Sherif Wagdy',   '+20 100 000 0016', 'male',   'doctor'),
+    ('demo-doctor-rania',   'rania.helmy@demo.hms',     'Dr. Rania Helmy',    '+20 100 000 0017', 'female', 'doctor'),
+    ('demo-doctor-ahmed',   'ahmed.zaki@demo.hms',      'Dr. Ahmed Zaki',     '+20 100 000 0018', 'male',   'doctor'),
+    ('demo-doctor-nadia',   'nadia.fouad@demo.hms',     'Dr. Nadia Fouad',    '+20 100 000 0019', 'female', 'doctor'),
     ('demo-reception-nour', 'nour.hassan@demo.hms',     'Nour Hassan',        '+20 100 000 0021', 'female', 'receptionist'),
     ('demo-admin-dina',     'dina.kamal@demo.hms',      'Dina Kamal',         '+20 100 000 0031', 'female', 'administrator'),
     ('demo-lab-tarek',      'tarek.samir@demo.hms',     'Tarek Samir',        '+20 100 000 0041', 'male',   'lab_technician');
@@ -79,7 +85,13 @@ INSERT INTO departments (code, name, description, phone) VALUES
     ('CARD',  'Cardiology',     'Heart and vascular care.',              '+20 2 0000 1001'),
     ('DERM',  'Dermatology',    'Skin, hair, and nail care.',            '+20 2 0000 1002'),
     ('LAB',   'Laboratory',     'Clinical laboratory services.',         '+20 2 0000 1003'),
-    ('ADMIN', 'Administration', 'Reception and hospital administration.','+20 2 0000 1004')
+    ('ADMIN', 'Administration', 'Reception and hospital administration.','+20 2 0000 1004'),
+    ('PED',   'Pediatrics',     'Care for infants, children, and teens.', '+20 2 0000 1005'),
+    ('NEURO', 'Neurology',      'Brain, spine, and nerve disorders.',    '+20 2 0000 1006'),
+    ('IM',    'Internal Medicine', 'Adult general and chronic care.',    '+20 2 0000 1007'),
+    ('ORTHO', 'Orthopedics',    'Bones, joints, and sports injuries.',   '+20 2 0000 1008'),
+    ('OPHTH', 'Ophthalmology',  'Eye and vision care.',                  '+20 2 0000 1009'),
+    ('ENT',   'ENT',            'Ear, nose, and throat care.',           '+20 2 0000 1010')
 ON CONFLICT (code) DO UPDATE
 SET name        = EXCLUDED.name,
     description = EXCLUDED.description,
@@ -96,6 +108,12 @@ FROM (VALUES
     ('demo-doctor-hana',    'D-1001', 'CARD',  'Consultant Cardiologist',  '2023-02-01'),
     ('demo-doctor-omar',    'D-1002', 'DERM',  'Consultant Dermatologist', '2023-08-15'),
     ('demo-doctor-yasmine', 'D-1003', 'CARD',  'Registrar Cardiologist',   '2024-01-10'),
+    ('demo-doctor-mona',    'D-1004', 'PED',   'Consultant Pediatrician',  '2022-09-01'),
+    ('demo-doctor-karim',   'D-1005', 'NEURO', 'Consultant Neurologist',   '2023-04-17'),
+    ('demo-doctor-sherif',  'D-1006', 'IM',    'Internal Medicine Specialist', '2024-02-05'),
+    ('demo-doctor-rania',   'D-1007', 'ORTHO', 'Consultant Orthopedic Surgeon', '2021-10-11'),
+    ('demo-doctor-ahmed',   'D-1008', 'OPHTH', 'Consultant Ophthalmologist', '2023-06-20'),
+    ('demo-doctor-nadia',   'D-1009', 'ENT',   'ENT Specialist',           '2024-07-01'),
     ('demo-reception-nour', 'R-1001', 'ADMIN', 'Receptionist',             '2024-05-20'),
     ('demo-admin-dina',     'A-1001', 'ADMIN', 'Hospital Administrator',   '2022-11-01'),
     ('demo-lab-tarek',      'L-1001', 'LAB',   'Lab Technician',           '2024-03-12')
@@ -114,7 +132,13 @@ SELECT s.id, v.specialty, v.license_number
 FROM (VALUES
     ('demo-doctor-hana',    'Cardiology',  'DEMO-LIC-1001'),
     ('demo-doctor-omar',    'Dermatology', 'DEMO-LIC-1002'),
-    ('demo-doctor-yasmine', 'Cardiology',  'DEMO-LIC-1003')
+    ('demo-doctor-yasmine', 'Cardiology',  'DEMO-LIC-1003'),
+    ('demo-doctor-mona',    'Pediatrics',  'DEMO-LIC-1004'),
+    ('demo-doctor-karim',   'Neurology',   'DEMO-LIC-1005'),
+    ('demo-doctor-sherif',  'Internal Medicine', 'DEMO-LIC-1006'),
+    ('demo-doctor-rania',   'Orthopedics', 'DEMO-LIC-1007'),
+    ('demo-doctor-ahmed',   'Ophthalmology', 'DEMO-LIC-1008'),
+    ('demo-doctor-nadia',   'ENT',         'DEMO-LIC-1009')
 ) AS v(uid, specialty, license_number)
 JOIN users u ON u.firebase_uid = v.uid
 JOIN staff s ON s.user_id = u.id
@@ -167,7 +191,19 @@ FROM (VALUES
     ('demo-doctor-omar',    1, '10:00', '14:00', 20, '2026-12-01'),
     ('demo-doctor-omar',    4, '09:00', '12:00', 30, '2026-12-01'),
     ('demo-doctor-yasmine', 1, '14:00', '17:00', 30, '2026-12-01'),
-    ('demo-doctor-yasmine', 2, '09:00', '12:00', 30, '2026-12-01')
+    ('demo-doctor-yasmine', 2, '09:00', '12:00', 30, '2026-12-01'),
+    ('demo-doctor-mona',    1, '09:00', '13:00', 30, '2026-12-01'),
+    ('demo-doctor-mona',    3, '10:00', '13:00', 30, '2026-12-01'),
+    ('demo-doctor-karim',   1, '10:00', '14:00', 30, '2026-12-01'),
+    ('demo-doctor-karim',   2, '09:00', '12:00', 30, '2026-12-01'),
+    ('demo-doctor-sherif',  1, '09:00', '12:00', 20, '2026-12-01'),
+    ('demo-doctor-sherif',  4, '13:00', '16:00', 20, '2026-12-01'),
+    ('demo-doctor-rania',   1, '12:00', '16:00', 30, '2026-12-01'),
+    ('demo-doctor-rania',   3, '09:00', '12:00', 30, '2026-12-01'),
+    ('demo-doctor-ahmed',   1, '09:00', '12:00', 20, '2026-12-01'),
+    ('demo-doctor-ahmed',   2, '13:00', '16:00', 20, '2026-12-01'),
+    ('demo-doctor-nadia',   1, '13:00', '17:00', 30, '2026-12-01'),
+    ('demo-doctor-nadia',   4, '09:00', '12:00', 30, '2026-12-01')
 ) AS v(uid, day_of_week, start_time, end_time, slot_minutes, valid_from)
 JOIN users u ON u.firebase_uid = v.uid
 JOIN staff s ON s.user_id = u.id
@@ -211,8 +247,12 @@ WHERE NOT EXISTS (
 -- Clinical record for the completed visit: encounter, prescription, lab order
 -- ---------------------------------------------------------------------------
 
-INSERT INTO encounters (patient_id, doctor_id, appointment_id, visit_date)
-SELECT p.id, d.id, a.id, '2026-12-07'
+INSERT INTO encounters (patient_id, doctor_id, appointment_id, visit_date,
+                        record_file_name, record_content_type,
+                        record_storage_key, record_uploaded_at)
+SELECT p.id, d.id, a.id, '2026-12-07',
+       'visit-mariam-2026-12-07.pdf', 'application/pdf',
+       'demo/records/visit-mariam-2026-12-07.pdf', '2026-12-07 11:00+02'
 FROM users pu
 JOIN patients p ON p.user_id = pu.id
 JOIN users du ON du.firebase_uid = 'demo-doctor-hana'
@@ -224,10 +264,14 @@ JOIN appointments a
  AND a.starts_at = '2026-12-07 10:00+02'
 WHERE pu.firebase_uid = 'demo-patient-mariam'
 ON CONFLICT (appointment_id) DO UPDATE
-SET patient_id = EXCLUDED.patient_id,
-    doctor_id  = EXCLUDED.doctor_id,
-    visit_date = EXCLUDED.visit_date,
-    updated_at = now();
+SET patient_id          = EXCLUDED.patient_id,
+    doctor_id           = EXCLUDED.doctor_id,
+    visit_date          = EXCLUDED.visit_date,
+    record_file_name    = EXCLUDED.record_file_name,
+    record_content_type = EXCLUDED.record_content_type,
+    record_storage_key  = EXCLUDED.record_storage_key,
+    record_uploaded_at  = EXCLUDED.record_uploaded_at,
+    updated_at          = now();
 
 INSERT INTO prescriptions (encounter_id, prescribed_on)
 SELECT e.id, '2026-12-07'
