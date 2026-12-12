@@ -12,7 +12,8 @@ class NotificationsPage extends StatelessWidget {
     final localizations = MaterialLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Notifications')),
-      body: LoadStateListView<PatientNotification>(
+      body: LoadStateListView<List<PatientNotification>, PatientNotification>(
+        itemsOf: (notifications) => notifications,
         empty: const EmptyListMessage(
           icon: Icons.notifications_none,
           title: 'No notifications yet',

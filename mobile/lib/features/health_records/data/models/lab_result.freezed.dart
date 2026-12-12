@@ -28,20 +28,20 @@ $LabResultCopyWith<LabResult> get copyWith => _$LabResultCopyWithImpl<LabResult>
 @override
 bool operator ==(Object other) {
   final _this = this as LabResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LabResult&&(identical(other.releasedOn, _this.releasedOn) || other.releasedOn == _this.releasedOn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LabResult&&(identical(other.releasedOn, _this.releasedOn) || other.releasedOn == _this.releasedOn)&&(identical(other.fileName, _this.fileName) || other.fileName == _this.fileName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as LabResult;
-  return Object.hash(runtimeType,_this.releasedOn);
+  return Object.hash(runtimeType,_this.releasedOn,_this.fileName);
 }
 
 @override
 String toString() {
   final _this = this as LabResult;
-  return 'LabResult(releasedOn: ${_this.releasedOn})';
+  return 'LabResult(releasedOn: ${_this.releasedOn}, fileName: ${_this.fileName})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $LabResultCopyWith<$Res>  {
   factory $LabResultCopyWith(LabResult value, $Res Function(LabResult) _then) = _$LabResultCopyWithImpl;
 @useResult
 $Res call({
- DateTime releasedOn
+ DateTime releasedOn, String fileName
 });
 
 
@@ -69,10 +69,11 @@ class _$LabResultCopyWithImpl<$Res>
 
 /// Create a copy of LabResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? releasedOn = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? releasedOn = null,Object? fileName = null,}) {
   return _then(LabResult(
 releasedOn: null == releasedOn ? _self.releasedOn : releasedOn // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

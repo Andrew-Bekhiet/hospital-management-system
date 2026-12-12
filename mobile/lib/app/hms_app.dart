@@ -74,8 +74,10 @@ class _HmsAppState extends State<HmsApp> {
               ProfileRepository(ProfileApi(context.read<Dio>())),
         ),
         Provider<HealthRecordsRepository>(
-          create: (context) =>
-              HealthRecordsRepository(HealthRecordsApi(context.read<Dio>())),
+          create: (context) => HealthRecordsRepository(
+            HealthRecordsApi(context.read<Dio>()),
+            context.read<ProfileRepository>(),
+          ),
         ),
         Provider<NotificationsRepository>(
           create: (context) =>

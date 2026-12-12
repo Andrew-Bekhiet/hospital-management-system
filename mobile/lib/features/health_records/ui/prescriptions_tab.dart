@@ -1,4 +1,5 @@
 import 'package:hms_mobile/core/ui/load_state_list_view.dart';
+import 'package:hms_mobile/features/health_records/data/models/medical_summary.dart';
 import 'package:hms_mobile/features/health_records/data/models/prescription.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +10,8 @@ class PrescriptionsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = Theme.of(context).colorScheme;
-    return LoadStateListView<Prescription>(
+    return LoadStateListView<MedicalSummary, Prescription>(
+      itemsOf: (summary) => summary.prescriptions,
       empty: const EmptyListMessage(
         icon: Icons.medication_outlined,
         title: 'No prescriptions yet',

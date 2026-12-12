@@ -1,6 +1,7 @@
 import 'package:hms_mobile/core/ui/load_state_list_view.dart';
 import 'package:hms_mobile/features/health_records/data/health_records_repository.dart';
 import 'package:hms_mobile/features/health_records/data/models/lab_order.dart';
+import 'package:hms_mobile/features/health_records/data/models/medical_summary.dart';
 import 'package:hms_mobile/features/health_records/ui/document_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -10,7 +11,8 @@ class LabOrdersTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LoadStateListView<LabOrder>(
+    return LoadStateListView<MedicalSummary, LabOrder>(
+      itemsOf: (summary) => summary.labOrders,
       empty: const EmptyListMessage(
         icon: Icons.biotech_outlined,
         title: 'No lab tests yet',

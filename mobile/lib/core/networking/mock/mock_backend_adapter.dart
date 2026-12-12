@@ -5,22 +5,14 @@ import 'package:dio/dio.dart';
 import 'package:hms_mobile/core/networking/mock/mock_route.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 
-/// Answers requests that match a [MockRoute] and sends the rest to [server],
-/// or answers them 404 without one. It sits below dio's interceptors, so the
-/// token header and error mapping run exactly as they will against the real
-/// backend.
+/// Answers requests that match a [MockRoute] and answers the rest 404. It
+/// sits below dio's interceptors, so the token header and error mapping run
+/// exactly as they will against the real backend.
 class MockBackendAdapter implements HttpClientAdapter {
-  new({
-    required this.routes,
-    required this.store,
-    this.latency = Duration.zero,
-    this.server,
-  });
+  new({required this.routes, required this.store});
 
   final List<MockRoute> routes;
   final MockStore store;
-  final Duration latency;
-  final HttpClientAdapter? server;
 
   @override
   Future<ResponseBody> fetch(
@@ -28,14 +20,8 @@ class MockBackendAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    final mocked = _handle(options);
-    final server = this.server;
-    if (mocked == null && server != null) {
-      return await server.fetch(options, requestStream, cancelFuture);
-    }
-    await Future<void>.delayed(latency);
     final response =
-        mocked ??
+        _handle(options) ??
         MockResponse(404, {
           'message': 'No mock for ${options.method} ${options.path}',
         });
@@ -92,5 +78,5 @@ class MockBackendAdapter implements HttpClientAdapter {
   }
 
   @override
-  void close({bool force = false}) => server?.close(force: force);
+  void close({bool force = false}) {}
 }
