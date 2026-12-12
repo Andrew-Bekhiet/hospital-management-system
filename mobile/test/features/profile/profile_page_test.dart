@@ -40,7 +40,6 @@ void main() {
     );
     await openFromMore(tester, 'Profile');
 
-    expect(find.widgetWithText(ListTile, 'Gender'), findsOneWidget);
     expect(
       find.descendant(
         of: find.widgetWithText(ListTile, 'Gender'),
