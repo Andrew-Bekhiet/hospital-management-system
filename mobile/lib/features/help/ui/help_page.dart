@@ -1,9 +1,6 @@
-import 'dart:developer';
-
-import 'package:flutter/services.dart';
+import 'package:hms_mobile/core/files/phone_launcher.dart';
 import 'package:hms_mobile/features/help/data/hospital_info.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class HelpPage extends StatelessWidget {
   const new({super.key});
@@ -32,7 +29,11 @@ class HelpPage extends StatelessWidget {
                     title: Text(contact.label),
                     subtitle: Text(contact.phone),
                     trailing: const Icon(Icons.call),
-                    onTap: () => _call(context, contact),
+                    onTap: () => launchPhoneCall(
+                      context,
+                      label: contact.label,
+                      phone: contact.phone,
+                    ),
                   ),
               ],
             ),
@@ -59,18 +60,4 @@ class HelpPage extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<void> _call(BuildContext context, HospitalContact contact) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final uri = Uri(scheme: 'tel', path: contact.phone.replaceAll(' ', ''));
-  try {
-    if (await launchUrl(uri)) return;
-  } on PlatformException catch (error) {
-    // Android throws, rather than returning false, when nothing can dial.
-    log('Could not dial ${contact.label}', error: error);
-  }
-  messenger.showSnackBar(
-    SnackBar(content: Text('Could not start a call. Dial ${contact.phone}.')),
-  );
 }
