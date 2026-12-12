@@ -140,6 +140,16 @@ if (sheet) {
 
       updateSlot();
 
+      /* booking-store.js saves through the API first and calls finish() on success. */
+      if (window.BalshafaBooking && typeof window.BalshafaBooking.confirm === "function") {
+        window.BalshafaBooking.confirm(finish);
+        return;
+      }
+      finish();
+    });
+  }
+
+  function finish() {
       for (var i = 0; i < panes.length; i++) {
         var isDone = panes[i].getAttribute("data-pane") === "done";
         panes[i].classList.toggle("is-hidden", !isDone);
@@ -157,7 +167,6 @@ if (sheet) {
         backLink.setAttribute("href", "appointments.html");
         backLink.onclick = null;
       }
-    });
   }
 
   /* ?step=2 opens the sheet on that step, which is handy for demos. */

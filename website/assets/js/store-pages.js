@@ -23,7 +23,6 @@
     return h + ":" + (m < 10 ? "0" + m : m) + " " + ap;
   }
 
-  if (params.get("reset") === "1") Store.reset();
 
   var BARS = "../assets/img/barcode.svg";
   var CHECK = "../assets/img/icons/check-green.svg";
@@ -38,85 +37,17 @@
 
 
   /* =====================================================
-     منطق "Call next" — مشترك بين الطابور والداشبورد
+     "Call next": the server keeps one called patient (position 0) and
+     one next (position 1) per doctor, so the page only asks for it.
   ===================================================== */
-  var OPEN_STATUS = { room: 1, next: 1, waiting: 1, checked: 1 };
-  var laneSyncing = false;
+  function toast(text, kind) { Store.toast(text, kind); }
 
-  /* رسالة قصيرة أسفل الشاشة (الطابور والداشبورد) */
-  function toast(text) {
-    var box = document.getElementById("dashToast");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "dashToast";
-      box.className = "toast";
-      document.body.appendChild(box);
-    }
-    box.textContent = text;
-    box.classList.add("is-on");
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { box.classList.remove("is-on"); }, 2800);
-  }
+  /* Kept for the callers below; the server owns the lane order now. */
+  function syncLanes() {}
 
-  function laneOpen(doctor) {
-    return Store.ticketsFor(doctor).filter(function (t) { return OPEN_STATUS[t.status]; });
-  }
-
-  /* اللي المفروض يتنادى بعد كده: تذكرة next لو موجودة، وإلا أطول واحد مستني، وبعده اللي لسه متسجل */
-  function callCandidate(doctor) {
-    var list = laneOpen(doctor);
-    var nx = list.filter(function (t) { return t.status === "next"; })[0];
-    if (nx) return nx;
-    var pool = list.filter(function (t) { return t.status === "waiting" || t.status === "checked"; });
-    if (!pool.length) return null;
-    pool.sort(function (a, b) {
-      var aw = a.status === "waiting" ? 1 : 0, bw = b.status === "waiting" ? 1 : 0;
-      if (aw !== bw) return bw - aw;
-      if ((b.minutes || 0) !== (a.minutes || 0)) return (b.minutes || 0) - (a.minutes || 0);
-      return String(a.code).localeCompare(String(b.code));
-    });
-    return pool[0];
-  }
-
-  /* يظبط اللين: أوضة واحدة بالكتير، وتذكرة next واحدة بالظبط طول ما فيه حد مستني */
-  function syncLane(doctor) {
-    var list = Store.ticketsFor(doctor);
-    var rooms = list.filter(function (t) { return t.status === "room"; });
-    if (rooms.length > 1) {
-      rooms.sort(function (a, b) { return (b.minutes || 0) - (a.minutes || 0); });
-      rooms.slice(1).forEach(function (t) { Store.updateTicket(t.code, { status: "waiting", chip: "" }); });
-    }
-    var nx = Store.ticketsFor(doctor).filter(function (t) { return t.status === "next"; });
-    if (nx.length > 1) {
-      nx.slice(1).forEach(function (t) { Store.updateTicket(t.code, { status: "waiting", chip: "" }); });
-    } else if (!nx.length) {
-      var cand = callCandidate(doctor);
-      if (cand) Store.updateTicket(cand.code, { status: "next", chip: "" });
-    }
-  }
-
-  function syncLanes() {
-    if (laneSyncing) return;
-    laneSyncing = true;
-    try {
-      Store.doctors().forEach(function (d) { syncLane(d.name); });
-    } finally { laneSyncing = false; }
-  }
-
-  /* Call next في لين واحد: يقفل الأوضة الحالية وينادي اللي بعده */
   function callNextInLane(doctor) {
-    var rooms = Store.ticketsFor(doctor).filter(function (t) { return t.status === "room"; });
-    rooms.forEach(function (t) { Store.updateTicket(t.code, { status: "done", minutes: 0, chip: "" }); });
-    var cand = callCandidate(doctor);
-    if (!cand) return null;
-    Store.updateTicket(cand.code, { status: "room", minutes: 0, chip: "", calledAt: Date.now() });
-    return { ticket: cand, closed: rooms.length };
+    return Store.callNext(doctor);
   }
-
-  var HISTORY = {
-    "P-10234": [["Today", "Dr. Sara Ahmed", "Cardiology", "checked"], ["25 Nov 2026", "Dr. Sara Ahmed", "Cardiology", "done"], ["14 Oct 2026", "Dr. Sara Ahmed", "Cardiology", "done"], ["02 Sep 2026", "Dr. Karim Sami", "Dermatology", "done"]],
-    "P-10261": [["25 Nov 2026", "Dr. Sara Ahmed", "Cardiology", "done"], ["14 Oct 2026", "Dr. Sara Ahmed", "Cardiology", "done"], ["02 Sep 2026", "Dr. Sara Ahmed", "Cardiology", "done"]]
-  };
 
   function kv(label, value) {
     return '<div><div class="kv-label">' + esc(label) + '</div><div class="kv-value">' + esc(value || "—") + "</div></div>";
@@ -162,15 +93,13 @@
     function laneHTML(d) {
       var list = laneList(d);
       var sum = Store.laneSummary(d.name);
-      var state = d.status === "on-break"
-        ? '<span class="lane-state is-break"><i></i> On break</span>'
-        : '<span class="lane-state"><i></i> In session</span>';
+      var state = "";
       var tickets = list.map(ticketHTML).join("");
       return '<div class="lane" data-lane-dept="' + esc(d.dept) + '">' +
         '<div class="lane-doc">' +
           '<div class="lane-ava is-initials">' + esc(Store.initials(d.name)) + "</div>" +
           "<div><div class=\"lane-doc-name\">" + esc(d.name) + "</div>" +
-          '<div class="lane-doc-meta">' + esc(d.dept) + " · Room " + esc(d.room) + "</div>" + state + "</div>" +
+          '<div class="lane-doc-meta">' + esc(d.dept) + "</div>" + state + "</div>" +
         "</div>" +
         '<div class="lane-tickets">' + tickets + "</div>" +
         '<div class="lane-call"><button class="lane-call-btn" type="button" data-call="' + esc(d.name) + '">Call next</button>' +
@@ -219,9 +148,9 @@
         '<img src="../assets/img/logo-on-blue.png" alt="">' +
         '<div class="ticket-lockup"><span class="ticket-ar" lang="ar" dir="rtl">بالشفا</span><span class="ticket-en">Balshafa Hospital</span></div>' +
         '</div><div class="ticket-body">' +
-        '<div class="ticket-code">' + esc(t.code) + "</div>" +
-        '<div class="ticket-doc">' + esc(t.doctor) + " · Room " + esc((appt && appt.room) || "204") + "</div>" +
-        '<div class="ticket-wait">Estimated wait: <b>15 min</b></div>' +
+        '<div class="ticket-code">No. ' + esc(t.queueNumber != null ? t.queueNumber : t.code) + "</div>" +
+        '<div class="ticket-doc">' + esc(t.doctor) + (appt && appt.dept ? " · " + esc(appt.dept) : "") + "</div>" +
+        '<div class="ticket-wait">Estimated wait: <b>' + esc(t.waitMinutes || 0) + ' min</b></div>' +
         '<img class="ticket-bar" src="' + BARS + '" alt="">' +
         '<div class="ticket-time">' + clock() + "</div>" +
         "</div></div>" +
@@ -236,10 +165,7 @@
         var p = list[i];
         var phone = String(p.phone).replace(/\s/g, "");
         if (p.name.toLowerCase().indexOf(q) === 0 || p.name.toLowerCase().indexOf(q) > 0 ||
-            p.id.toLowerCase() === q || (phone && phone.indexOf(q.replace(/\s/g, "")) >= 0)) return p;
-      }
-      if ("omar khaled".indexOf(q) >= 0 || "p-10411".indexOf(q) >= 0) {
-        return { id: "P-10411", name: "Omar Khaled", age: 38, sex: "Male", phone: "", lastVisit: "2 Nov · Dermatology", noAppt: true };
+            String(p.id).toLowerCase() === q || (phone && phone.indexOf(q.replace(/\s/g, "")) >= 0)) return p;
       }
       return null;
     }
@@ -296,8 +222,8 @@
         '<div class="result-ava">' + esc(Store.initials(p.name)) + "</div>" +
         '<div class="result-main"><div class="result-name">' + esc(p.name) + "<span>" + esc(p.id) + "</span></div>" +
         '<div class="result-meta">' + esc(appt.time) + " · " + esc(appt.doctor) + " · " + esc(appt.dept) + "</div></div>" +
-        '<span class="prow-chip chip-green" style="margin-left:auto">Confirmed</span></div>';
-      btn.disabled = false;
+        '<span class="prow-chip chip-green" style="margin-left:auto">' + (existing ? "Checked in" : "Confirmed") + "</span></div>";
+      btn.disabled = !!existing;
       panel.innerHTML = existing ? ticketPanelFilled(existing, appt) : ticketPanelEmpty();
     }
 
@@ -313,31 +239,48 @@
       if (!activeResult) return;
       var p = activeResult.patient;
       var appt = activeResult.appointment;
-      var t = Store.ticketFor(p.id) || Store.addTicket({
-        patient: p.name, patientId: p.id, doctor: appt.doctor, status: "checked", minutes: 0
-      });
-      Store.updatePatient(p.id, { apptToday: true });
-      $("#ticketPanel").innerHTML = ticketPanelFilled(t, appt);
-      renderLanes();
+      var existing = Store.ticketFor(p.id);
+      if (existing) { $("#ticketPanel").innerHTML = ticketPanelFilled(existing, appt); return; }
+      var btn = this;
+      btn.disabled = true;
+      Store.addTicket({ appointmentId: appt.id, patient: p.name, patientId: p.id, doctor: appt.doctor }).saved
+        .then(function (t) {
+          $("#ticketPanel").innerHTML = ticketPanelFilled(t, appt);
+          toast("Checked in · " + p.name + " · No. " + t.queueNumber);
+          renderLanes();
+        }, function () { btn.disabled = false; });
     });
 
-    $$("#laneFilters .fchip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        $$("#laneFilters .fchip").forEach(function (c) { c.classList.remove("is-active"); });
-        this.classList.add("is-active");
-        deptFilter = this.getAttribute("data-dept");
-        renderLanes();
-      });
+    /* Department chips come from the departments that have doctors. */
+    function renderLaneChips() {
+      var box = $("#laneFilters");
+      if (!box) return;
+      var names = Store.departments().filter(function (d) { return d.doctors > 0; }).map(function (d) { return d.name; });
+      if (deptFilter !== "all" && names.indexOf(deptFilter) < 0) deptFilter = "all";
+      box.innerHTML = ['<button class="fchip' + (deptFilter === "all" ? " is-active" : "") + '" type="button" data-dept="all">All departments</button>']
+        .concat(names.map(function (n) {
+          return '<button class="fchip' + (deptFilter === n ? " is-active" : "") + '" type="button" data-dept="' + esc(n) + '">' + esc(n) + "</button>";
+        })).join("");
+    }
+    renderLaneChips();
+    Store.onChange(renderLaneChips);
+    $("#laneFilters").addEventListener("click", function (e) {
+      var chip = e.target.closest(".fchip");
+      if (!chip) return;
+      deptFilter = chip.getAttribute("data-dept");
+      renderLaneChips();
+      renderLanes();
     });
 
     laneWrap.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-call]");
       if (!btn) return;
       var doctor = btn.getAttribute("data-call");
-      var res = callNextInLane(doctor);
-      if (res) toast("Now serving " + res.ticket.code + " · " + res.ticket.patient + " · " + doctor);
-      else toast("Nobody is waiting for " + doctor);
-      renderLanes();
+      btn.disabled = true;
+      callNextInLane(doctor).then(function (res) {
+        if (res.ticket) toast("Now serving " + res.ticket.code + " · " + res.ticket.patient + " · " + doctor);
+        else toast(res.closed ? "Visit completed · nobody else is waiting for " + doctor : "Nobody is waiting for " + doctor);
+      }, function () {}).then(function () { renderLanes(); });
     });
 
     renderLanes();
@@ -367,26 +310,21 @@
     var editModal = null;
 
     function historyFor(p) {
-      var past = (HISTORY[p.id] || (p.isNew ? [] : [["12 Nov 2026", p.doctor || "Dr. Sara Ahmed", p.dept || "Cardiology", "done"], ["03 Oct 2026", "Dr. Khaled Nour", "Orthopedics", "done"]]))
-        .filter(function (r) { return r[0] !== "Today"; });
       var today = Store.todayISO();
-      var booked = Store.appointments().filter(function (a) { return a.patientId === p.id; })
+      var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return Store.appointments().filter(function (a) { return a.patientId === p.id; })
+        .sort(function (x, y) { return x.startsAt < y.startsAt ? 1 : -1; })
         .map(function (a) {
-          var when = !a.date || a.date === today ? "Today" : Store.isoOf(new Date(a.date + "T00:00:00")).slice(5).split("-").reverse().join("/");
-          if (a.date && a.date !== today) {
-            var d = new Date(a.date + "T00:00:00");
-            when = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + ", " + d.getDate() + " " +
-              ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
-          }
+          var d = new Date(a.date + "T12:00:00");
+          var when = a.date === today ? "Today, " + a.time : DAYS[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear();
           return [when, a.doctor, a.dept, a.status || "confirmed"];
         });
-      return booked.concat(past);
     }
 
-    function tone(p) { return p.allergy ? "is-pink" : (p.apptToday ? "is-green" : "is-blue"); }
+    function tone(p) { return p.apptToday ? "is-green" : "is-blue"; }
 
     function rowChip(p) {
-      if (p.allergy) return '<span class="prow-chip chip-pink">Allergy</span>';
       if (p.apptToday) return '<span class="prow-chip chip-green">Appointment today</span>';
       if (p.isNew) return '<span class="prow-chip chip-blue">New</span>';
       return "";
@@ -399,9 +337,7 @@
         if (p.name.toLowerCase().indexOf(q) < 0 && p.id.toLowerCase().indexOf(q) < 0 && phone.indexOf(q.replace(/\s/g, "")) < 0) return false;
       }
       if (ptFilter === "today") return !!p.apptToday;
-      if (ptFilter === "app") return p.source === "app";
-      if (ptFilter === "reception") return p.source === "reception";
-      if (ptFilter === "allergy") return !!p.allergy;
+      if (ptFilter === "new") return !!p.isNew;
       return true;
     }
 
@@ -473,6 +409,10 @@
         cancelled: '<span class="prow-chip chip-pink">Cancelled</span>',
         done: '<span class="prow-chip chip-blue">Completed</span>'
       };
+      if (!hist.length) {
+        return '<div class="empty-state" style="padding:14px 0"><p class="empty-title">No appointments in the last and next week</p>' +
+          '<p class="empty-sub">Booked visits show up here</p></div>';
+      }
       var rows = hist.map(function (r) {
         var pill = HIST_PILL[r[3]] || HIST_PILL.done;
         return "<tr><td><b>" + esc(r[0]) + "</b></td><td>" + esc(r[1]) + "</td><td>" + esc(r[2]) + "</td><td>" + pill + "</td></tr>";
@@ -644,15 +584,13 @@
       if (!p) { box.innerHTML = '<div class="empty-state"><p class="empty-title">No patient selected</p><p class="empty-sub">Pick a patient from the directory</p></div>'; return; }
 
       var em = p.emergency || { name: "Not provided", relation: "—", phone: "—" };
-      var chip = p.source === "app"
-        ? '<span class="prow-chip chip-green">Registered via app</span>'
-        : '<span class="prow-chip chip-blue">Added by reception</span>';
+      var chip = p.apptToday ? '<span class="prow-chip chip-green">Appointment today</span>' : "";
 
       box.innerHTML =
         '<div class="det-head"><div class="det-ava">' + esc(Store.initials(p.name)) + "</div>" +
         "<div><h2 class=\"det-name\">" + esc(p.name) + "</h2>" +
         '<div class="det-meta"><span>' + esc(p.id) + "</span>" + chip + "</div></div>" +
-        '<div class="det-actions"><button class="btn btn-pill btn-ghost" type="button" data-pt-edit>Edit</button>' +
+        '<div class="det-actions">' + (Store.canEditPatients() ? '<button class="btn btn-pill btn-ghost" type="button" data-pt-edit>Edit</button>' : "") +
         '<a class="btn btn-pill btn-dark" href="book-appointment.html?pid=' + encodeURIComponent(p.id) + '"><img src="../assets/img/icons/plus.svg" alt="" width="11" height="11"> Book Appointment</a></div></div>' +
         '<div class="det-tabs">' +
           '<button class="tab is-active" type="button" data-tab="info">Personal Info</button>' +
@@ -660,8 +598,8 @@
           '<button class="tab" type="button" data-tab="docs">Documents</button>' +
         "</div>" +
         '<div class="tab-panel" data-panel="info">' +
-          '<div class="kv-grid">' + kv("Birth date", p.birth) + kv("Age", p.age ? p.age + " years" : "") + kv("Gender", p.sex) +
-          kv("Phone", Store.formatPhone(p.phone)) + kv("Email", p.email) + kv("National ID", p.nid) +
+          '<div class="kv-grid">' + kv("Birth date", p.birth) + kv("Age", p.age !== "" ? p.age + " years" : "") + kv("Gender", p.sex) +
+          kv("Phone", Store.formatPhone(p.phone)) + kv("Email", p.email) + kv("Patient no.", p.id) +
           '<div style="grid-column:1/-1">' + '<div class="kv-label">Address</div><div class="kv-value">' + esc(p.address || "—") + "</div></div></div>" +
           '<div class="info-block"><div class="info-block-head"><img src="../assets/img/icons/phone-call.svg" alt=""> Emergency contact</div>' +
           '<div class="kv-grid">' + kv("Name", em.name) + kv("Relation", em.relation) + kv("Phone", Store.formatPhone(em.phone)) + "</div></div>" +
@@ -673,7 +611,7 @@
         "</div>" +
         '<div class="tab-panel is-hidden" data-panel="docs">' +
           '<div class="empty-state"><div class="empty-icon"><img src="../assets/img/icons/file-pdf.svg" alt="" width="18" height="18"></div>' +
-          '<p class="empty-title">No documents yet</p><p class="empty-sub">Visit reports and lab results will appear here</p></div>' +
+          '<p class="empty-title">Visit reports and lab results are doctor-only</p><p class="empty-sub">The API shares the medical record with doctors, not reception</p></div>' +
         "</div>";
     }
 
@@ -752,11 +690,10 @@
     var dpPage = 1;
     var DP_PER_PAGE = 6;
 
-    function dTone(p) { return p.inRoom ? "is-green" : (p.allergy ? "is-pink" : (p.apptToday ? "is-green" : "is-blue")); }
+    function dTone(p) { return p.inRoom || p.apptToday ? "is-green" : "is-blue"; }
 
     function dChip(p) {
       if (p.inRoom) return '<span class="prow-chip chip-green">In room now</span>';
-      if (p.allergy) return '<span class="prow-chip chip-pink">Allergy</span>';
       if (p.apptToday) return '<span class="prow-chip chip-green">Appointment today</span>';
       return "";
     }
@@ -768,8 +705,6 @@
         if (p.name.toLowerCase().indexOf(q) < 0 && p.id.toLowerCase().indexOf(q) < 0 && phone.indexOf(q.replace(/\s/g, "")) < 0) return false;
       }
       if (dpFilter === "today") return !!p.apptToday;
-      if (dpFilter === "allergy") return !!p.allergy;
-      if (dpFilter === "followup") return !!p.chronic;
       return true;
     }
 
@@ -824,66 +759,112 @@
       renderDpDetail();
     }
 
+    /* GET /patients/{id}/medical: encounters, prescriptions, lab orders. */
+    var dpMedical = {};
+
+    function medicalFor(p) {
+      var cached = Store.medicalCached(p.id);
+      if (cached) return cached;
+      if (!dpMedical[p.id]) {
+        dpMedical[p.id] = "loading";
+        Store.medical(p.id).then(function () { renderDpDetail(); }, function (err) {
+          dpMedical[p.id] = { error: (err && err.message) || "Could not load the medical record." };
+          renderDpDetail();
+        });
+      }
+      return dpMedical[p.id] === "loading" ? null : dpMedical[p.id];
+    }
+
+    function emptyBlock(title, sub) {
+      return '<div class="empty-state" style="padding:14px 0"><p class="empty-title">' + esc(title) + "</p>" +
+        (sub ? '<p class="empty-sub">' + esc(sub) + "</p>" : "") + "</div>";
+    }
+
+    function deptOfDoctor(doc) {
+      var d = doc ? Store.doctor(doc.id) : null;
+      return d ? d.dept : "";
+    }
+
+    function visitRowsFor(med) {
+      if (!med) return emptyBlock("Loading visits…");
+      if (med.error) return emptyBlock(med.error);
+      var list = (med.encounters || []).slice().sort(function (a, b) { return a.visit_date < b.visit_date ? 1 : -1; });
+      if (!list.length) return emptyBlock("No previous visits", "Encounters recorded by doctors show up here");
+      return list.map(function (v) {
+        var dept = deptOfDoctor(v.doctor);
+        return '<div class="visit-row"><div class="visit-date">' + esc(Store.displayDate(v.visit_date)) + "</div>" +
+          '<div class="visit-main"><div class="visit-doc">' + esc(v.doctor ? v.doctor.name : "—") + (dept ? " · " + esc(dept) : "") + "</div></div>" +
+          (v.record_file_name
+            ? '<span class="visit-file">' + esc(v.record_file_name) + "</span>"
+            : '<span class="visit-file is-empty">Report not uploaded</span>') + "</div>";
+      }).join("");
+    }
+
+    function rxRowsFor(med) {
+      if (!med) return emptyBlock("Loading prescriptions…");
+      if (med.error) return emptyBlock(med.error);
+      var rows = [];
+      (med.prescriptions || []).forEach(function (rx) {
+        (rx.items || []).forEach(function (it) {
+          rows.push('<div class="med-row"><img src="../assets/img/icons/rx.svg" alt=""><b>' + esc(it.medication) + " " + esc(it.dosage || "") + "</b> · " +
+            esc(it.instructions || "") + " · " + esc(Store.displayDate(rx.prescribed_on)) + (rx.doctor ? " · " + esc(rx.doctor.name) : "") + "</div>");
+        });
+      });
+      return rows.length ? '<div class="med-list" style="margin-top:4px">' + rows.join("") + "</div>" : emptyBlock("No prescriptions");
+    }
+
+    var LAB_STATUS = { pending: "Pending", in_progress: "In progress", ready_for_review: "Ready for review", released: "Released" };
+
+    function labRowsFor(med) {
+      if (!med) return emptyBlock("Loading lab orders…");
+      if (med.error) return emptyBlock(med.error);
+      var list = med.lab_orders || [];
+      if (!list.length) return emptyBlock("No lab orders");
+      return '<div class="med-list">' + list.map(function (o) {
+        var res = o.result && o.result.file_name ? " · " + esc(o.result.file_name) + (o.result.released_on ? " (released " + esc(Store.displayDate(o.result.released_on)) + ")" : "") : "";
+        return '<div class="med-row"><img src="../assets/img/icons/droplet.svg" alt=""><b>' + esc(o.test_name) + "</b> · " +
+          esc(LAB_STATUS[o.status] || o.status) + " · ordered " + esc(Store.displayDate(o.ordered_on)) + res + "</div>";
+      }).join("") + "</div>";
+    }
+
     function renderDpDetail() {
       var box = $("#dpDetail");
       var p = dpSelected ? Store.patient(dpSelected) : null;
       if (!p) { box.innerHTML = '<div class="empty-state"><p class="empty-title">No patient selected</p></div>'; return; }
       var em = p.emergency || { name: "Not provided", relation: "—", phone: "—" };
-      var allergyChip = p.allergy ? '<span class="prow-chip chip-pink">Allergy: ' + esc(p.allergy) + "</span>" : "";
-
-      var visits = (HISTORY[p.id] || (p.isNew ? [] : [["25 Nov 2026", "Dr. Sara Ahmed", "Cardiology", "done"], ["14 Oct 2026", "Dr. Sara Ahmed", "Cardiology", "done"], ["02 Sep 2026", "Dr. Sara Ahmed", "Cardiology", "done"]]));
-      var visitRows = visits.map(function (v) {
-        return '<div class="visit-row"><div class="visit-date">' + esc(v[0]) + "</div>" +
-          '<div class="visit-main"><div class="visit-doc">' + esc(v[1]) + " · " + esc(v[2]) + "</div>" +
-          '<div class="visit-dept">' + ["Hypertension follow-up", "Elevated blood pressure", "Routine cardiac review"][visits.indexOf(v) % 3] + "</div></div>" +
-          '<span class="visit-file is-empty">Report not uploaded</span></div>';
-      }).join("");
+      var med = medicalFor(p);
+      var active = $(".tab.is-active", box);
+      var activeTab = active ? active.getAttribute("data-tab") : "med";
+      var visitRows = visitRowsFor(med);
 
       box.innerHTML =
         '<div class="det-head"><div class="det-ava">' + esc(Store.initials(p.name)) + "</div>" +
         '<div><h2 class="det-name">' + esc(p.name) + "</h2>" +
-        '<div class="det-meta"><span>' + esc(p.id) + " · " + esc(p.age) + " yrs · " + esc(p.sex) + "</span>" + allergyChip + "</div></div>" +
+        '<div class="det-meta"><span>' + esc([p.id, p.age !== "" ? p.age + " yrs" : "", p.sex].filter(Boolean).join(" · ")) + "</span></div></div>" +
         '<div class="det-actions"><a class="btn btn-pill btn-dark" href="new-visit.html?pid=' + encodeURIComponent(p.id) + '"><img src="../assets/img/icons/play.svg" alt="" width="10" height="10"> Start Visit</a>' +
         '<a class="btn btn-pill btn-ghost" href="dashboard.html"><img src="../assets/img/icons/arrow-left.svg" alt="" width="10" height="10"> Back to Dashboard</a></div></div>' +
         '<div class="det-tabs">' +
-          '<button class="tab is-active" type="button" data-tab="med">Medical</button>' +
+          '<button class="tab" type="button" data-tab="med">Medical</button>' +
           '<button class="tab" type="button" data-tab="visits">Visits</button>' +
           '<button class="tab" type="button" data-tab="rx">Prescriptions</button>' +
           '<button class="tab" type="button" data-tab="info">Personal Info</button>' +
         "</div>" +
         '<div class="tab-panel" data-panel="med">' +
           '<div class="med-strip"><img src="../assets/img/icons/lock.svg" alt=""> Medical information - visible to doctors only</div>' +
-          '<div class="med-cards">' +
-            '<div class="med-card is-red"><div class="med-card-title">Allergies</div>' +
-              (p.allergy ? '<span class="med-tag"><img src="../assets/img/icons/alert.svg" alt="">' + esc(p.allergy) + "</span>" : '<span class="med-tag">None recorded</span>') + "</div>" +
-            '<div class="med-card is-blue"><div class="med-card-title">Chronic conditions</div>' +
-              (p.chronic ? '<span class="med-tag"><img src="../assets/img/icons/heart.svg" alt="">' + esc(p.chronic) + " · Since 2023</span>" : '<span class="med-tag">None recorded</span>') + "</div>" +
-          "</div>" +
-          '<h3 class="sect-title">Last vitals <span class="sect-link" style="color:#8b9bad">' + esc(p.lastVisit || "25 Nov 2026") + "</span></h3>" +
-          '<div class="vmini-row">' +
-            '<div class="vmini"><img src="../assets/img/icons/pulse.svg" alt=""><div><div class="vmini-label">Blood pressure</div><div class="vmini-value">120/80 mmHg</div></div></div>' +
-            '<div class="vmini"><img src="../assets/img/icons/heart.svg" alt=""><div><div class="vmini-label">Heart rate</div><div class="vmini-value">75 bpm</div></div></div>' +
-            '<div class="vmini"><img src="../assets/img/icons/droplet.svg" alt=""><div><div class="vmini-label">Temperature</div><div class="vmini-value">37°C</div></div></div>' +
-          "</div>" +
           '<h3 class="sect-title">Previous visits</h3><div>' + visitRows + "</div>" +
-          '<h3 class="sect-title">Current medication</h3>' +
-          '<div class="med-list">' +
-            '<div class="med-row"><img src="../assets/img/icons/syringe.svg" alt=""><b>Amlodipine 5 mg</b> · once daily</div>' +
-            '<div class="med-row"><img src="../assets/img/icons/syringe.svg" alt=""><b>Losartan 50 mg</b> · once daily</div>' +
-          "</div>" +
+          '<h3 class="sect-title">Lab orders</h3>' + labRowsFor(med) +
         "</div>" +
-        '<div class="tab-panel is-hidden" data-panel="visits"><h3 class="sect-title" style="margin-top:4px">Visit history</h3><div>' + visitRows + "</div></div>" +
-        '<div class="tab-panel is-hidden" data-panel="rx">' +
-          '<div class="med-list" style="margin-top:4px">' +
-            '<div class="med-row"><img src="../assets/img/icons/rx.svg" alt=""><b>Aspirin 81 mg</b> · Once daily · 30 days · After food</div>' +
-            '<div class="med-row"><img src="../assets/img/icons/rx.svg" alt=""><b>Amlodipine 5 mg</b> · Once daily · 30 days · Same time daily</div>' +
-          "</div></div>" +
-        '<div class="tab-panel is-hidden" data-panel="info"><div class="kv-grid">' +
-          kv("Birth date", p.birth) + kv("Age", p.age ? p.age + " years" : "") + kv("Gender", p.sex) +
-          kv("Phone", Store.formatPhone(p.phone)) + kv("Email", p.email) + kv("National ID", p.nid) +
+        '<div class="tab-panel" data-panel="visits"><h3 class="sect-title" style="margin-top:4px">Visit history</h3><div>' + visitRows + "</div></div>" +
+        '<div class="tab-panel" data-panel="rx">' + rxRowsFor(med) + "</div>" +
+        '<div class="tab-panel" data-panel="info"><div class="kv-grid">' +
+          kv("Birth date", p.birth) + kv("Age", p.age !== "" ? p.age + " years" : "") + kv("Gender", p.sex) +
+          kv("Phone", Store.formatPhone(p.phone)) + kv("Email", p.email) + kv("Patient no.", p.id) +
           '<div style="grid-column:1/-1"><div class="kv-label">Address</div><div class="kv-value">' + esc(p.address || "—") + "</div></div></div>" +
           '<div class="info-block"><div class="info-block-head"><img src="../assets/img/icons/phone-call.svg" alt=""> Emergency contact</div>' +
           '<div class="kv-grid">' + kv("Name", em.name) + kv("Relation", em.relation) + kv("Phone", Store.formatPhone(em.phone)) + "</div></div></div>";
+
+      $$(".tab", box).forEach(function (t) { t.classList.toggle("is-active", t.getAttribute("data-tab") === activeTab); });
+      $$("[data-panel]", box).forEach(function (panel) { panel.classList.toggle("is-hidden", panel.getAttribute("data-panel") !== activeTab); });
     }
 
     dpList.addEventListener("click", function (e) {
@@ -934,9 +915,11 @@
       });
     });
 
+    if (params.get("pid")) dpSelected = params.get("pid");
+
     renderDp();
 
-    if (Store.onChange) Store.onChange(function () { renderDp(); renderDpDetail(); });
+    if (Store.onChange) Store.onChange(function () { renderDp(); });
   }
 
 
@@ -1000,8 +983,18 @@
     function onlyDigits(v) { return String(v).replace(/\D/g, ""); }
     function phoneOk() { var d = onlyDigits(rv("rpPhone")); return d.length === 11 && d.charAt(0) === "0"; }
 
+    /* The contract stores date_of_birth; the age is worked out from it. */
+    function ageOf(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+      var b = iso.split("-").map(Number), t = Store.todayISO().split("-").map(Number);
+      var a = t[0] - b[0];
+      if (t[1] < b[1] || (t[1] === b[1] && t[2] < b[2])) a--;
+      return a >= 0 && a < 130 ? a : "";
+    }
+    function emailOk() { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rv("rpEmail")); }
+
     function updateWrist() {
-      var name = rv("rpName"), age = rv("rpAge"), sex = rv("rpSex"), phone = rv("rpPhone");
+      var name = rv("rpName"), age = ageOf(rv("rpAge")), sex = rv("rpSex"), phone = rv("rpPhone");
       $("#wName").textContent = name;
       $("#wMeta").textContent = [age ? age + " yrs" : "", sex, phone ? Store.formatPhone(phone) : ""].filter(Boolean).join(" · ");
       $("#wristSub").textContent = regDone
@@ -1011,7 +1004,7 @@
 
     function setChecklist() {
       var personal = rv("rpName") && rv("rpAge") && rv("rpSex");
-      var contact = phoneOk();
+      var contact = phoneOk() && emailOk();
       var emergency = rv("rpEmName") && rv("rpEmPhone");
 
       function paint(n, state) {
@@ -1084,18 +1077,25 @@
     }
 
     function submitReg() {
+      var next = $("#regNext");
+      next.disabled = true;
       var p = Store.addPatient({
         name: rv("rpName"),
-        age: parseInt(rv("rpAge"), 10) || 30,
-        sex: rv("rpSex") || "Male",
+        dateOfBirth: rv("rpAge") || null,
+        sex: rv("rpSex"),
         phone: rv("rpPhone"),
         email: rv("rpEmail"),
         gov: rv("rpGov"),
         city: rv("rpCity"),
         street: rv("rpStreet"),
-        emergency: rv("rpEmName") ? { name: rv("rpEmName"), relation: rv("rpEmRel") || "—", phone: rv("rpEmPhone") } : null
+        emergency: rv("rpEmName") ? { name: rv("rpEmName"), relation: rv("rpEmRel") || "", phone: rv("rpEmPhone") } : null
       });
-      showSuccess(p);
+      p.saved.then(function (saved) { showSuccess(saved); }, function (err) {
+        next.disabled = false;
+        var fields = err && err.errors ? Object.keys(err.errors) : [];
+        if (fields.some(function (f) { return /^(email|phone)/.test(f); })) showStep(2);
+        else if (fields.some(function (f) { return /^(name|gender|date_of_birth)/.test(f); })) showStep(1);
+      });
     }
 
     $("#regNext").addEventListener("click", function () {
@@ -1109,6 +1109,11 @@
         return;
       }
       if (regStep === 2) {
+        if (!emailOk()) {
+          Store.toast("Enter the patient's email: the API needs it to register a walk-in patient.", "error");
+          $("#rpEmail").focus();
+          return;
+        }
         if (!phoneOk()) {
           $("#rpPhoneErr").classList.remove("is-hidden");
           $("#rpPhoneBox").classList.add("is-error");
@@ -1119,6 +1124,12 @@
         return;
       }
       if (!rv("rpEmName")) { $("#rpEmName").focus(); return; }
+      /* The contract's emergency_contact needs name, relationship and phone together. */
+      if (!rv("rpEmRel") || !rv("rpEmPhone")) {
+        Store.toast("Add the emergency contact's relation and phone number.", "error");
+        $(rv("rpEmRel") ? "#rpEmPhone" : "#rpEmRel").focus();
+        return;
+      }
       submitReg();
     });
 
@@ -1149,7 +1160,7 @@
     var demo = params.get("demo");
     if (demo) {
       $("#rpName").value = "Youssef Adel";
-      $("#rpAge").value = "28";
+      $("#rpAge").value = "1998-03-14";
       setSex("Male");
       $("#rpPhone").value = demo === "err" ? "010 123" : "010 1234 5678";
       $("#rpEmail").value = "youssef.adel@example.com";
@@ -1166,13 +1177,6 @@
     }
     updateWrist();
 
-    if (params.get("done") === "1") {
-      $("#rpName").value = "Youssef Adel";
-      $("#rpAge").value = "28";
-      setSex("Male");
-      $("#rpPhone").value = "010 1234 5678";
-      showSuccess(Store.addPatient({ name: "Youssef Adel", age: 28, sex: "Male", phone: "010 1234 5678", gov: "Cairo", city: "Nasr City", street: "12 Abbas El-Akkad", emergency: { name: "Omar Adel", relation: "Brother", phone: "010 0000 0190" } }));
-    }
   }
 
   /* =====================================================
@@ -1207,24 +1211,24 @@
 
     function openModal() { visitModal.classList.remove("is-hidden"); }
 
-    $("#visitComplete").addEventListener("click", function () {
-      Store.addVisit({
-        patient: "Mariam Ahmed", patientId: "P-10261", doctor: "Dr. Sara Ahmed",
-        symptoms: $("#nvSymptoms").value, diagnosis: $("#nvDiagnosis").value, plan: $("#nvPlan").value,
-        followUp: sw.getAttribute("aria-checked") === "true"
-      });
-      Store.removeTicket("A-024");
-      openModal();
+    /* The contract's clinical record is read-only (no encounter-create
+       route), so the visit form cannot save yet: say so instead of
+       pretending (integration guide, section 9). */
+    ["#visitComplete", "#visitDraft"].forEach(function (sel) {
+      var b = $(sel);
+      if (!b) return;
+      b.disabled = true;
+      b.title = "Saving visits needs an encounter-create endpoint in the API";
     });
-
-    $("#visitDraft").addEventListener("click", function () {
-      Store.addVisit({ patient: "Mariam Ahmed", patientId: "P-10261", draft: true });
-      this.textContent = "Draft saved";
-    });
+    var visitNote = document.createElement("p");
+    visitNote.className = "form-note is-error";
+    visitNote.setAttribute("role", "note");
+    visitNote.textContent = "Visits can't be saved yet: the API has no endpoint to create an encounter.";
+    var completeBtn = $("#visitComplete");
+    if (completeBtn && completeBtn.parentNode) completeBtn.parentNode.insertBefore(visitNote, completeBtn);
 
     $$("[data-close-modal]").forEach(function (el) { el.addEventListener("click", function () { visitModal.classList.add("is-hidden"); }); });
 
-    if (params.get("done") === "1") openModal();
   }
 
 
@@ -1249,12 +1253,6 @@
       return pick;
     }
 
-    function promote(doctor) {
-      var t = callCandidate(doctor);
-      if (t) Store.updateTicket(t.code, { status: "room", minutes: 0, chip: "", calledAt: Date.now() });
-      return t;
-    }
-
     function doctorNamed(name) {
       var found = null;
       Store.doctors().forEach(function (d) { if (d.name === name) found = d; });
@@ -1270,15 +1268,16 @@
       $("#nowCode").textContent = cur ? cur.code : "—";
       $("#nowName").textContent = cur ? cur.patient : "No one in the room";
       $("#nowMeta").textContent = cur
-        ? cur.doctor + (doc ? " · " + doc.dept + " · Room " + doc.room : "")
+        ? cur.doctor + (doc ? " · " + doc.dept : "") + " · " + (cur.minutes || 0) + " min in the room"
         : "Call the next patient from the waiting queue";
       var corner = $(".now-corner");
-      if (corner && doc) corner.textContent = doc.dept + " Wing · Counter 1";
+      if (corner) corner.textContent = doc ? doc.dept : "";
     }
 
     /* ---- Waiting queue ---- */
     function renderQueue() {
-      var waiting = Store.tickets().filter(function (t) { return t.status === "waiting" || t.status === "next"; });
+      var waiting = Store.tickets().filter(function (t) { return t.apiStatus === "waiting"; })
+        .sort(function (a, b) { return (b.minutes || 0) - (a.minutes || 0); });
       $("#waitChip").textContent = Store.waitingCount() + " waiting";
 
       /* نفس كلمة البحث اللي في التوب بار بتفلتر قايمة الانتظار كمان */
@@ -1332,15 +1331,14 @@
       var all = todaysAppts();
       var q = dashQuery.trim().toLowerCase();
       var rows = q ? all.filter(function (a) { return apptMatches(a, q); }) : all;
-      var extra = Math.max(0, all.length - 7);
       $("#apptSub").textContent = q
-        ? "Showing " + rows.length + " of " + (Store.raw.totals.appts + extra) + ' · search "' + dashQuery.trim() + '"'
-        : "Showing " + rows.length + " of " + (Store.raw.totals.appts + extra);
+        ? "Showing " + rows.length + " of " + all.length + ' · search "' + dashQuery.trim() + '"'
+        : "Showing " + rows.length + " of " + all.length;
 
       if (!rows.length) {
         $("#apptBody").innerHTML = '<tr><td colspan="6"><div class="empty-state" style="padding:18px 0">' +
-          '<p class="empty-title">No appointment matches that search</p>' +
-          '<p class="empty-sub">Try the patient name, the patient ID or the phone number</p></div></td></tr>';
+          '<p class="empty-title">' + (q ? "No appointment matches that search" : (Store.loaded ? "No appointments today" : "Loading appointments…")) + '</p>' +
+          '<p class="empty-sub">' + (q ? "Try the patient name, the patient ID or the phone number" : "Bookings for today show up here") + '</p></div></td></tr>';
         return;
       }
       $("#apptBody").innerHTML = rows.map(function (a) {
@@ -1349,50 +1347,35 @@
           '<td class="t-strong">' + esc(a.patient) + "</td>" +
           "<td>" + esc(a.doctor) + "</td><td>" + esc(a.dept) + "</td>" +
           '<td><span class="pill ' + pill[0] + '">' + pill[1] + "</span></td>" +
-          '<td class="t-right">' + (a.status === "completed" || a.status === "noshow"
+          '<td class="t-right">' + (a.status !== "confirmed"
             ? '<button class="btn-ghost-sm" type="button" data-open-patient="' + esc(a.patientId || "") + '">Open record</button>'
             : '<button class="btn-ghost-sm btn-ghost-sm-solid" type="button" data-checkin="' +
               esc(a.id) + '">Check-in</button>') + "</td></tr>";
       }).join("");
     }
 
-    /* ---- Pending requests ---- */
+    /* ---- Pending requests: not in the contract, so the card and tile are hidden ---- */
     function renderRequests() {
       var box = $("#reqList");
-      var list = Store.requests();
-      $("#statPending").textContent = list.length;
-      if (!box) return;
-      if (!list.length) {
-        box.innerHTML = '<div class="empty-state" style="padding:16px 0">' +
-          '<p class="empty-title">No pending requests</p>' +
-          '<p class="empty-sub">Booking requests from the app land here</p></div>';
-        return;
-      }
-      box.innerHTML = list.map(function (r) {
-        return '<div class="req">' +
-          '<div class="req-name">' + esc(r.patient) + "</div>" +
-          '<div class="req-meta">' + esc(r.dept) + " · Today, " + esc(r.time) + "</div>" +
-          '<div class="req-actions">' +
-          '<button class="req-btn req-btn-ok" type="button" data-confirm="' + esc(r.id) + '">Confirm</button>' +
-          '<button class="req-btn req-btn-no" type="button" data-reject="' + esc(r.id) + '">Reject</button>' +
-          "</div></div>";
-      }).join("");
+      var card = box ? box.closest(".card") : null;
+      if (card) card.classList.add("is-hidden");
+      var tile = $("#statPending") ? $("#statPending").closest(".stat") : null;
+      if (tile) tile.classList.add("is-hidden");
     }
 
-    /* ---- Counters ---- */
+    /* ---- Counters: today's appointments, today's queue, today's no-shows ---- */
     function renderStats() {
-      var totals = Store.raw.totals;
+      var today = Store.todayISO();
       var appts = todaysAppts();
-      var tickets = Store.tickets();
-      $("#statAppts").textContent = totals.appts + Math.max(0, appts.length - 7);
-      $("#statChecked").textContent = totals.checked + Math.max(0, tickets.length - 16);
-      $("#statNoshow").textContent = totals.noshow + Store.appointments().filter(function (a) { return a.noshowNew; }).length;
+      $("#statAppts").textContent = appts.length;
+      $("#statChecked").textContent = Store.tickets().length;
+      $("#statNoshow").textContent = Store.appointments().filter(function (a) { return a.date === today && a.status === "noshow"; }).length;
     }
 
     /* ---- Registered today ---- */
     function regMeta(p) {
-      var bits = [p.source === "app" ? "Registered from the app" : "Registered by reception"];
-      if (p.age) bits.push(p.age + " yrs");
+      var bits = ["Registered by reception"];
+      if (p.age !== "" && p.age != null) bits.push(p.age + " yrs");
       if (p.sex) bits.push(p.sex);
       return bits.join(" · ");
     }
@@ -1417,29 +1400,31 @@
     }
 
     /* ---- Actions ---- */
-    /* أطول لين فيه حد مستني — عشان زرار الداشبورد يخدم كل الأطباء بالتساوي */
+    /* The lane whose next patient has waited longest. */
     function busiestLane() {
       var best = null, bestMin = -1;
       Store.doctors().forEach(function (d) {
-        var c = callCandidate(d.name);
-        if (c && (c.minutes || 0) > bestMin) { bestMin = c.minutes || 0; best = d.name; }
+        Store.ticketsFor(d.name).forEach(function (t) {
+          if (t.apiStatus === "waiting" && (t.minutes || 0) > bestMin) { bestMin = t.minutes || 0; best = d.name; }
+        });
       });
       return best;
     }
 
     function callNext() {
-      var doctor = busiestLane();
-      var res = doctor ? callNextInLane(doctor) : null;
-      renderAll();
-      if (res) toast("Now serving " + res.ticket.code + " · " + res.ticket.patient + " · " + doctor);
-      else toast("No one is waiting in any lane");
+      var cur = roomTicket();
+      var doctor = busiestLane() || (cur ? cur.doctor : null);
+      if (!doctor) { toast("No one is waiting in any lane"); return; }
+      Store.callNext(doctor).then(function (res) {
+        if (res.ticket) toast("Now serving " + res.ticket.code + " · " + res.ticket.patient + " · " + doctor);
+        else toast("Visit completed · no one else is waiting for " + doctor);
+      }, function () {});
     }
 
     function recallNow() {
       var cur = roomTicket();
       if (!cur) { toast("Nobody in the room to call"); return; }
-      var doc = doctorNamed(cur.doctor);
-      toast("Called again · " + cur.code + " " + cur.patient + (doc ? " · Room " + doc.room : ""));
+      toast("Called again · " + cur.code + " " + cur.patient + " · " + cur.doctor);
       var card = $(".now");
       if (card) {
         card.classList.add("is-recalled");
@@ -1447,79 +1432,28 @@
       }
     }
 
+    /* Skip the called patient, mark their appointment no-show, call the next one. */
     function noShowNow() {
       var cur = roomTicket();
       if (!cur) { toast("Nobody in the room to mark"); return; }
-      Store.updateTicket(cur.code, { status: "skipped", minutes: 0, chip: "" });
-      var ap = null;
-      Store.appointments().forEach(function (a) {
-        if (!ap && cur.patientId && a.patientId === cur.patientId) ap = a;
-      });
-      if (ap) Store.updateAppointment(ap.id, { status: "noshow", noshowNew: true });
-      if (cur.patientId && Store.patient(cur.patientId)) Store.updatePatient(cur.patientId, { apptToday: false });
-      var nx = promote(cur.doctor);
-      toast(cur.code + " " + cur.patient + " marked no-show" + (nx ? " · now serving " + nx.code + " " + nx.patient : ""));
-      renderAll();
+      Store.updateTicket(cur.code, { status: "skipped" }).saved
+        .then(function () { return cur.appointmentId ? Store.updateAppointment(cur.appointmentId, { status: "noshow" }).saved : null; })
+        .then(function () { return Store.callNext(cur.doctor); })
+        .then(function (res) {
+          toast(cur.code + " " + cur.patient + " marked no-show" + (res && res.ticket ? " · now serving " + res.ticket.code + " " + res.ticket.patient : ""));
+        }, function () {});
     }
 
-    function confirmRequest(id) {
-      var r = null;
-      Store.requests().forEach(function (x) { if (x.id === id) r = x; });
-      if (!r) return;
-      var p = null;
-      Store.patients().forEach(function (x) {
-        if (!p && x.name.toLowerCase() === r.patient.toLowerCase()) p = x;
-      });
-      if (!p) {
-        p = Store.addPatient({ name: r.patient, doctor: r.doctor, dept: r.dept, age: "", sex: "" });
-        Store.updatePatient(p.id, { source: "app" });
-      }
-      var doc = doctorNamed(r.doctor);
-      Store.addAppointment({
-        id: "ap-" + Date.now(),
-        patientId: p.id,
-        patient: p.name,
-        time: r.time,
-        day: "",
-        doctor: r.doctor,
-        dept: r.dept,
-        room: doc ? doc.room : "",
-        status: "confirmed",
-        createdToday: true,
-        fromRequest: true
-      });
-      Store.updatePatient(p.id, { apptToday: true, doctor: r.doctor, dept: r.dept });
-      Store.removeRequest(id);
-      toast("Confirmed · " + p.name + " · " + r.time + " · " + r.doctor);
-      renderAll();
-    }
-
-    function rejectRequest(id) {
-      var r = null;
-      Store.requests().forEach(function (x) { if (x.id === id) r = x; });
-      if (!r) return;
-      Store.removeRequest(id);
-      toast("Request rejected · " + r.patient);
-      renderAll();
-    }
+    function confirmRequest() {}
+    function rejectRequest() {}
 
     function checkIn(id) {
       var ap = null;
       Store.appointments().forEach(function (a) { if (a.id === id) ap = a; });
       if (!ap) return;
-      Store.updateAppointment(id, { status: "checked" });
-      if (ap.patientId) {
-        Store.updatePatient(ap.patientId, { apptToday: true });
-        if (!Store.ticketFor(ap.patientId)) {
-          var t = Store.addTicket({ patient: ap.patient, patientId: ap.patientId, doctor: ap.doctor, status: "checked", minutes: 0 });
-          toast("Checked in · " + ap.patient + " · ticket " + t.code);
-        } else {
-          toast("Checked in · " + ap.patient);
-        }
-      } else {
-        toast("Checked in · " + ap.patient);
-      }
-      renderAll();
+      Store.updateAppointment(id, { status: "checked" }).saved.then(function (t) {
+        toast("Checked in · " + ap.patient + (t && t.queueNumber ? " · No. " + t.queueNumber : ""));
+      }, function () {});
     }
 
     $$(".now-actions [data-act]").forEach(function (btn) {
@@ -1601,7 +1535,14 @@
     }
 
     var bell = document.getElementById("bellBtn");
-    if (bell) bell.addEventListener("click", function () { toast("You're all caught up — no new notifications"); });
+    if (bell) {
+      bell.addEventListener("click", function () {
+        Store.request("GET", "/notifications").then(function (list) {
+          var unread = (list || []).filter(function (n) { return !n.is_read; });
+          toast(unread.length ? unread[0].title + (unread.length > 1 ? " · +" + (unread.length - 1) + " more" : "") : "You're all caught up — no new notifications");
+        }, Store.fail);
+      });
+    }
 
     renderAll();
 
@@ -1620,9 +1561,7 @@
       var initials = Store.initials(e.name);
       var roleLine = e.role + (e.dept ? " · " + e.dept : "");
       var off = e.status === "inactive";
-      var photo = e.name === "Mona Ali"
-        ? '<div class="badge-photo"><img src="../assets/img/staff-photo.jpg" alt=""></div>'
-        : '<div class="badge-photo">' + esc(initials) + "</div>";
+      var photo = '<div class="badge-photo">' + esc(initials) + "</div>";
       return '<div class="badge-cell">' +
         '<article class="badge-card' + (off ? " is-off" : "") + '">' +
           '<div class="badge-top"><img class="ecg" src="../assets/img/icons/ecg-page.svg" alt=""><span class="badge-role">' + esc(e.role) + "</span></div>" +
@@ -1636,7 +1575,6 @@
           '<img class="badge-bar" src="../assets/img/barcode.svg" alt="">' +
         "</article>" +
         '<div class="card-menu">' +
-          '<button type="button" data-emp-act="edit">Edit</button>' +
           '<button type="button" data-emp-act="role">Change role</button>' +
           '<button type="button" data-emp-act="reset">Reset password</button>' +
           '<button class="menu-danger" type="button" data-emp-act="toggle">' + (off ? "Reactivate" : "Deactivate") + "</button>" +
@@ -1701,13 +1639,25 @@
       if (!emp) return;
 
       var kind = act.getAttribute("data-emp-act");
-      if (kind === "toggle") Store.updateEmployee(id, { status: emp.status === "active" ? "inactive" : "active" });
-      if (kind === "role") {
-        var order = ["Doctor", "Receptionist", "Admin"];
-        var next = order[(order.indexOf(emp.role) + 1) % order.length];
-        Store.updateEmployee(id, { role: next, dept: next === "Doctor" ? (emp.dept || "Cardiology") : "" });
+      if (kind === "toggle") {
+        Store.updateEmployee(id, { status: emp.status === "active" ? "inactive" : "active" }).saved.then(function (x) {
+          Store.toast(x.name + (x.status === "active" ? " reactivated" : " deactivated"));
+        }, function () {});
       }
-      renderEmp();
+      if (kind === "role") {
+        /* Doctors need a doctor profile, so a role change only moves between the non-clinical roles. */
+        if (emp.roleCode === "doctor") { Store.toast("A doctor's role can't be changed here; create a new account instead.", "error"); return; }
+        var next = emp.roleCode === "receptionist" ? "administrator" : "receptionist";
+        Store.updateEmployee(id, { role: next }).saved.then(function (x) {
+          Store.toast(x.name + " is now " + x.role);
+        }, function () {});
+      }
+      if (kind === "reset") {
+        if (!emp.email) return;
+        Store.passwordReset(emp.email).then(function () {
+          Store.toast("Password-reset email sent to " + emp.email);
+        }, Store.fail);
+      }
     });
 
     if (params.get("view") === "list") {
@@ -1715,9 +1665,6 @@
       $$("[data-view]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-view") === "list"); });
     }
 
-    if (params.get("demoAdd") === "1") {
-      Store.addEmployee({ name: "Dr. Youssef Kamal", role: "Doctor", dept: "Cardiology" });
-    }
 
     renderEmp();
 
@@ -1726,23 +1673,59 @@
     /* إضافة موظف */
     var empCreate = $("#empCreate");
     if (empCreate) {
+      var empSheet = empCreate.closest(".sheet");
+      /* The department list comes from the API. */
+      var deptSelect = $("[data-emp-dept]", empSheet);
+      var fillDepts = function () {
+        if (!deptSelect) return;
+        var keep = deptSelect.value;
+        deptSelect.innerHTML = Store.departments().filter(function (d) { return d.isActive; }).map(function (d) {
+          return "<option>" + esc(d.name) + "</option>";
+        }).join("");
+        if (keep) deptSelect.value = keep;
+      };
+      fillDepts();
+      Store.onChange(fillDepts);
+      /* The demo values in the form are cleared; the contract needs a password. */
+      $$("input", empSheet).forEach(function (inp) { inp.value = ""; });
+      var emailInput = $('input[type="email"]', empSheet);
+      if (emailInput && !$("[data-emp-password]", empSheet)) {
+        var row = emailInput.closest(".dp-row");
+        var label = document.createElement("label");
+        label.className = "dp-field";
+        label.innerHTML = '<span class="dp-label">Temporary password</span><span class="dp-input">' +
+          '<input type="password" data-emp-password minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></span>';
+        if (row && row.parentNode) row.parentNode.insertBefore(label, row.nextSibling);
+      }
+
       empCreate.addEventListener("click", function () {
-        var sheet = empCreate.closest(".sheet");
-        var name = $("[data-emp-name]", sheet).value.trim() || "New Employee";
-        var roleBtn = $(".role-btn.is-active", sheet);
+        var name = $("[data-emp-name]", empSheet).value.trim();
+        var roleBtn = $(".role-btn.is-active", empSheet);
         var role = roleBtn ? roleBtn.getAttribute("data-role-name") : "Receptionist";
-        var deptSel = $("[data-emp-dept]", sheet);
-        var dept = role === "Doctor" ? (deptSel ? deptSel.value : "Cardiology") : "";
-        var email = $('input[type="email"]', sheet);
-        var emp = Store.addEmployee({ name: name, role: role, dept: dept });
-        try { sessionStorage.setItem("balshafa.lastEmail", email ? email.value : ""); } catch (err) {}
-        window.location.href = "employees.html?panel=created&new=" + encodeURIComponent(emp.id);
+        var dept = deptSelect ? deptSelect.value : "";
+        var email = $('input[type="email"]', empSheet).value.trim();
+        var phoneEl = $('input[type="tel"]', empSheet);
+        var password = $("[data-emp-password]", empSheet).value;
+        if (!name || !email || !password || !phoneEl || !phoneEl.value.trim()) {
+          Store.toast("Name, email, phone and a temporary password are required.", "error");
+          return;
+        }
+        empCreate.disabled = true;
+        var emp = Store.addEmployee({
+          name: name, role: role, dept: dept, email: email, password: password,
+          phone: phoneEl ? phoneEl.value.trim() : "",
+          specialty: role === "Doctor" ? dept : ""
+        });
+        emp.saved.then(function (saved) {
+          try { sessionStorage.setItem("balshafa.lastEmail", email); } catch (err) {}
+          window.location.href = "employees.html?panel=created&new=" + encodeURIComponent(saved.id);
+        }, function () { empCreate.disabled = false; });
       });
     }
 
     /* تعبئة ليل "تم إنشاء الحساب" بالموظف الجديد */
     var newId = params.get("new");
-    if (newId) {
+    var fillCreated = function () {
       var created = null;
       Store.employees().forEach(function (x) { if (x.id === newId) created = x; });
       if (created) {
@@ -1755,7 +1738,8 @@
         try { mail = sessionStorage.getItem("balshafa.lastEmail") || ""; } catch (err) {}
         if (mail) $("#createdEmail").textContent = mail;
       }
-    }
+    };
+    if (newId) { fillCreated(); Store.onChange(fillCreated); }
   }
 
   /* =====================================================
@@ -1771,35 +1755,25 @@
         createDept.addEventListener("click", function (e) {
           e.preventDefault();
           var input = addDeptSheet.querySelector('input[type="text"]');
-          var name = input && input.value.trim() ? input.value.trim() : "New Department";
-          Store.addDepartment({ name: name, head: "Unassigned", doctors: 0, rooms: 0, slot: 30 });
-          var first = deptList.querySelector(".dept-card");
-          if (first) {
-            var clone = first.cloneNode(true);
-            var oldName = first.querySelector(".dept-name") ? first.querySelector(".dept-name").textContent.trim() : "";
-            Array.prototype.forEach.call(clone.querySelectorAll("*"), function (el) {
-              if (el.children.length === 0 && el.textContent.trim() === oldName) el.textContent = name;
-            });
-            deptList.appendChild(clone);
-          }
-          window.location.href = "departments.html";
+          var name = input ? input.value.trim() : "";
+          if (!name) { Store.toast("Enter the department name.", "error"); if (input) input.focus(); return; }
+          Store.addDepartment({ name: name }).saved.then(function () {
+            window.location.href = "departments.html";
+          }, function () {});
         });
       }
     }
 
+    /* Moving a doctor between departments is not in the contract; new
+       doctors are created from Employees with their department. */
     var assignSheet = document.querySelector('.sheet[data-panel="assign"]');
     if (assignSheet) {
       var assignBtn = assignSheet.querySelector(".sheet-foot .btn-pill:not(.btn-ghost)");
       if (assignBtn) {
+        assignBtn.textContent = "Add a doctor in Employees";
         assignBtn.addEventListener("click", function (e) {
           e.preventDefault();
-          var nameInput = assignSheet.querySelector('input[type="text"]');
-          var name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : "Dr. New Doctor";
-          if (name.indexOf("Dr.") !== 0) name = "Dr. " + name;
-          var prefix = String.fromCharCode(65 + Store.doctors().length);
-          Store.raw.doctors.push({ name: name, dept: "Cardiology", room: "2" + (10 + Store.doctors().length), status: "in-session", prefix: prefix });
-          Store.save();
-          window.location.href = "departments.html";
+          window.location.href = "employees.html?panel=add";
         });
       }
     }

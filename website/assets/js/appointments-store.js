@@ -20,11 +20,9 @@
     cancelled: ["pill-cancelled", "Cancelled"]
   };
   var STATUS_LABEL = {
-    pending: "Pending", confirmed: "Confirmed", checked: "Checked-in",
+    confirmed: "Confirmed", checked: "Checked-in",
     progress: "In progress", done: "Completed", noshow: "No-show", cancelled: "Cancelled"
   };
-  var SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30",
-    "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00"];
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -69,8 +67,8 @@
     return pad2(hh) + ":" + m[2] + " " + ap;
   }
 
-  var today = new Date();
-  today.setHours(0, 0, 0, 0);
+  /* "Today" is today in Africa/Cairo, the contract's timezone. */
+  var today = parseISO(Store.todayISO());
   var weekStart = sundayOf(today);
   var selected = isoOf(today);
   var view = "day";
@@ -83,19 +81,12 @@
   var daysWrap = $(".weekdays");
   var searchInput = $("#apptSearch");
 
-  /* ---- رسالة قصيرة ---- */
-  function toast(text) {
-    var box = document.getElementById("apptToast");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "apptToast";
-      box.className = "toast";
-      document.body.appendChild(box);
-    }
-    box.textContent = text;
-    box.classList.add("is-on");
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { box.classList.remove("is-on"); }, 2800);
+  function toast(text, kind) { Store.toast(text, kind); }
+
+  /* The cache holds three weeks; other weeks load when the strip moves there. */
+  function ensureShownWeek() {
+    Store.ensureWeek(isoOf(weekStart));
+    Store.ensureWeek(isoOf(addDays(weekStart, 6)));
   }
 
   /* ---- شريط الأيام ---- */
@@ -217,20 +208,15 @@
       (!!digits && phone.indexOf(digits) >= 0);
   }
 
+  /* The contract has no booking source; the column shows the visit reason. */
   function sourceOf(a) {
-    if (a.fromRequest) return { icon: "id.svg", label: "Mobile App" };
-    var p = a.patientId ? Store.patient(a.patientId) : null;
-    if (p && p.source === "app") return { icon: "id.svg", label: "Mobile App" };
-    return { icon: "phone.svg", label: "Reception" };
+    return { icon: "id.svg", label: a.reason || "—" };
   }
 
   function actionsHTML(a) {
-    var canConfirm = a.status === "pending";
-    var canChange = a.status === "pending" || a.status === "confirmed" || a.status === "checked" || a.status === "progress";
+    /* The server refuses changes to terminal or in-progress visits (409), so the buttons follow the same rule. */
+    var canChange = a.status === "confirmed" || a.status === "checked";
     var out = "";
-    if (canConfirm) {
-      out += '<button class="btn-ghost-sm btn-ghost-sm-solid" type="button" data-act="confirm" data-id="' + esc(a.id) + '">Confirm</button>';
-    }
     if (canChange) {
       out += '<button class="btn-ghost-sm" type="button" data-act="resched" data-id="' + esc(a.id) + '">Reschedule</button>';
       out += '<button class="btn-ghost-sm btn-ghost-sm-danger" type="button" data-act="cancel" data-id="' + esc(a.id) + '">Cancel</button>';
@@ -302,6 +288,7 @@
       var back = /previous/i.test(arrow.getAttribute("aria-label") || "");
       weekStart = addDays(weekStart, back ? -7 : 7);
       selected = isoOf(addDays(parseISO(selected), back ? -7 : 7));
+      ensureShownWeek();
       renderAll();
     }
   });
@@ -319,20 +306,6 @@
     return found;
   }
 
-  function cancelTicketFor(patientId) {
-    if (!patientId) return;
-    var t = Store.ticketFor(patientId);
-    if (t) Store.removeTicket(t.code);
-  }
-
-  function stillBookedToday(patientId) {
-    var todayISO = isoOf(today);
-    return Store.appointments().some(function (a) {
-      return a.patientId === patientId && (a.date || todayISO) === todayISO &&
-        a.status !== "cancelled" && a.status !== "noshow";
-    });
-  }
-
   if (tbody) {
     tbody.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-act]");
@@ -341,17 +314,12 @@
         var a = apptById(btn.getAttribute("data-id"));
         if (!a) return;
         var act = btn.getAttribute("data-act");
-        if (act === "confirm") {
-          Store.updateAppointment(a.id, { status: "confirmed" });
-          if (a.patientId) Store.updatePatient(a.patientId, { apptToday: true });
-          toast("Confirmed · " + a.patient + " · " + a.time + " · " + a.doctor);
-          renderRows();
-        } else if (act === "cancel") {
-          Store.updateAppointment(a.id, { status: "cancelled" });
-          cancelTicketFor(a.patientId);
-          if (a.patientId && !stillBookedToday(a.patientId)) Store.updatePatient(a.patientId, { apptToday: false });
-          toast("Cancelled · " + a.patient + " · " + a.time);
-          renderRows();
+        if (act === "cancel") {
+          /* DELETE /appointments/{id}: frees the slot and cancels the queue entry. */
+          btn.disabled = true;
+          Store.updateAppointment(a.id, { status: "cancelled" }).saved.then(function () {
+            toast("Cancelled · " + a.patient + " · " + a.time);
+          }, function () { btn.disabled = false; });
         } else if (act === "resched") {
           openReschedule(a);
         } else if (act === "open" && a.patientId) {
@@ -370,19 +338,30 @@
   var modal = $("#reschedModal");
   var editing = null;
 
+  /* The time list is the doctor's free slots for the chosen date. */
+  function fillTimes(a, date) {
+    var sel = $("#reschedTime");
+    var save = $("#reschedSave");
+    sel.innerHTML = "<option>Loading free slots…</option>";
+    if (save) save.disabled = true;
+    Store.slots(a.doctor, date).then(function (list) {
+      if (editing !== a) return;
+      sel.innerHTML = list.length ? list.map(function (s) {
+        return '<option value="' + esc(s.startsAt) + '">' + esc(s.label) + "</option>";
+      }).join("") : '<option value="">No free slots on this day</option>';
+      if (save) save.disabled = !list.length;
+    }, function (err) {
+      sel.innerHTML = '<option value="">' + esc((err && err.message) || "Could not load slots") + "</option>";
+    });
+  }
+
   function openReschedule(a) {
     if (!modal) return;
     editing = a;
     $("#reschedWho").textContent = a.patient + " · " + a.patientId + " · " + a.doctor + " · " + a.dept;
     $("#reschedDate").value = a.date || isoOf(today);
-    var sel = $("#reschedTime");
-    sel.innerHTML = SLOTS.map(function (t) {
-      var label = toPretty(t);
-      return '<option value="' + label + '"' + (label === a.time ? " selected" : "") + ">" + label + "</option>";
-    }).join("");
-    if (!SLOTS.some(function (t) { return toPretty(t) === a.time; })) {
-      sel.insertAdjacentHTML("afterbegin", '<option value="' + esc(a.time) + '" selected>' + esc(a.time) + "</option>");
-    }
+    $("#reschedDate").min = Store.todayISO();
+    fillTimes(a, $("#reschedDate").value);
     modal.classList.remove("is-hidden");
   }
 
@@ -393,18 +372,25 @@
 
   if (modal) {
     $$("[data-resched-close]", modal).forEach(function (b) { b.addEventListener("click", closeReschedule); });
+    $("#reschedDate").addEventListener("change", function () { if (editing) fillTimes(editing, this.value); });
     var save = $("#reschedSave");
     if (save) {
       save.addEventListener("click", function () {
         if (!editing) return;
         var date = $("#reschedDate").value || isoOf(today);
-        var time = $("#reschedTime").value || editing.time;
-        Store.updateAppointment(editing.id, { date: date, time: time, day: dayLabel(date) });
+        var startsAt = $("#reschedTime").value;
+        if (!startsAt) return;
         var name = editing.patient;
         var label = dayLabel(date);
-        closeReschedule();
-        toast("Rescheduled · " + name + " · " + label + " · " + time);
-        renderRows();
+        var btn = this;
+        btn.disabled = true;
+        /* PATCH /appointments/{id}/reschedule with the slot's starts_at */
+        Store.updateAppointment(editing.id, { startsAt: startsAt }).saved.then(function (a) {
+          btn.disabled = false;
+          closeReschedule();
+          Store.ensureWeek(date);
+          toast("Rescheduled · " + name + " · " + label + " · " + a.time);
+        }, function () { btn.disabled = false; if (editing) fillTimes(editing, date); });
       });
     }
   }

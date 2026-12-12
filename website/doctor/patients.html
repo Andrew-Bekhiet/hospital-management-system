@@ -99,8 +99,6 @@
         <div class="fchips" style="margin-top:11px" id="dpFilters">
           <button class="fchip is-active" type="button" data-dp-filter="all">All</button>
           <button class="fchip" type="button" data-dp-filter="today">Today</button>
-          <button class="fchip" type="button" data-dp-filter="followup">Follow-up due</button>
-          <button class="fchip" type="button" data-dp-filter="allergy">Has allergies</button>
         </div>
       </section>
 
@@ -111,16 +109,8 @@
           </div>
           <div class="list-rows" id="dpList"></div>
           <div class="pager">
-            <span class="pager-info" id="dpShowing">Showing 1-7 of 86</span>
-            <div class="pager-btns">
-              <button class="pg" type="button" aria-label="Previous page"><img src="../assets/img/icons/chevron-left.svg" alt=""></button>
-              <button class="pg is-active" type="button">1</button>
-              <button class="pg" type="button">2</button>
-              <button class="pg" type="button">3</button>
-              <span class="pg-gap">…</span>
-              <button class="pg" type="button">13</button>
-              <button class="pg" type="button" aria-label="Next page"><img src="../assets/img/icons/chevron-right.svg" alt=""></button>
-            </div>
+            <span class="pager-info" id="dpShowing"></span>
+            <div class="pager-btns" id="dpPager"></div>
           </div>
         </section>
 

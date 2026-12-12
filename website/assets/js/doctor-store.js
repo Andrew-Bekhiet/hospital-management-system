@@ -10,8 +10,8 @@
   var Store = window.Store;
   if (!Store) return;
 
-  /* الدكتور اللي داخل بحسابه في الديمو */
-  var DOCTOR = "Dr. Sara Ahmed";
+  /* The signed-in doctor, from the login response. */
+  var DOCTOR = Store.user ? Store.user.name : "";
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -36,7 +36,7 @@
 
   function waitingTickets() {
     return Store.ticketsFor(DOCTOR).filter(function (t) {
-      return t.status === "waiting" || t.status === "next" || t.status === "checked";
+      return t.apiStatus === "waiting";
     });
   }
 
@@ -92,10 +92,8 @@
         '<p class="inroom-meta">' + esc(meta.join(" · ")) + "</p></div>" +
         '<span class="inroom-code">' + esc(t.code) + "</span>" +
       "</div>" +
-      (p && p.allergy
-        ? '<div class="allergy-row"><span class="allergy-pill">' +
-            '<img src="../assets/img/icons/close-red.svg" alt=""> Allergy: ' + esc(p.allergy) + "</span>" +
-            '<span class="allergy-last">Last visit: ' + esc(p.lastVisit || "—") + " · " + esc(p.dept || "") + "</span></div>"
+      (p && p.lastVisit
+        ? '<div class="allergy-row"><span class="allergy-last">Last visit: ' + esc(p.lastVisit) + (p.dept ? " · " + esc(p.dept) : "") + "</span></div>"
         : "") +
       '<div class="inroom-actions">' +
         '<a class="btn btn-dark" href="new-visit.html?pid=' + encodeURIComponent(t.patientId || "") + '">' +
@@ -115,12 +113,13 @@
   function renderWaiting() {
     var list = $(".wait-list");
     if (!list) return;
-    var tickets = waitingTickets().sort(function (a, b) { return (b.minutes || 0) - (a.minutes || 0); });
+    var tickets = waitingTickets();
     var head = $(".wait-list") && $(".card-head .chip-right", list.parentNode);
     var foot = $(".wait-note");
 
     if (head) head.textContent = tickets.length + " waiting";
-    if (foot) foot.textContent = tickets.length + " waiting · ~" + (tickets.length * 5) + " min";
+    var sum = Store.laneSummary(DOCTOR);
+    if (foot) foot.textContent = sum.waiting + " waiting · ~" + sum.approx + " min";
 
     if (!tickets.length) {
       list.innerHTML = '<div class="empty-state" style="padding:16px 0">' +
@@ -139,21 +138,26 @@
   }
 
   /* ---------- Call Next Patient ---------- */
+  /* Completes the patient in the room and calls position 1. A doctor
+     does this through their own appointments; the server moves the queue. */
   function callNext() {
-    var cur = roomTicket();
-    if (cur) Store.updateTicket(cur.code, { status: "done", minutes: 0, chip: "" });
-    var next = null;
-    ["next", "waiting", "checked"].forEach(function (state) {
-      if (next) return;
-      Store.ticketsFor(DOCTOR).forEach(function (t) {
-        if (!next && t.status === state) next = t;
-      });
-    });
-    if (next) Store.updateTicket(next.code, { status: "room", minutes: 0, chip: "" });
-    render();
+    var button = this;
+    if (button) button.disabled = true;
+    Store.callNext(DOCTOR).then(function (res) {
+      Store.toast(res.ticket ? "Now serving " + res.ticket.code + " · " + res.ticket.patient : "Nobody else is waiting");
+    }, function () {}).then(function () { if (button) button.disabled = false; render(); });
+  }
+
+  function renderHeader() {
+    var me = Store.doctor(DOCTOR);
+    var sub = $(".room-sub");
+    if (sub && me) sub.textContent = (me.dept ? me.dept + " · " : "") + me.name;
+    var title = $(".room-title");
+    if (title && me) title.textContent = me.specialty || me.dept || "Clinic";
   }
 
   function render() {
+    renderHeader();
     renderStats();
     renderRoom();
     renderWaiting();
@@ -169,14 +173,11 @@
     name.textContent = p.name;
     $$(".rx-pt-name").forEach(function (el) { el.textContent = p.name; });
     var meta = $(".pt-meta");
-    if (meta) meta.textContent = [p.id, p.age ? p.age + " yrs" : "", p.sex].filter(Boolean).join(" · ");
+    if (meta) meta.textContent = [p.id, p.age !== "" ? p.age + " yrs" : "", p.sex].filter(Boolean).join(" · ");
     var ava = $(".pt-ava");
     if (ava) ava.textContent = Store.initials(p.name);
     var chip = $(".pt-chip.is-red");
-    if (chip) {
-      if (p.allergy) chip.textContent = "Allergy: " + p.allergy;
-      else chip.style.display = "none";
-    }
+    if (chip) chip.style.display = "none";
     $$(".crumbs a").forEach(function (a) { if (a.textContent !== "My Patients") a.textContent = p.name; });
   }
 
@@ -197,5 +198,5 @@
 
   render();
   fillVisit();
-  if (Store.onChange) Store.onChange(render);
+  if (Store.onChange) Store.onChange(function () { render(); fillVisit(); });
 })();

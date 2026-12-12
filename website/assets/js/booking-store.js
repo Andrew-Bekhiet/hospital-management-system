@@ -111,15 +111,18 @@
     return Store.doctors().filter(function (d) { return d.dept === deptName; }).length;
   }
 
+  /* Only departments that have doctors can be booked. */
   function renderDepartments() {
     if (!groupDept) return;
-    var list = Store.departments();
-    groupDept.innerHTML = list.map(function (d, i) {
-      var n = doctorCount(d.name) || d.doctors || 0;
-      return '<button class="opt' + (i === 0 ? " is-selected" : "") + '" type="button" data-value="' + esc(d.name) + '">' +
+    var current = selectedDept();
+    var list = Store.departments().filter(function (d) { return doctorCount(d.name) > 0; });
+    if (!list.some(function (d) { return d.name === current; })) current = list.length ? list[0].name : "";
+    groupDept.innerHTML = list.map(function (d) {
+      var n = doctorCount(d.name);
+      return '<button class="opt' + (d.name === current ? " is-selected" : "") + '" type="button" data-value="' + esc(d.name) + '">' +
         '<span class="opt-icon"><img src="../assets/img/icons/' + (DEPT_ICON[d.name] || "pin-brand") + '.svg" alt="" width="16" height="16"></span>' +
         '<span class="opt-body"><span class="opt-name">' + esc(d.name) + "</span>" +
-        '<span class="opt-meta">' + n + (n === 1 ? " doctor today" : " doctors today") + "</span></span>" +
+        '<span class="opt-meta">' + n + (n === 1 ? " doctor" : " doctors") + "</span></span>" +
         '<span class="opt-right"><span class="opt-check"><img src="../assets/img/icons/check.svg" alt="" width="9" height="9"></span></span>' +
         "</button>";
     }).join("");
@@ -131,34 +134,38 @@
     return el ? el.getAttribute("data-value") : "";
   }
 
+  var DAY_NAME = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
   function renderDoctors() {
     if (!groupDoctor) return;
     var dept = selectedDept();
+    var current = selectedDoctor();
     var list = Store.doctors().filter(function (d) { return !dept || d.dept === dept; });
-    if (!list.length && dept) {
-      var head = null;
-      Store.departments().forEach(function (d) { if (d.name === dept) head = d.head; });
-      if (head) list = [{ name: head, dept: dept, room: "—" }];
-    }
-    if (!list.length) list = Store.doctors();
+    if (!list.some(function (d) { return d.name === current; })) current = list.length ? list[0].name : "";
 
-    groupDoctor.innerHTML = list.map(function (d, i) {
-      return '<button class="opt' + (i === 0 ? " is-selected" : "") + '" type="button" data-value="' + esc(d.name) + '">' +
+    groupDoctor.innerHTML = list.length ? list.map(function (d) {
+      var days = (d.workingDays || []).map(function (n) { return DAY_NAME[n]; }).join(", ");
+      return '<button class="opt' + (d.name === current ? " is-selected" : "") + '" type="button" data-value="' + esc(d.name) + '">' +
         '<span class="ava ' + avaClass(d.name) + ' ava-lg">' + esc(Store.initials(d.name)) + "</span>" +
         '<span class="opt-body"><span class="opt-name">' + esc(d.name) + "</span>" +
-        '<span class="opt-meta opt-meta-inline"><span class="opt-avail">Available today</span>' +
-        "<span>· Room " + esc(d.room || "—") + "</span></span></span>" +
+        '<span class="opt-meta opt-meta-inline"><span class="opt-avail">' + esc(d.specialty || d.dept) + "</span>" +
+        "<span>· " + esc(days || "No schedule") + "</span></span></span>" +
         '<span class="opt-right"><span class="opt-check"><img src="../assets/img/icons/check.svg" alt="" width="9" height="9"></span></span>' +
         "</button>";
-    }).join("");
+    }).join("") : '<div class="empty-state" style="padding:18px 0"><p class="empty-title">No doctors in this department</p></div>';
+    renderDays();
   }
 
   if (groupDept) {
     groupDept.addEventListener("click", function () { renderDoctors(); syncSummary(); });
   }
+  if (groupDoctor) {
+    groupDoctor.addEventListener("click", function () { renderDays(); syncSummary(); });
+  }
 
   sheet.addEventListener("click", function (e) {
-    if (e.target.closest("[data-group='slotday'] .slot-day, [data-group='slot'] .slot, [data-pid]")) syncSummary();
+    if (e.target.closest("[data-group='slotday'] .slot-day")) { renderSlots(); return; }
+    if (e.target.closest("[data-group='slot'] .slot, [data-pid]")) syncSummary();
   });
 
   /* ---------- تأكيد الحجز ---------- */
@@ -180,7 +187,12 @@
 
   function selectedTime() {
     var el = sheet.querySelector('[data-group="slot"] .is-selected');
-    return el ? el.textContent.trim() : "10:00";
+    return el ? el.textContent.trim() : "";
+  }
+
+  function selectedStartsAt() {
+    var el = sheet.querySelector('[data-group="slot"] .is-selected');
+    return el ? el.getAttribute("data-starts") : "";
   }
 
   /* ---------- أيام الشيت من تاريخ النهاردة ---------- */
@@ -191,19 +203,51 @@
     return DAY_SHORT[d.getDay()] + ", " + d.getDate() + " " + MONTH_SHORT[d.getMonth()];
   }
 
+  /* The day strip: the next days the doctor works (working_days, 1 = Monday). */
   function renderDays() {
     var wrap = sheet.querySelector('[data-group="slotday"]');
     if (!wrap) return;
-    var today = new Date();
-    var html = "";
-    for (var i = 0; i < 5; i++) {
-      var d = new Date(today.getTime());
-      d.setDate(today.getDate() + i);
-      html += '<button class="slot-day' + (i === 0 ? " is-selected" : "") + '" type="button" data-value="' + esc(dayLabel(d)) +
-        '" data-iso="' + esc(Store.isoOf(d)) + '">' +
-        DAY_SHORT[d.getDay()] + "<b>" + d.getDate() + "</b></button>";
+    var doc = Store.doctor(selectedDoctor());
+    var working = doc ? doc.workingDays || [] : [];
+    var keepEl = wrap.querySelector(".is-selected");
+    var keep = keepEl ? keepEl.getAttribute("data-iso") : "";
+    var html = "", shown = 0;
+    var todayIso = Store.todayISO();
+    for (var i = 0; i < 28 && shown < 5; i++) {
+      var iso = Store.addDaysISO(todayIso, i);
+      var d = new Date(iso + "T12:00:00");
+      var dow = d.getDay() === 0 ? 7 : d.getDay();
+      if (working.indexOf(dow) < 0) continue;
+      shown++;
+      html += '<button class="slot-day" type="button" data-value="' + esc(dayLabel(d)) +
+        '" data-iso="' + esc(iso) + '">' + DAY_SHORT[d.getDay()] + "<b>" + d.getDate() + "</b></button>";
     }
-    wrap.innerHTML = html;
+    wrap.innerHTML = html || '<p class="empty-sub">This doctor has no working days in the next four weeks</p>';
+    var pick = (keep && wrap.querySelector('[data-iso="' + keep + '"]')) || wrap.querySelector(".slot-day");
+    if (pick) pick.classList.add("is-selected");
+    renderSlots();
+  }
+
+  /* Bookable slots from GET /doctors/{id}/slots: booked and past ones are left out. */
+  var slotsToken = 0;
+  function renderSlots() {
+    var grid = sheet.querySelector('[data-group="slot"]');
+    if (!grid) return;
+    var doc = Store.doctor(selectedDoctor());
+    var dayEl = sheet.querySelector('[data-group="slotday"] .is-selected');
+    if (!doc || !dayEl) { grid.innerHTML = ""; syncSummary(); return; }
+    var token = ++slotsToken;
+    grid.innerHTML = '<p class="empty-sub">Loading free slots…</p>';
+    Store.slots(doc.name, dayEl.getAttribute("data-iso")).then(function (list) {
+      if (token !== slotsToken) return;
+      grid.innerHTML = list.length ? list.map(function (s, i) {
+        return '<button class="slot' + (i === 0 ? " is-selected" : "") + '" type="button" data-starts="' + esc(s.startsAt) + '">' + esc(s.time) + "</button>";
+      }).join("") : '<p class="empty-sub">No free slots on this day</p>';
+      syncSummary();
+    }, function (err) {
+      if (token !== slotsToken) return;
+      grid.innerHTML = '<p class="empty-sub">' + esc((err && err.message) || "Could not load the slots") + "</p>";
+    });
   }
 
   function renderTopChip() {
@@ -235,53 +279,61 @@
     if (slotEl) slotEl.textContent = (day ? day + " · " : "") + selectedTime();
   }
 
-  function saveBooking() {
+  /* Called by booking.js on "Confirm booking": POST /appointments, then finish(). */
+  function saveBooking(finish) {
     if (booked) return;
     var p = Store.patient(selectedId);
-    if (!p) return;
-    var dept = selectedDept();
     var doctor = selectedDoctor();
-    var time = selectedTime();
-    var room = "";
-    Store.doctors().forEach(function (d) { if (d.name === doctor) room = d.room || ""; });
+    var startsAt = selectedStartsAt();
+    if (!p || !doctor || !startsAt) {
+      Store.toast("Pick a patient, a doctor and a free slot first.", "error");
+      return;
+    }
+    var dept = selectedDept();
+    if (nextButton) nextButton.disabled = true;
 
     Store.addAppointment({
-      id: "ap-" + Date.now(),
       patientId: p.id,
       patient: p.name,
-      time: time,
-      day: selectedDay(),
-      date: selectedDayISO(),
       doctor: doctor,
       dept: dept,
-      room: room,
-      status: "confirmed",
-      createdToday: true
-    });
-    Store.updatePatient(p.id, { apptToday: true, doctor: doctor, dept: dept });
-
-    booked = true;
-
-    var doneText = sheet.querySelector(".pane-done .done-text");
-    if (doneText) {
-      doneText.innerHTML = "<b>" + esc(p.name) + " · " + esc(p.id) + "</b> is booked with " +
-        esc(doctor) + " · " + esc(dept) + " at " + esc(time) + ".<br>" +
-        "Saved to the clinic store — it now shows on the dashboard, in the patient's record and in the queue check-in.";
-    }
-  }
-
-  if (nextButton) {
-    nextButton.addEventListener("click", function () {
-      if (sheet.getAttribute("data-step") === "4") saveBooking();
+      startsAt: startsAt,
+      reason: "Booked at reception"
+    }).saved.then(function (a) {
+      booked = true;
+      if (nextButton) nextButton.disabled = false;
+      var doneText = sheet.querySelector(".pane-done .done-text");
+      if (doneText) {
+        doneText.innerHTML = "<b>" + esc(p.name) + " · " + esc(p.id) + "</b> is booked with " +
+          esc(doctor) + " · " + esc(dept) + " on " + esc(selectedDay()) + " at " + esc(a.time) + ".<br>" +
+          "It now shows on the dashboard, in the patient's record and in queue check-in.";
+      }
+      finish();
+    }, function (err) {
+      if (nextButton) nextButton.disabled = false;
+      /* 409: the slot was just taken. Reload the free slots so it disappears. */
+      if (err && (err.status === 409 || err.status === 422)) renderSlots();
     });
   }
+
+  window.BalshafaBooking = { confirm: saveBooking };
 
   /* ---------- أول تحميل ---------- */
-  renderPatients();
-  renderDepartments();
-  renderDoctors();
-  renderDays();
+  function renderAll() {
+    renderPatients();
+    renderDepartments();
+    renderDoctors();
+    syncSummary();
+  }
+  renderAll();
   renderTopChip();
+  /* The lists arrive from the API after the first paint; redraw once they do. */
+  var drawnOnce = Store.loaded;
+  Store.onChange(function () {
+    if (drawnOnce || booked) { renderPatients(); return; }
+    drawnOnce = true;
+    renderAll();
+  });
 
   /* ?pid=P-10262 يفتح الشيت والمريض مختار */
   if (params.get("pid")) {
@@ -292,12 +344,4 @@
   }
   syncSummary();
 
-  /* ?autobook=1 يمشي بالشيت لحد شاشة التأكيد (للسكرين شوتس) */
-  if (params.get("autobook") === "1") {
-    var deptOpt = groupDept ? groupDept.querySelector(".opt:nth-child(1)") : null;
-    if (deptOpt) deptOpt.click();
-    if (nextButton) {
-      for (var i = 0; i < 4; i++) { nextButton.click(); syncSummary(); }
-    }
-  }
 })();
