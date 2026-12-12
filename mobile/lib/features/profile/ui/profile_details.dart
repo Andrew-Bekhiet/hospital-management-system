@@ -19,12 +19,17 @@ class ProfileDetails extends StatelessWidget {
         _ProfileHeader(name: profile.name, email: profile.email),
         const SizedBox(height: 24),
         _SectionCard(
-          title: 'Contact details',
+          title: 'Personal details',
           children: [
             _Detail(
               icon: Icons.phone_outlined,
               label: 'Phone',
               value: profile.phone,
+            ),
+            _Detail(
+              icon: Icons.wc_outlined,
+              label: 'Gender',
+              value: profile.gender?.label ?? 'Not provided',
             ),
             _Detail(
               icon: Icons.home_outlined,

@@ -28,20 +28,20 @@ $ProfileUpdateCopyWith<ProfileUpdate> get copyWith => _$ProfileUpdateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ProfileUpdate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileUpdate&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.emergencyContact, _this.emergencyContact) || other.emergencyContact == _this.emergencyContact));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileUpdate&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.emergencyContact, _this.emergencyContact) || other.emergencyContact == _this.emergencyContact));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProfileUpdate;
-  return Object.hash(runtimeType,_this.name,_this.phone,_this.address,_this.emergencyContact);
+  return Object.hash(runtimeType,_this.name,_this.phone,_this.gender,_this.address,_this.emergencyContact);
 }
 
 @override
 String toString() {
   final _this = this as ProfileUpdate;
-  return 'ProfileUpdate(name: ${_this.name}, phone: ${_this.phone}, address: ${_this.address}, emergencyContact: ${_this.emergencyContact})';
+  return 'ProfileUpdate(name: ${_this.name}, phone: ${_this.phone}, gender: ${_this.gender}, address: ${_this.address}, emergencyContact: ${_this.emergencyContact})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $ProfileUpdateCopyWith<$Res>  {
   factory $ProfileUpdateCopyWith(ProfileUpdate value, $Res Function(ProfileUpdate) _then) = _$ProfileUpdateCopyWithImpl;
 @useResult
 $Res call({
- String name, String phone, String? address, EmergencyContact? emergencyContact
+ String name, String phone, Gender? gender, String? address, EmergencyContact? emergencyContact
 });
 
 
@@ -69,11 +69,12 @@ class _$ProfileUpdateCopyWithImpl<$Res>
 
 /// Create a copy of ProfileUpdate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? phone = null,Object? address = freezed,Object? emergencyContact = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? phone = null,Object? gender = freezed,Object? address = freezed,Object? emergencyContact = freezed,}) {
   return _then(ProfileUpdate(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
-as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as Gender?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,emergencyContact: freezed == emergencyContact ? _self.emergencyContact : emergencyContact // ignore: cast_nullable_to_non_nullable
 as EmergencyContact?,
   ));

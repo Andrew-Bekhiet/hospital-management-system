@@ -13,6 +13,10 @@ PatientProfile _$PatientProfileFromJson(Map<String, dynamic> json) =>
         name: $checkedConvert('name', (v) => v as String),
         email: $checkedConvert('email', (v) => v as String),
         phone: $checkedConvert('phone', (v) => v as String),
+        gender: $checkedConvert(
+          'gender',
+          (v) => $enumDecodeNullable(_$GenderEnumMap, v),
+        ),
         address: $checkedConvert('address', (v) => v as String?),
         emergencyContact: $checkedConvert(
           'emergency_contact',
@@ -30,6 +34,14 @@ Map<String, dynamic> _$PatientProfileToJson(PatientProfile instance) =>
       'name': instance.name,
       'email': instance.email,
       'phone': instance.phone,
+      'gender': _$GenderEnumMap[instance.gender],
       'address': instance.address,
       'emergency_contact': instance.emergencyContact?.toJson(),
     };
+
+const _$GenderEnumMap = {
+  Gender.female: 'female',
+  Gender.male: 'male',
+  Gender.other: 'other',
+  Gender.unknown: 'unknown',
+};

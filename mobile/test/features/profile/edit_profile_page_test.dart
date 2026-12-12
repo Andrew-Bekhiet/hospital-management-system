@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
+import 'package:hms_mobile/features/profile/data/models/gender.dart';
 import 'package:hms_mobile/features/profile/ui/edit_profile_page.dart';
 import 'package:hms_mobile/features/profile/ui/profile_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,48 @@ void main() {
       'relationship': 'Sister',
       'phone': '+20 100 000 0008',
     });
+  });
+
+  testWidgets('choosing a gender saves it and shows it on the profile', (
+    tester,
+  ) async {
+    final store = storeWithPatient();
+    await pumpProfile(tester, store);
+
+    await openEdit(tester);
+    final gender = find.widgetWithText(
+      DropdownButtonFormField<Gender>,
+      'Gender',
+    );
+    await tester.ensureVisible(gender);
+    await tester.tap(gender);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Male').last);
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Gender'),
+        matching: find.text('Male'),
+      ),
+      findsOneWidget,
+    );
+    expect(store.accountByEmail(seededPatientEmail)!.profile['gender'], 'male');
+  });
+
+  testWidgets('saving without touching the gender keeps it', (tester) async {
+    final store = storeWithPatient();
+    await pumpProfile(tester, store);
+
+    await openEdit(tester);
+    await enterField(tester, 'Phone', '+20 100 000 0009');
+    await tapSave(tester);
+
+    expect(
+      store.accountByEmail(seededPatientEmail)!.profile['gender'],
+      'female',
+    );
   });
 
   testWidgets('a patient without an emergency contact can add one', (
@@ -172,6 +215,7 @@ MockStore storeWithPatient({Map<String, Object?>? emergencyContact}) =>
       profile: {
         'name': 'Mariam Adel',
         'phone': '+20 100 000 0001',
+        'gender': 'female',
         'address': '12 Nile Street, Cairo',
         'emergency_contact': emergencyContact,
       },
