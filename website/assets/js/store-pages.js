@@ -1764,19 +1764,6 @@
       }
     }
 
-    /* Moving a doctor between departments is not in the contract; new
-       doctors are created from Employees with their department. */
-    var assignSheet = document.querySelector('.sheet[data-panel="assign"]');
-    if (assignSheet) {
-      var assignBtn = assignSheet.querySelector(".sheet-foot .btn-pill:not(.btn-ghost)");
-      if (assignBtn) {
-        assignBtn.textContent = "Add a doctor in Employees";
-        assignBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          window.location.href = "employees.html?panel=add";
-        });
-      }
-    }
   }
 
   /* =====================================================

@@ -6257,3 +6257,8 @@
 .theme-evening .seg-btn:hover { background: #22304a; }
 
 .theme-evening .seg-btn.is-on { background: #22304a; color: #9cc8ec; }
+
+/* Working hours drawer (admin/departments.html) */
+.hours-current { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; align-self: stretch; width: 100%; text-align: left; }
+.hours-row { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; font-size: 12px; }
+.hours-row .btn-ghost-sm { margin-left: auto; }

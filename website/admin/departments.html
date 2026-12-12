@@ -121,9 +121,9 @@
             <span class="dept-hero-icon"><img id="dpHeroIcon" src="../assets/img/icons/heart.svg" alt="" width="17" height="17"></span>
             <h2 class="dept-hero-name" id="dpHeroName">Cardiology</h2>
             <div class="dept-hero-actions">
-              <a class="btn btn-pill" href="departments.html?panel=assign">
-                <img src="../assets/img/icons/plus.svg" alt="" width="10" height="10">
-                Assign Doctor
+              <a class="btn btn-pill" id="hoursLink" href="departments.html?panel=assign">
+                <img src="../assets/img/icons/clock.svg" alt="" width="10" height="10">
+                Working Hours
               </a>
             </div>
           </section>
@@ -308,7 +308,7 @@
         <span class="sheet-icon">
           <img src="../assets/img/icons/nav-departments-light.svg" alt="" width="15" height="15">
         </span>
-        <h2 class="sheet-title" id="assign-title">Assign Doctor to Cardiology</h2>
+        <h2 class="sheet-title" id="assign-title">Working Hours</h2>
         <a class="sheet-close" href="departments.html" aria-label="Close">
           <img src="../assets/img/icons/close.svg" alt="" width="11" height="11">
         </a>
@@ -320,73 +320,25 @@
     </div>
 
     <div class="sheet-body">
-      <div class="sheet-search">
-        <img src="../assets/img/icons/search-mini.svg" alt="" width="11" height="11">
-        Search doctors
+      <h3 class="sheet-label" style="margin-bottom:9px;">Doctor</h3>
+      <div class="pick-grid" data-group="doctor-pick" id="hoursDoctors"></div>
+
+      <div class="dp-field" style="margin-top:14px;">
+        <span class="dp-label">Current working hours</span>
+        <div id="hoursCurrent" class="hours-current"></div>
       </div>
 
-      <h3 class="sheet-label" style="margin-bottom:9px;">Not assigned yet</h3>
-
-      <div class="pick-grid" data-group="doctor-pick">
-        <button class="pick-card is-selected" type="button">
-          <span class="pick-check"><img src="../assets/img/icons/check.svg" alt=""></span>
-          <span class="pv-top">
-            <img class="ecg" src="../assets/img/icons/ecg-page.svg" alt="">
-            <span class="pv-role">Doctor</span>
-          </span>
-          <span class="pick-photo">YK</span>
-          <span class="pick-name">Dr. Youssef Kamal</span>
-          <span class="pick-role">Doctor</span>
-          <span class="pick-emp">EMP-1065</span>
-          <span class="pick-state"><i></i> Active</span>
-        </button>
-
-        <button class="pick-card" type="button">
-          <span class="pick-check"><img src="../assets/img/icons/check.svg" alt=""></span>
-          <span class="pv-top">
-            <img class="ecg" src="../assets/img/icons/ecg-page.svg" alt="">
-            <span class="pv-role">Doctor</span>
-          </span>
-          <span class="pick-photo">LH</span>
-          <span class="pick-name">Dr. Laila Hamdy</span>
-          <span class="pick-role">Doctor</span>
-          <span class="pick-emp">EMP-1066</span>
-          <span class="pick-state"><i></i> Active</span>
-        </button>
-
-        <button class="pick-card" type="button">
-          <span class="pick-check"><img src="../assets/img/icons/check.svg" alt=""></span>
-          <span class="pv-top">
-            <img class="ecg" src="../assets/img/icons/ecg-page.svg" alt="">
-            <span class="pv-role">Doctor</span>
-          </span>
-          <span class="pick-photo">AF</span>
-          <span class="pick-name">Dr. Ahmed Farid</span>
-          <span class="pick-role">Doctor</span>
-          <span class="pick-emp">EMP-1067</span>
-          <span class="pick-state"><i></i> Active</span>
-        </button>
-      </div>
-
-      <p class="link-line">Show doctors from other departments</p>
-
-      <div class="dp-row" style="margin-top:12px;">
-        <label class="dp-field">
-          <span class="dp-label">Room</span>
-          <span class="dp-input">
-            <input type="text" value="Room 206" autocomplete="off">
-          </span>
-        </label>
-
+      <h3 class="dp-section">Set working hours</h3>
+      <div class="dp-row">
         <div class="dp-field">
           <span class="dp-label">Hours</span>
           <div class="assign-hours">
             <span class="dp-input" style="flex:1 1 0;width:0;min-width:0;">
-              <input type="text" value="09:00" autocomplete="off" style="width:100%;min-width:0;">
+              <input type="time" id="hoursStart" value="09:00" step="900" aria-label="Start time" style="width:100%;min-width:0;">
             </span>
             <span class="assign-to">to</span>
             <span class="dp-input" style="flex:1 1 0;width:0;min-width:0;">
-              <input type="text" value="15:00" autocomplete="off" style="width:100%;min-width:0;">
+              <input type="time" id="hoursEnd" value="15:00" step="900" aria-label="End time" style="width:100%;min-width:0;">
             </span>
           </div>
         </div>
@@ -394,41 +346,33 @@
 
       <div class="dp-field">
         <span class="dp-label">Working days</span>
-        <div class="day-chips" data-group="days">
-          <button class="day-chip is-active" type="button">Sun</button>
-          <button class="day-chip is-active" type="button">Mon</button>
-          <button class="day-chip is-active" type="button">Tue</button>
-          <button class="day-chip is-active" type="button">Wed</button>
-          <button class="day-chip is-active" type="button">Thu</button>
-          <button class="day-chip" type="button" disabled>Fri</button>
-          <button class="day-chip" type="button" disabled>Sat</button>
+        <div class="day-chips" data-group="days" id="hoursDays">
+          <button class="day-chip" type="button" data-dow="7">Sun</button>
+          <button class="day-chip" type="button" data-dow="1">Mon</button>
+          <button class="day-chip" type="button" data-dow="2">Tue</button>
+          <button class="day-chip" type="button" data-dow="3">Wed</button>
+          <button class="day-chip" type="button" data-dow="4">Thu</button>
+          <button class="day-chip" type="button" data-dow="5">Fri</button>
+          <button class="day-chip" type="button" data-dow="6">Sat</button>
         </div>
       </div>
 
       <div class="dp-panel" style="margin-top:6px;">
         <h3 class="dp-panel-title">Appointment duration</h3>
-
-        <div class="dur-chips" data-group="duration" style="margin-top:9px;">
-          <button class="dur" type="button">15 min</button>
-          <button class="dur" type="button">20 min</button>
-          <button class="dur is-active" type="button">30 min</button>
+        <div class="dur-chips" data-group="duration" id="hoursDur" style="margin-top:9px;">
+          <button class="dur" type="button" data-min="15">15 min</button>
+          <button class="dur" type="button" data-min="20">20 min</button>
+          <button class="dur is-active" type="button" data-min="30">30 min</button>
         </div>
-
-        <p class="dur-note" style="margin:11px 0 7px;">12 slots per day · 09:00, 09:30, 10:00 …</p>
-
-        <div class="slot-preview" style="padding:0;">
-          <button class="slot-mini" type="button">09:00</button>
-          <button class="slot-mini" type="button">09:30</button>
-          <button class="slot-mini" type="button">10:00</button>
-          <button class="slot-mini" type="button">10:30</button>
-          <button class="slot-mini is-more" type="button">…</button>
-        </div>
+        <p class="dur-note" id="hoursNote" style="margin:11px 0 7px;"></p>
+        <div class="slot-preview" id="hoursPreview" style="padding:0;"></div>
       </div>
+      <p class="dur-note" style="margin-top:10px;">Saving replaces the hours on the selected days and removes them from unselected days. Booked appointments stay as they are.</p>
     </div>
 
     <div class="sheet-foot">
-      <a class="btn btn-pill btn-ghost" href="departments.html">Cancel</a>
-      <a class="btn btn-pill" href="departments.html">Assign to Cardiology</a>
+      <a class="btn btn-pill btn-ghost" id="hoursCancel" href="departments.html">Cancel</a>
+      <button class="btn btn-pill" id="hoursSave" type="button">Save Working Hours</button>
     </div>
   </section>
 

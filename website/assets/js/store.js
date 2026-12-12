@@ -882,6 +882,24 @@
     });
   }
 
+  /* Admin: add or retire a weekly schedule window (schedules.manage). */
+  function addSchedule(doctor, body) {
+    var d = findDoctor(doctor);
+    if (!d) return Promise.reject({ message: "Doctor not found." });
+    return request("POST", "/doctors/" + d._id + "/schedules", body);
+  }
+
+  function removeSchedule(doctor, scheduleId) {
+    var d = findDoctor(doctor);
+    if (!d) return Promise.reject({ message: "Doctor not found." });
+    return request("DELETE", "/doctors/" + d._id + "/schedules/" + scheduleId);
+  }
+
+  function reloadDoctors() {
+    db.slots = {};
+    return loadDoctors().then(notify);
+  }
+
   /* Bookable slots for one doctor and day; booked and past slots are omitted. */
   function slots(doctor, dateISO) {
     var d = findDoctor(doctor);
@@ -1099,6 +1117,9 @@
     medical: medical,
     medicalCached: medicalCached,
     schedule: schedule,
+    addSchedule: addSchedule,
+    removeSchedule: removeSchedule,
+    reloadDoctors: reloadDoctors,
     slots: slots,
     statistics: statistics,
     get stats() { return db.stats; },

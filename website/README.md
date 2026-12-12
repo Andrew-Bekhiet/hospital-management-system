@@ -45,5 +45,9 @@ These controls are hidden or disabled rather than left unable to save:
   national ID (not in the contract).
 - Moving a doctor to another department (create doctors from Employees).
 
+Doctor working hours are set from Departments & Doctors → Working Hours
+(`POST` / `DELETE /doctors/{id}/schedules`). A new doctor has no hours, so
+add them before booking.
+
 Governorates and cities are a fixed list in `store.js`; the registration form
 joins them into the single `address` string.

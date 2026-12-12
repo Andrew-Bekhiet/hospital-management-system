@@ -197,7 +197,8 @@
      Departments & Doctors
      ================================================================ */
 
-  var selectedDept = null;
+  var urlParams = new URLSearchParams(window.location.search);
+  var selectedDept = urlParams.get("dept");
 
   function deptByName(name) {
     var list = Store.departments();
@@ -212,7 +213,7 @@
   }
 
   /* ---------- weekly schedule from GET /doctors/{id}/schedule ---------- */
-  var selectedDoctor = null;
+  var selectedDoctor = urlParams.get("doc");
   var scheduleCache = {};
 
   function minutesOf(hhmm) {
@@ -261,6 +262,8 @@
 
   function renderDepartments() {
     if (!$("#deptList")) return;
+    /* Wait for the API so ?dept= and ?doc= are not replaced by a fallback. */
+    if (!Store.loaded) return;
 
     var depts = Store.departments().filter(function (d) { return d.isActive; });
     if (!selectedDept || !deptByName(selectedDept) || deptByName(selectedDept).name !== selectedDept) {
@@ -337,8 +340,13 @@
     if (schedule) schedule.textContent = "Weekly Schedule · " + (doc ? doc.name : dept.name);
     renderWeek(doc);
 
-    var assignTitle = $("#assignTitle");
-    if (assignTitle) assignTitle.textContent = "Assign Doctor to " + dept.name;
+    var hoursLink = $("#hoursLink");
+    if (hoursLink) {
+      hoursLink.setAttribute("href", "departments.html?panel=assign&dept=" + encodeURIComponent(dept.name) +
+        (selectedDoctor ? "&doc=" + encodeURIComponent(selectedDoctor) : ""));
+      hoursLink.classList.toggle("is-hidden", !people.length);
+    }
+    renderHours();
 
     /* Slot length is per schedule in the contract (slot_minutes). */
     var sched = doc ? (scheduleCache[doc._id] || {}).schedules || doc.schedules : [];
@@ -359,6 +367,154 @@
         return '<button class="slot-mini" type="button">' + t + '</button>';
       }).join("") + (times.length > 4 ? '<button class="slot-mini is-more" type="button">…</button>' : "");
     }
+  }
+
+  /* ================================================================
+     Working hours drawer: POST / DELETE /doctors/{id}/schedules
+     ================================================================ */
+  var hoursSheet = document.querySelector('.sheet[data-panel="assign"]');
+  var hoursDoctor = null;
+  var hoursDrawnFor = null;
+  var hoursSaving = false;
+
+  function hoursDays() {
+    return Array.prototype.map.call(document.querySelectorAll("#hoursDays .day-chip.is-active"), function (b) {
+      return Number(b.getAttribute("data-dow"));
+    });
+  }
+
+  function hoursDur() {
+    var b = $("#hoursDur .dur.is-active");
+    return b ? Number(b.getAttribute("data-min")) : 30;
+  }
+
+  function activeSchedules(doc) {
+    return (doc.schedules || []).filter(function (x) { return x.is_active !== false; });
+  }
+
+  function renderHoursPreview() {
+    var first = { start_time: $("#hoursStart").value, end_time: $("#hoursEnd").value, slot_minutes: hoursDur() };
+    var ok = /^\d\d:\d\d$/.test(first.start_time) && /^\d\d:\d\d$/.test(first.end_time) && first.end_time > first.start_time;
+    var times = ok ? slotTimes(first) : [];
+    var days = hoursDays().length;
+    $("#hoursNote").textContent = ok
+      ? times.length + " slots per day · " + days + (days === 1 ? " day" : " days") + " a week"
+      : "The end time must be after the start time";
+    $("#hoursPreview").innerHTML = times.slice(0, 4).map(function (t) {
+      return '<button class="slot-mini" type="button">' + t + "</button>";
+    }).join("") + (times.length > 4 ? '<button class="slot-mini is-more" type="button">…</button>' : "");
+  }
+
+  /* Fill the form from the doctor's current schedule. */
+  function loadHoursForm(doc) {
+    var list = activeSchedules(doc);
+    var days = list.map(function (x) { return x.day_of_week; });
+    Array.prototype.forEach.call(document.querySelectorAll("#hoursDays .day-chip"), function (b) {
+      b.disabled = false;
+      b.classList.toggle("is-active", days.indexOf(Number(b.getAttribute("data-dow"))) >= 0);
+    });
+    if (list[0]) {
+      $("#hoursStart").value = list[0].start_time;
+      $("#hoursEnd").value = list[0].end_time;
+    }
+    var slot = list[0] ? list[0].slot_minutes : 30;
+    Array.prototype.forEach.call(document.querySelectorAll("#hoursDur .dur"), function (b) {
+      b.classList.toggle("is-active", Number(b.getAttribute("data-min")) === slot);
+    });
+    renderHoursPreview();
+  }
+
+  function renderHours() {
+    if (!hoursSheet || hoursSaving) return;
+    var dept = deptByName(selectedDept);
+    var people = dept ? doctorsIn(dept.name) : [];
+    if (!people.some(function (p) { return p.name === hoursDoctor; })) hoursDoctor = selectedDoctor || (people[0] ? people[0].name : null);
+    var title = $("#assign-title");
+    if (title) title.textContent = "Working Hours" + (dept ? " · " + dept.name : "");
+
+    $("#hoursDoctors").innerHTML = people.length ? people.map(function (p) {
+      return '<button class="pick-card' + (p.name === hoursDoctor ? " is-selected" : "") + '" type="button" data-hours-doc="' + esc(p.name) + '">' +
+        '<span class="pick-check"><img src="../assets/img/icons/check.svg" alt=""></span>' +
+        '<span class="pv-top"><img class="ecg" src="../assets/img/icons/ecg-page.svg" alt=""><span class="pv-role">Doctor</span></span>' +
+        '<span class="pick-photo">' + esc(Store.initials(p.name)) + "</span>" +
+        '<span class="pick-name">' + esc(p.name) + "</span>" +
+        '<span class="pick-role">' + esc(p.specialty || p.dept) + "</span></button>";
+    }).join("") : '<p class="card-sub" style="margin:0;">No doctors in this department. Add one from Employees.</p>';
+
+    var doc = hoursDoctor ? Store.doctor(hoursDoctor) : null;
+    var current = doc ? activeSchedules(doc) : [];
+    $("#hoursCurrent").innerHTML = current.length ? current.map(function (x) {
+      return '<div class="hours-row"><b>' + esc(x.day_name) + "</b> " + esc(x.start_time + "–" + x.end_time) +
+        " · " + esc(x.slot_minutes) + ' min <button class="btn-ghost-sm btn-ghost-sm-danger" type="button" data-hours-remove="' + esc(x.id) + '">Remove</button></div>';
+    }).join("") : '<p class="card-sub" style="margin:0;">No working hours yet, so this doctor can\'t be booked.</p>';
+
+    if (doc && hoursDrawnFor !== doc.name + "|" + current.map(function (x) { return x.id; }).join(",")) {
+      hoursDrawnFor = doc.name + "|" + current.map(function (x) { return x.id; }).join(",");
+      loadHoursForm(doc);
+    }
+    $("#hoursSave").disabled = !doc;
+    $("#hoursCancel").setAttribute("href", "departments.html?dept=" + encodeURIComponent(selectedDept || "") +
+      (hoursDoctor ? "&doc=" + encodeURIComponent(hoursDoctor) : ""));
+  }
+
+  function saveHours() {
+    var doc = hoursDoctor ? Store.doctor(hoursDoctor) : null;
+    if (!doc) return;
+    var start = $("#hoursStart").value, end = $("#hoursEnd").value, slot = hoursDur();
+    var days = hoursDays();
+    if (!(start && end && end > start)) { Store.toast("The end time must be after the start time.", "error"); return; }
+    var existing = activeSchedules(doc);
+    var removals = existing.filter(function (x) {
+      return days.indexOf(x.day_of_week) < 0 || x.start_time !== start || x.end_time !== end || x.slot_minutes !== slot;
+    });
+    var additions = days.filter(function (d) {
+      return !existing.some(function (x) {
+        return x.day_of_week === d && x.start_time === start && x.end_time === end && x.slot_minutes === slot;
+      });
+    });
+    if (!removals.length && !additions.length) { Store.toast("Nothing to change."); return; }
+
+    hoursSaving = true;
+    var btn = $("#hoursSave");
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    var steps = Promise.resolve();
+    removals.forEach(function (x) { steps = steps.then(function () { return Store.removeSchedule(doc.name, x.id); }); });
+    additions.forEach(function (d) {
+      steps = steps.then(function () {
+        return Store.addSchedule(doc.name, { day_of_week: d, start_time: start, end_time: end, slot_minutes: slot, valid_from: Store.todayISO(), valid_to: null });
+      });
+    });
+    steps.then(function () {
+      Store.toast("Working hours saved for " + doc.name);
+      window.location.href = "departments.html?dept=" + encodeURIComponent(selectedDept || "") + "&doc=" + encodeURIComponent(doc.name);
+    }, function (err) {
+      Store.fail(err);
+      hoursSaving = false;
+      btn.disabled = false;
+      btn.textContent = "Save Working Hours";
+      Store.reloadDoctors();
+    });
+  }
+
+  if (hoursSheet) {
+    hoursSheet.addEventListener("click", function (e) {
+      var pick = e.target.closest("[data-hours-doc]");
+      if (pick) { hoursDoctor = pick.getAttribute("data-hours-doc"); hoursDrawnFor = null; renderHours(); return; }
+      var rm = e.target.closest("[data-hours-remove]");
+      if (rm && hoursDoctor) {
+        rm.disabled = true;
+        Store.removeSchedule(hoursDoctor, rm.getAttribute("data-hours-remove")).then(function () {
+          Store.toast("Working hours removed");
+          return Store.reloadDoctors();
+        }, function (err) { rm.disabled = false; Store.fail(err); });
+        return;
+      }
+      if (e.target.closest("#hoursDays .day-chip, #hoursDur .dur")) setTimeout(renderHoursPreview, 0);
+    });
+    $("#hoursStart").addEventListener("input", renderHoursPreview);
+    $("#hoursEnd").addEventListener("input", renderHoursPreview);
+    $("#hoursSave").addEventListener("click", saveHours);
   }
 
   /* ================================================================
