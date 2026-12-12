@@ -94,6 +94,12 @@ function successResponse(operation) {
 
 function renderResponse(operation) {
   const { status, response } = successResponse(operation);
+  if (response?.content?.["application/pdf"]) {
+    return [
+      `**Response \`${status}\`:** a PDF file (\`application/pdf\`).`,
+      "",
+    ];
+  }
   const content = response?.content?.["application/json"];
   if (!content) {
     return [`**Response \`${status}\`:** empty body.`, ""];
