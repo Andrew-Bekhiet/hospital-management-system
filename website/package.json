@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "start": "npx --yes http-server -p 5500 -c-1",
     "lint": "node --check assets/js/app.js && node --check assets/js/booking.js"
   }
 }

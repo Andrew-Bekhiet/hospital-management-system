@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospital Overview | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var wanted = new URLSearchParams(location.search).get("theme");
+      if (wanted === "evening" || wanted === "day") window.__themeLock = wanted;
+      var h = new Date().getHours();
+      var evening = window.__themeLock ? window.__themeLock === "evening" : (h >= 18 || h < 6);
+      if (evening) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item is-active" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard-light.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" href="employees.html">
+          <img src="../assets/img/icons/nav-employees.svg" alt="" width="17" height="17">
+          <span>Employees</span>
+        </a>
+
+        <a class="nav-item" href="departments.html">
+          <img src="../assets/img/icons/nav-departments.svg" alt="" width="17" height="17">
+          <span>Departments &amp; Doctors</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              Admin
+            </div>
+            <div class="mini-ava-initials">OF</div>
+            <div class="mini-name">Omar Fathy</div>
+            <div class="mini-role">Administrator</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Omar
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 10:24 AM · Morning shift</span>
+
+        <img class="topbar-ecg" src="../assets/img/icons/ecg-sheet.svg" alt="">
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+      <div class="page-head">
+        <h1 class="page-head-title">Hospital Overview</h1>
+        <img class="page-head-ecg" src="../assets/img/icons/ecg-page.svg" alt="" width="86" height="20">
+        <div class="page-head-actions">
+          <a class="btn btn-pill btn-dark" href="employees.html?panel=add">
+            <img src="../assets/img/icons/plus.svg" alt="" width="11" height="11">
+            Add Employee
+          </a>
+          <a class="btn btn-pill" href="departments.html?panel=add-dept">
+            <img src="../assets/img/icons/plus.svg" alt="" width="11" height="11">
+            Add Department
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="ov-stats">
+        <article class="card ov-stat">
+          <div class="ov-stat-top">
+            <div>
+              <div class="stat-label">Appointments today</div>
+              <div class="stat-value" id="ovAppts">–</div>
+              <div class="stat-foot" id="ovApptsFoot"></div>
+            </div>
+            <span class="stat-icon">
+              <img src="../assets/img/icons/stat-calendar.svg" alt="" width="14" height="14">
+            </span>
+          </div>
+          <svg class="stat-spark" viewBox="0 0 74 26" fill="none" stroke="#2f6fae" stroke-width="1.7" stroke-linejoin="round">
+            <polyline id="sparkAppts" points="0,19 11,15 22,17 33,11 44,13 55,7 66,9 74,4"/>
+          </svg>
+        </article>
+
+        <article class="card ov-stat">
+          <div class="ov-stat-top">
+            <div>
+              <div class="stat-label">Checked-in patients</div>
+              <div class="stat-value" id="ovChecked">–</div>
+            </div>
+            <span class="stat-icon">
+              <img src="../assets/img/icons/stat-checkin.svg" alt="" width="14" height="14">
+            </span>
+          </div>
+          <svg class="stat-spark" viewBox="0 0 74 26" fill="none" stroke="#2f6fae" stroke-width="1.7" stroke-linejoin="round">
+            <polyline id="sparkChecked" points="0,19 11,15 22,17 33,11 44,13 55,7 66,9 74,4"/>
+          </svg>
+        </article>
+
+        <article class="card ov-stat">
+          <div class="ov-stat-top">
+            <div>
+              <div class="stat-label">Doctors on duty</div>
+              <div class="stat-value" id="ovDuty">–</div>
+            </div>
+            <span class="stat-icon">
+              <img src="../assets/img/icons/doctor.svg" alt="" width="14" height="14">
+            </span>
+          </div>
+          <svg class="stat-spark" viewBox="0 0 74 26" fill="none" stroke="#2f6fae" stroke-width="1.7" stroke-linejoin="round">
+            <polyline id="sparkDuty" points="0,19 11,15 22,17 33,11 44,13 55,7 66,9 74,4"/>
+          </svg>
+        </article>
+
+        <article class="card ov-stat">
+          <div class="ov-stat-top">
+            <div>
+              <div class="stat-label">No-show rate</div>
+              <div class="stat-value" id="ovNoshow">–</div>
+            </div>
+            <span class="stat-icon">
+              <img src="../assets/img/icons/stat-noshow.svg" alt="" width="14" height="14">
+            </span>
+          </div>
+          <svg class="stat-spark" viewBox="0 0 74 26" fill="none" stroke="#2f6fae" stroke-width="1.7" stroke-linejoin="round">
+            <polyline id="sparkNoShow" points="0,19 11,15 22,17 33,11 44,13 55,7 66,9 74,4"/>
+          </svg>
+        </article>
+      </div>
+
+      <div class="ov-grid">
+        <!-- Departments today -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Departments</h2>
+              <p class="card-sub" style="margin-left:0;">Doctors and appointments by department, last 30 days</p>
+            </div>
+            <div class="ov-legend">
+              <span><i class="dot-calm"></i> Quiet</span>
+              <span><i class="dot-busy"></i> Busy</span>
+              <span><i class="dot-very"></i> Busiest</span>
+            </div>
+          </div>
+
+          <div class="dept-cards" id="deptCards"></div>
+
+          <div class="ov-strip" id="ovStrip"></div>
+        </section>
+
+        <!-- Right column -->
+        <div class="ov-col">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Appointments by day</h2>
+                <p class="card-sub" style="margin-left:0;">This week · Sun–Sat</p>
+              </div>
+              <span class="chip chip-right" id="ovTodayChip">Today</span>
+            </div>
+
+            <div class="bars" id="ovBars"></div>
+            <div style="height:12px"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Booking sources</h2>
+                <p class="card-sub" style="margin-left:0;">Share of appointments booked</p>
+              </div>
+            </div>
+
+            <div class="donut-wrap">
+              <div class="donut">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#dbe9f8" stroke-width="13"></circle>
+                  <circle id="donutArc" cx="50" cy="50" r="38" fill="none" stroke="#2f6fae" stroke-width="13"
+                          stroke-dasharray="152.8 238.8" stroke-linecap="round"></circle>
+                </svg>
+                <div class="donut-center">
+                  <span class="donut-value" id="donutValue">–</span>
+                  <span class="donut-label" id="donutLabel">–</span>
+                </div>
+              </div>
+
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+  <script src="../assets/js/admin-store.js"></script>
+</body>
+</html>

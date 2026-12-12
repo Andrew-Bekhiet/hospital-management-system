@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Dashboard | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var wanted = new URLSearchParams(location.search).get("theme");
+      if (wanted === "evening" || wanted === "day") window.__themeLock = wanted;
+      var h = new Date().getHours();
+      var evening = window.__themeLock ? window.__themeLock === "evening" : (h >= 18 || h < 6);
+      if (evening) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item is-active" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard-light.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" href="patients.html">
+          <img src="../assets/img/icons/nav-patients.svg" alt="" width="17" height="17">
+          <span>My Patients</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              Doctor
+            </div>
+            <div class="mini-ava-initials">SA</div>
+            <div class="mini-name">Dr. Sara Ahmed</div>
+            <div class="mini-role">Cardiologist</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Dr. Sara
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 10:24 AM · Morning shift</span>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications" style="margin-left:auto;">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+      <!-- Room -->
+      <section class="card room-head">
+        <span class="room-icon">
+          <img src="../assets/img/icons/doctor.svg" alt="" width="16" height="16">
+        </span>
+        <div>
+          <h1 class="room-title">Room 204</h1>
+          <p class="room-sub">Cardiology · Dr. Sara Ahmed</p>
+        </div>
+
+        <div class="room-right">
+          <div class="room-pills">
+            <span class="room-pill room-pill-live">
+              <img src="../assets/img/icons/check-green.svg" alt="" width="9" height="9">
+              In session
+            </span>
+            <span class="room-pill room-pill-break"><i></i> On break</span>
+          </div>
+          <div class="room-caption">Reception sees your status live</div>
+        </div>
+      </section>
+
+      <!-- Counters -->
+      <div class="doc-stats">
+        <article class="card stat">
+          <div>
+            <div class="stat-label">Patients today</div>
+            <div class="stat-value">12</div>
+          </div>
+          <span class="stat-icon">
+            <img src="../assets/img/icons/stat-calendar.svg" alt="" width="14" height="14">
+          </span>
+        </article>
+
+        <article class="card stat stat-green">
+          <div>
+            <div class="stat-label">Completed</div>
+            <div class="stat-value">4</div>
+          </div>
+          <span class="stat-icon">
+            <img src="../assets/img/icons/stat-checkin.svg" alt="" width="14" height="14">
+          </span>
+        </article>
+
+        <article class="card stat">
+          <div>
+            <div class="stat-label">Waiting</div>
+            <div class="stat-value">4</div>
+          </div>
+          <span class="stat-icon">
+            <img src="../assets/img/icons/pulse.svg" alt="" width="14" height="14">
+          </span>
+        </article>
+
+        <article class="card stat stat-grey">
+          <div>
+            <div class="stat-label">No-show</div>
+            <div class="stat-value">1</div>
+          </div>
+          <span class="stat-icon">
+            <img src="../assets/img/icons/stat-noshow.svg" alt="" width="14" height="14">
+          </span>
+        </article>
+      </div>
+
+      <div class="doc-grid">
+        <!-- In room -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">In Room Now</h2>
+            <span class="chip chip-right">
+              <img src="../assets/img/icons/clock.svg" alt="" width="9" height="9" style="width:9px;height:9px;">
+              12 min elapsed
+            </span>
+          </div>
+
+          <div class="inroom">
+            <div class="inroom-top">
+              <span class="inroom-ava">MA</span>
+              <div>
+                <h3 class="inroom-name">Mariam Ahmed</h3>
+                <p class="inroom-meta">32 yrs · Female · P-10261</p>
+              </div>
+              <span class="inroom-code">A-024</span>
+            </div>
+
+            <div class="allergy-row">
+              <span class="allergy-pill">
+                <img src="../assets/img/icons/close-red.svg" alt="">
+                Allergy: Penicillin
+              </span>
+              <span class="allergy-last">Last visit: 25 Nov · Cardiology</span>
+            </div>
+
+            <div class="vitals-label">Last recorded vitals</div>
+            <div class="vitals">
+              <div class="vital">
+                <img src="../assets/img/icons/ecg-page.svg" alt="" style="width:14px;height:14px;">
+                <div>
+                  <div class="vital-label">Blood pressure</div>
+                  <div class="vital-value">120/80</div>
+                </div>
+              </div>
+              <div class="vital">
+                <img src="../assets/img/icons/heart.svg" alt="" width="14" height="14">
+                <div>
+                  <div class="vital-label">Heart rate</div>
+                  <div class="vital-value">75 bpm</div>
+                </div>
+              </div>
+              <div class="vital">
+                <img src="../assets/img/icons/status.svg" alt="" width="14" height="14">
+                <div>
+                  <div class="vital-label">Temperature</div>
+                  <div class="vital-value">37°C</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inroom-actions">
+              <button class="btn btn-dark" type="button">
+                <img src="../assets/img/icons/play.svg" alt="">
+                Start Visit
+              </button>
+              <a class="btn btn-ghost" href="patients.html">
+                <img src="../assets/img/icons/stat-doc.svg" alt="" style="width:10px;height:10px;">
+                Open Record
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Waiting -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Waiting for You</h2>
+            <span class="chip chip-right">4 waiting</span>
+          </div>
+
+          <div class="wait-list">
+            <div class="wait-row is-next">
+              <span class="wait-code">A-025</span>
+              <div>
+                <div class="wait-name">Nadia Mansour</div>
+                <div class="wait-meta">Waiting 8 min</div>
+              </div>
+              <span class="wait-tag pill pill-confirmed">Next</span>
+            </div>
+
+            <div class="wait-row">
+              <span class="wait-code">A-028</span>
+              <div>
+                <div class="wait-name">Youssef Adel</div>
+                <div class="wait-meta">Waiting 14 min</div>
+              </div>
+              <span class="wait-tag pill pill-pending">Waiting</span>
+            </div>
+
+            <div class="wait-row">
+              <span class="wait-code">A-031</span>
+              <div>
+                <div class="wait-name">Ahmed Hassan</div>
+                <div class="wait-meta">Waiting 19 min</div>
+              </div>
+              <span class="wait-tag pill pill-progress">Just checked in</span>
+            </div>
+          </div>
+
+          <div class="wait-foot">
+            <button class="btn btn-dark" type="button">
+              <img src="../assets/img/icons/phone-call.svg" alt="">
+              Call Next Patient
+            </button>
+            <span class="wait-note">4 waiting · ~20 min</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Today's schedule -->
+      <section class="card sched">
+        <div class="card-head" style="padding:9px 0 0;">
+          <h2 class="card-title">Today's Schedule</h2>
+          <div class="sched-legend">
+            <span class="sched-key key-done"><i></i> Completed</span>
+            <span class="sched-key key-progress"><i></i> In progress</span>
+            <span class="sched-key key-checked"><i></i> Checked-in</span>
+            <span class="sched-key key-confirmed"><i></i> Confirmed</span>
+          </div>
+        </div>
+
+        <div class="sched-track">
+          <div class="sched-axis"></div>
+          <img class="sched-ecg" src="../assets/img/icons/ecg-page.svg" alt="">
+
+          <span class="sched-tick" style="left:0"></span>
+          <span class="sched-tick" style="left:16.66%"></span>
+          <span class="sched-tick" style="left:33.33%"></span>
+          <span class="sched-tick" style="left:50%"></span>
+          <span class="sched-tick" style="left:66.66%"></span>
+          <span class="sched-tick" style="left:83.33%"></span>
+          <span class="sched-tick" style="left:100%"></span>
+
+          <span class="sched-block blk-done" style="left:0;top:24px;">09:00 Laila Nasser</span>
+          <span class="sched-block blk-checked" style="left:12.5%;top:64px;">09:45 Nadia Mansour</span>
+          <span class="sched-block blk-progress" style="left:19%;top:30px;">10:12 Mariam Ahmed</span>
+          <span class="sched-block blk-confirmed" style="left:25%;top:56px;">10:30 Ahmed Hassan</span>
+          <span class="sched-block blk-confirmed" style="left:41.66%;top:24px;">11:30 Youssef Adel</span>
+
+          <div class="sched-now" style="left:23.33%;">
+            <span>Now · 10:24</span>
+          </div>
+
+          <span class="sched-hour" style="left:0">09:00</span>
+          <span class="sched-hour" style="left:16.66%">10:00</span>
+          <span class="sched-hour" style="left:33.33%">11:00</span>
+          <span class="sched-hour" style="left:50%">12:00</span>
+          <span class="sched-hour" style="left:66.66%">13:00</span>
+          <span class="sched-hour" style="left:83.33%">14:00</span>
+          <span class="sched-hour" style="left:100%;transform:translateX(-100%);">15:00</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+  <script src="../assets/js/doctor-store.js"></script>
+</body>
+</html>

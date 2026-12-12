@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Departments &amp; Doctors | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var wanted = new URLSearchParams(location.search).get("theme");
+      if (wanted === "evening" || wanted === "day") window.__themeLock = wanted;
+      var h = new Date().getHours();
+      var evening = window.__themeLock ? window.__themeLock === "evening" : (h >= 18 || h < 6);
+      if (evening) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" href="employees.html">
+          <img src="../assets/img/icons/nav-employees.svg" alt="" width="17" height="17">
+          <span>Employees</span>
+        </a>
+
+        <a class="nav-item is-active" href="departments.html">
+          <img src="../assets/img/icons/nav-departments-light.svg" alt="" width="17" height="17">
+          <span>Departments &amp; Doctors</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              Admin
+            </div>
+            <div class="mini-ava-initials">OF</div>
+            <div class="mini-name">Omar Fathy</div>
+            <div class="mini-role">Administrator</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Omar
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 10:24 AM · Morning shift</span>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-head-title">Departments &amp; Doctors</h1>
+          <p class="page-head-sub" id="dpSub"></p>
+        </div>
+        <img class="page-head-ecg" src="../assets/img/icons/ecg-page.svg" alt="" width="86" height="20">
+        <div class="page-head-actions">
+          <a class="btn btn-pill" href="departments.html?panel=add-dept">
+            <img src="../assets/img/icons/plus.svg" alt="" width="11" height="11">
+            Add Department
+          </a>
+        </div>
+      </div>
+
+      <div class="dept-layout">
+        <!-- Departments list -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Departments</h2>
+          </div>
+
+          <div class="dept-list" id="deptList"></div>
+        </section>
+
+        <!-- Selected department -->
+        <div class="dept-main">
+          <section class="card dept-hero">
+            <span class="dept-hero-icon"><img id="dpHeroIcon" src="../assets/img/icons/heart.svg" alt="" width="17" height="17"></span>
+            <h2 class="dept-hero-name" id="dpHeroName">Cardiology</h2>
+            <div class="dept-hero-actions">
+              <a class="btn btn-pill" id="hoursLink" href="departments.html?panel=assign">
+                <img src="../assets/img/icons/clock.svg" alt="" width="10" height="10">
+                Working Hours
+              </a>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="dpDocsTitle">Doctors</h2>
+            </div>
+            <div class="doc-chips" id="dpDocChips"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="dpScheduleTitle">Weekly Schedule</h2>
+              <div class="ov-legend">
+                <span><i class="dot-busy"></i> Working hours</span>
+                <span><i class="dot-calm"></i> Off</span>
+              </div>
+            </div>
+
+            <div class="week-grid">
+              <div class="week-head">
+                <span class="week-day-name">Sun</span>
+                <span class="week-day-name">Mon</span>
+                <span class="week-day-name">Tue</span>
+                <span class="week-day-name is-now">Wed</span>
+                <span class="week-day-name">Thu</span>
+                <span class="week-day-name">Fri</span>
+                <span class="week-day-name">Sat</span>
+              </div>
+
+              <div class="week-body">
+                <div class="week-hours">
+                  <span>08:00</span><span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span>
+                  <span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span>
+                </div>
+
+                <div class="week-cols">
+                  <div class="week-col">
+                    <div class="week-block" style="top:11.1%;height:66.7%;">09:00-15:00</div>
+                  </div>
+                  <div class="week-col">
+                    <div class="week-block" style="top:11.1%;height:66.7%;">09:00-15:00</div>
+                  </div>
+                  <div class="week-col">
+                    <div class="week-block" style="top:11.1%;height:66.7%;">09:00-15:00</div>
+                  </div>
+                  <div class="week-col">
+                    <div class="week-block is-now" style="top:11.1%;height:44.4%;">
+                      09:00-13:00
+                      <span class="week-block-grip"></span>
+                      <span class="week-hint">Drag to change hours</span>
+                    </div>
+                  </div>
+                  <div class="week-col">
+                    <div class="week-block" style="top:11.1%;height:66.7%;">09:00-15:00</div>
+                  </div>
+                  <div class="week-col">
+                    <span class="week-off">Off</span>
+                  </div>
+                  <div class="week-col">
+                    <span class="week-off">Off</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">Appointment duration</h2>
+            </div>
+
+            <div class="dur-row">
+              <div class="dur-chips" data-group="duration" id="dpDurChips"></div>
+              <span class="dur-note" id="dpDurNote"></span>
+            </div>
+
+            <div class="slot-preview" id="dpSlots"></div>
+
+            <p class="dur-note" style="padding:8px 16px 12px;">These slots appear in the booking drawer. Schedules come from the doctor's working hours in the API.</p>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add department drawer -->
+  <div class="sheet-scrim is-hidden" data-scrim="add-dept" aria-hidden="true"></div>
+
+  <section class="sheet is-hidden" data-panel="add-dept" role="dialog" aria-modal="true" aria-labelledby="dept-add-title">
+    <div class="sheet-head">
+      <div class="sheet-title-row">
+        <span class="sheet-icon">
+          <img src="../assets/img/icons/nav-departments-light.svg" alt="" width="15" height="15">
+        </span>
+        <h2 class="sheet-title" id="dept-add-title">Add Department</h2>
+        <a class="sheet-close" href="departments.html" aria-label="Close">
+          <img src="../assets/img/icons/close.svg" alt="" width="11" height="11">
+        </a>
+      </div>
+
+      <div class="sheet-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sheet.svg" alt="" width="560" height="22">
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <label class="dp-field">
+        <span class="dp-label">Department name</span>
+        <span class="dp-input">
+          <input type="text" placeholder="e.g. Pulmonology" autocomplete="off">
+        </span>
+      </label>
+
+      <div class="dp-field">
+        <span class="dp-label">Icon picker</span>
+        <p class="dp-panel-sub" style="margin:-2px 0 8px;">Choose a medical symbol for this department.</p>
+
+        <div class="icon-picker" data-group="dept-icon">
+          <button class="icon-tile" type="button">
+            <img src="../assets/img/icons/heart.svg" alt="" width="17" height="17">
+            Cardiology
+          </button>
+          <button class="icon-tile" type="button">
+            <img src="../assets/img/icons/internal-medicine.svg" alt="" width="17" height="17">
+            Internal medicine
+          </button>
+          <button class="icon-tile" type="button">
+            <img src="../assets/img/icons/syringe.svg" alt="" width="17" height="17">
+            Orthopedics
+          </button>
+          <button class="icon-tile" type="button">
+            <img src="../assets/img/icons/child.svg" alt="" width="17" height="17">
+            Pediatrics
+          </button>
+          <button class="icon-tile" type="button">
+            <img src="../assets/img/icons/droplet.svg" alt="" width="17" height="17">
+            Dermatology
+          </button>
+          <button class="icon-tile" type="button">
+            <img src="../assets/img/icons/badge-id.svg" alt="" width="17" height="17">
+            Reception
+          </button>
+          <button class="icon-tile is-active" type="button">
+            <img src="../assets/img/icons/pulse.svg" alt="" width="17" height="17">
+            Diagnostics
+          </button>
+          <button class="icon-tile" type="button">
+            <img src="../assets/img/icons/pencil.svg" alt="" width="17" height="17">
+            Clinical care
+          </button>
+        </div>
+      </div>
+
+      <div class="dp-field" style="margin-top:16px;">
+        <span class="dp-label">Working days</span>
+        <div class="day-chips" data-group="days">
+          <button class="day-chip is-active" type="button">Sun</button>
+          <button class="day-chip is-active" type="button">Mon</button>
+          <button class="day-chip is-active" type="button">Tue</button>
+          <button class="day-chip is-active" type="button">Wed</button>
+          <button class="day-chip is-active" type="button">Thu</button>
+          <button class="day-chip" type="button" disabled>Fri</button>
+          <button class="day-chip" type="button" disabled>Sat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <a class="btn btn-pill" href="departments.html">Create Department</a>
+    </div>
+  </section>
+
+  <!-- Assign doctor drawer -->
+  <div class="sheet-scrim is-hidden" data-scrim="assign" aria-hidden="true"></div>
+
+  <section class="sheet is-hidden" data-panel="assign" role="dialog" aria-modal="true" aria-labelledby="assign-title">
+    <div class="sheet-head">
+      <div class="sheet-title-row">
+        <span class="sheet-icon">
+          <img src="../assets/img/icons/nav-departments-light.svg" alt="" width="15" height="15">
+        </span>
+        <h2 class="sheet-title" id="assign-title">Working Hours</h2>
+        <a class="sheet-close" href="departments.html" aria-label="Close">
+          <img src="../assets/img/icons/close.svg" alt="" width="11" height="11">
+        </a>
+      </div>
+
+      <div class="sheet-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sheet.svg" alt="" width="560" height="22">
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <h3 class="sheet-label" style="margin-bottom:9px;">Doctor</h3>
+      <div class="pick-grid" data-group="doctor-pick" id="hoursDoctors"></div>
+
+      <div class="dp-field" style="margin-top:14px;">
+        <span class="dp-label">Current working hours</span>
+        <div id="hoursCurrent" class="hours-current"></div>
+      </div>
+
+      <h3 class="dp-section">Set working hours</h3>
+      <div class="dp-row">
+        <div class="dp-field">
+          <span class="dp-label">Hours</span>
+          <div class="assign-hours">
+            <span class="dp-input" style="flex:1 1 0;width:0;min-width:0;">
+              <input type="time" id="hoursStart" value="09:00" step="900" aria-label="Start time" style="width:100%;min-width:0;">
+            </span>
+            <span class="assign-to">to</span>
+            <span class="dp-input" style="flex:1 1 0;width:0;min-width:0;">
+              <input type="time" id="hoursEnd" value="15:00" step="900" aria-label="End time" style="width:100%;min-width:0;">
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-field">
+        <span class="dp-label">Working days</span>
+        <div class="day-chips" data-group="days" id="hoursDays">
+          <button class="day-chip" type="button" data-dow="7">Sun</button>
+          <button class="day-chip" type="button" data-dow="1">Mon</button>
+          <button class="day-chip" type="button" data-dow="2">Tue</button>
+          <button class="day-chip" type="button" data-dow="3">Wed</button>
+          <button class="day-chip" type="button" data-dow="4">Thu</button>
+          <button class="day-chip" type="button" data-dow="5">Fri</button>
+          <button class="day-chip" type="button" data-dow="6">Sat</button>
+        </div>
+      </div>
+
+      <div class="dp-panel" style="margin-top:6px;">
+        <h3 class="dp-panel-title">Appointment duration</h3>
+        <div class="dur-chips" data-group="duration" id="hoursDur" style="margin-top:9px;">
+          <button class="dur" type="button" data-min="15">15 min</button>
+          <button class="dur" type="button" data-min="20">20 min</button>
+          <button class="dur is-active" type="button" data-min="30">30 min</button>
+        </div>
+        <p class="dur-note" id="hoursNote" style="margin:11px 0 7px;"></p>
+        <div class="slot-preview" id="hoursPreview" style="padding:0;"></div>
+      </div>
+      <p class="dur-note" style="margin-top:10px;">Saving replaces the hours on the selected days and removes them from unselected days. Booked appointments stay as they are.</p>
+    </div>
+
+    <div class="sheet-foot">
+      <a class="btn btn-pill btn-ghost" id="hoursCancel" href="departments.html">Cancel</a>
+      <button class="btn btn-pill" id="hoursSave" type="button">Save Working Hours</button>
+    </div>
+  </section>
+
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+  <script src="../assets/js/admin-store.js"></script>
+</body>
+</html>

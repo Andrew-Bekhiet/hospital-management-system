@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Visit | Balshafa Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>
+    (function () {
+      var h = new Date().getHours();
+      if (h >= 18 || h < 6) document.documentElement.classList.add("theme-evening");
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+        <span class="sidebar-logo-text">
+          <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          <span class="sidebar-logo-en">Balshafa Hospital</span>
+        </span>
+      </a>
+
+      <div class="sidebar-ecg" aria-hidden="true">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">
+          <img src="../assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" href="patients.html">
+          <img src="../assets/img/icons/nav-patients.svg" alt="" width="17" height="17">
+          <span>My Patients</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini">
+          <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
+            <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
+          </a>
+          <div class="mini-card">
+            <div class="mini-head">
+              <img src="../assets/img/logo-on-blue.png" alt="">
+              DOCTOR
+            </div>
+            <div class="mini-ava"><img src="../assets/img/staff-photo.jpg" alt=""></div>
+            <div class="mini-name">Dr. Sara Ahmed</div>
+            <div class="mini-role">Cardiologist</div>
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
+              Log out
+            </a>
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-hello">
+          Good morning, Dr. Sara
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
+        </div>
+        <span class="chip"><i class="chip-dot"></i> Thu, 10 Dec · 10:30 AM · Morning shift</span>
+
+        <button class="topbar-bell" type="button" aria-label="Notifications">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
+        </button>
+      </header>
+
+
+      <div class="crumbs" style="padding:2px 6px 0"><a href="patients.html">My Patients</a> / <a href="patients.html">Mariam Ahmed</a> / <b>New Visit</b></div>
+
+      <section class="panel pt-strip">
+        <div class="pt-ava">MA</div>
+        <div>
+          <div class="pt-name">Mariam Ahmed</div>
+          <div class="pt-meta">P-10261 · 32 yrs · Female</div>
+        </div>
+        <div class="pt-chips">
+          <span class="pt-chip is-red">Allergy: Penicillin</span>
+          <span class="pt-chip is-green">A-024 · In room now</span>
+        </div>
+        <span class="pt-timer">
+          <img src="../assets/img/icons/clock.svg" alt="" width="10" height="10">
+          Visit started 10:24 · <b id="visitTimer">06:12</b>
+        </span>
+      </section>
+
+      <div class="split-60">
+        <div style="display:grid;gap:14px">
+          <section class="vitals-card">
+            <div class="vit-head">
+              <h2 class="vit-title">Vital Signs</h2>
+              <span class="vit-pill"><img src="../assets/img/icons/check-circle.svg" alt="" width="9" height="9"> Within range</span>
+            </div>
+            <img class="vit-wave" src="../assets/img/icons/ecg-vitals.svg" alt="">
+            <div class="vit-tiles">
+              <div class="vit-tile">
+                <div class="vit-label">Blood pressure <img src="../assets/img/icons/pencil.svg" alt=""></div>
+                <div class="vit-value">120/80 <span class="vit-unit">mmHg</span></div>
+              </div>
+              <div class="vit-tile">
+                <div class="vit-label">Heart rate <img src="../assets/img/icons/pencil.svg" alt=""></div>
+                <div class="vit-value">75 <span class="vit-unit">bpm</span></div>
+              </div>
+              <div class="vit-tile">
+                <div class="vit-label">Temperature <img src="../assets/img/icons/pencil.svg" alt=""></div>
+                <div class="vit-value">37.0 <span class="vit-unit">°C</span></div>
+              </div>
+              <div class="vit-tile">
+                <div class="vit-label">Oxygen <img src="../assets/img/icons/pencil.svg" alt=""></div>
+                <div class="vit-value">98 <span class="vit-unit">%</span></div>
+              </div>
+            </div>
+            <p class="vit-note"><i></i> Amber indicates an out-of-range reading</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title" style="font-size:13px">Consultation</h2>
+            </div>
+            <div class="cons-grid">
+              <div class="rf">
+                <label class="rf-label" for="nvSymptoms">Symptoms</label>
+                <div class="rf-box"><input id="nvSymptoms" value="Chest discomfort for 3 days"></div>
+              </div>
+              <div class="rf">
+                <label class="rf-label" for="nvDiagnosis">Diagnosis</label>
+                <div class="rf-box"><input id="nvDiagnosis" value="Chest discomfort, under evaluation"></div>
+              </div>
+              <div class="rf">
+                <label class="rf-label" for="nvNotes">Clinical notes</label>
+                <div class="rf-box" style="height:52px;align-items:flex-start;padding-top:7px">
+                  <textarea id="nvNotes" rows="2">Reports intermittent discomfort over the past three days.
+Vitals recorded; history of hypertension and penicillin allergy reviewed.</textarea>
+                </div>
+              </div>
+              <div class="rf">
+                <label class="rf-label" for="nvPlan">Treatment plan</label>
+                <div class="rf-box"><input id="nvPlan" value="Review ECG findings and recheck symptoms at follow-up."></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title" style="font-size:13px">Visit report (PDF)</h2>
+            </div>
+            <label class="dropzone" for="nvFile">
+              <img src="../assets/img/icons/upload.svg" alt="" width="15" height="15">
+              Drag the visit report here or browse
+              <input id="nvFile" type="file" accept="application/pdf" style="display:none">
+            </label>
+            <div class="file-chip">
+              <img src="../assets/img/icons/file-pdf.svg" alt="" width="12" height="12">
+              <b>Visit-report-10Dec.pdf</b> · 240 KB
+              <span class="file-x" role="button" tabindex="0" aria-label="Remove file">×</span>
+            </div>
+          </section>
+        </div>
+
+        <div style="display:grid;gap:14px">
+          <section class="panel rx">
+            <div class="panel-head">
+              <h2 class="panel-title" style="font-size:13px">Prescription</h2>
+            </div>
+            <div class="rx-paper">
+              <div class="rx-top">
+                <div class="rx-logo">
+                  <img src="../assets/img/logo-on-blue.png" alt="">
+                  <span lang="ar" dir="rtl">بالشفا</span>
+                </div>
+                <div class="rx-doc">
+                  <div class="rx-doc-name">Dr. Sara Ahmed</div>
+                  <div class="rx-doc-meta">Cardiology · Room 204</div>
+                </div>
+              </div>
+              <p class="rx-title">Rx</p>
+              <div class="rx-pt">
+                <div class="rx-pt-name">Mariam Ahmed</div>
+                <div class="rx-pt-meta">P-10261 · 10 Dec 2026</div>
+              </div>
+              <table class="rx-table">
+                <thead>
+                  <tr><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr>
+                </thead>
+                <tbody id="rxRows">
+                  <tr><td>Aspirin</td><td>81 mg</td><td>Once daily</td><td>30 days</td><td>After food</td></tr>
+                  <tr><td>Amlodipine</td><td>5 mg</td><td>Once daily</td><td>30 days</td><td>Same time daily</td></tr>
+                </tbody>
+              </table>
+              <span class="rx-add" id="rxAdd" role="button" tabindex="0">+ Add medicine</span>
+              <div class="rx-warn">
+                <img src="../assets/img/icons/alert.svg" alt="" width="12" height="12">
+                <div>
+                  <b>Amoxicillin - patient is allergic to Penicillin</b>
+                  <span>Excluded from the prescription</span>
+                </div>
+              </div>
+              <div class="rx-sign">
+                <div>
+                  <div class="rx-sign-name">Sara Ahmed</div>
+                  <div class="rx-sign-label">Prescriber signature</div>
+                </div>
+                <span class="rx-sign-date">10 Dec 2026</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title" style="font-size:13px">Follow-up</h2>
+            </div>
+            <div class="follow-row">
+              <span class="follow-label">Book follow-up</span>
+              <button class="switch" id="followSwitch" type="button" role="switch" aria-checked="true" aria-label="Book follow-up"></button>
+              <span class="follow-chip">
+                <img src="../assets/img/icons/calendar.svg" alt="" width="10" height="10">
+                in 2 weeks · 24 Dec
+              </span>
+            </div>
+            <p class="follow-note">Reception will receive the follow-up request.</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="save-bar">
+        <button class="btn btn-pill btn-ghost" type="button" id="visitDraft">Save as draft</button>
+        <button class="btn btn-pill btn-dark" type="button" id="visitComplete">
+          <img src="../assets/img/icons/check.svg" alt="" width="11" height="11">
+          Complete Visit
+        </button>
+      </div>
+
+      <div class="modal is-hidden" id="visitModal">
+        <div class="modal-scrim" data-close-modal></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="visitModalTitle">
+          <div class="modal-wave">
+            <img src="../assets/img/icons/ecg-progress.svg" alt="">
+            <span class="modal-check"><img src="../assets/img/icons/check.svg" alt="" width="11" height="11"></span>
+          </div>
+          <h2 class="modal-title" id="visitModalTitle">Visit completed</h2>
+          <p class="modal-sub">Mariam Ahmed · P-10261</p>
+          <div class="modal-rows">
+            <div class="modal-row"><img src="../assets/img/icons/check-green.svg" alt=""> Prescription sent to the patient's app</div>
+            <div class="modal-row"><img src="../assets/img/icons/check-green.svg" alt=""> Follow-up request sent to reception</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-pill btn-dark" type="button" id="visitNext">Call Next Patient</button>
+            <a class="btn btn-pill btn-ghost" href="dashboard.html">Back to Dashboard</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/pages.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+  <script src="../assets/js/doctor-store.js"></script>
+</body>
+</html>

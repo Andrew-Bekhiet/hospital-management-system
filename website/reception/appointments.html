@@ -7,8 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
   <script>
+    /* الوضع الليلي قبل أول رسم، عشان مفيش وميض أبيض */
     (function () {
       var h = new Date().getHours();
       if (h >= 18 || h < 6) document.documentElement.classList.add("theme-evening");
@@ -22,7 +23,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <a class="sidebar-logo" href="dashboard.html" aria-label="Balshafa Hospital">
-        <img class="sidebar-logo-mark" src="assets/img/logo-on-blue.png" alt="">
+        <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
         <span class="sidebar-logo-text">
           <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
           <span class="sidebar-logo-en">Balshafa Hospital</span>
@@ -30,32 +31,32 @@
       </a>
 
       <div class="sidebar-ecg" aria-hidden="true">
-        <img src="assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
+        <img src="../assets/img/icons/ecg-sidebar.svg" alt="" width="200" height="34">
       </div>
 
       <nav class="nav">
         <a class="nav-item" href="dashboard.html">
-          <img src="assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
+          <img src="../assets/img/icons/nav-dashboard.svg" alt="" width="17" height="17">
           <span>Dashboard</span>
         </a>
 
         <a class="nav-item is-active" href="appointments.html">
-          <img src="assets/img/icons/nav-appointments-light.svg" alt="" width="17" height="17">
+          <img src="../assets/img/icons/nav-appointments-light.svg" alt="" width="17" height="17">
           <span>Appointments</span>
         </a>
 
-        <a class="nav-item" href="appointments.html">
-          <img src="assets/img/icons/nav-queue.svg" alt="" width="17" height="17">
+        <a class="nav-item" href="queue.html">
+          <img src="../assets/img/icons/nav-queue.svg" alt="" width="17" height="17">
           <span>Queue</span>
         </a>
 
-        <a class="nav-item" href="appointments.html">
-          <img src="assets/img/icons/nav-patients.svg" alt="" width="17" height="17">
+        <a class="nav-item" href="patients.html">
+          <img src="../assets/img/icons/nav-patients.svg" alt="" width="17" height="17">
           <span>Patients</span>
         </a>
 
-        <a class="nav-item" href="book-appointment.html">
-          <img src="assets/img/icons/nav-new.svg" alt="" width="17" height="17">
+        <a class="nav-item" href="register-patient.html">
+          <img src="../assets/img/icons/nav-new.svg" alt="" width="17" height="17">
           <span>Register Patient</span>
         </a>
       </nav>
@@ -63,22 +64,22 @@
       <div class="sidebar-foot">
         <div class="mini">
           <a class="mini-logo" href="dashboard.html" aria-label="Balshafa Hospital">
-            <img class="sidebar-logo-mark" src="assets/img/logo-on-blue.png" alt="">
+            <img class="sidebar-logo-mark" src="../assets/img/logo-on-blue.png" alt="">
             <span class="sidebar-logo-ar" lang="ar" dir="rtl">بالشفا</span>
           </a>
           <div class="mini-card">
             <div class="mini-head">
-              <img src="assets/img/logo-on-blue.png" alt="">
+              <img src="../assets/img/logo-on-blue.png" alt="">
               Reception
             </div>
-            <div class="mini-ava"><img src="assets/img/staff-photo.jpg" alt=""></div>
+            <div class="mini-ava"><img src="../assets/img/staff-photo.jpg" alt=""></div>
             <div class="mini-name">Mona Ali</div>
             <div class="mini-role">Receptionist</div>
-            <a class="mini-out" href="login.html">
-              <img src="assets/img/icons/logout.svg" alt="" width="9" height="9">
+            <a class="mini-out" href="../login.html">
+              <img src="../assets/img/icons/logout.svg" alt="" width="9" height="9">
               Log out
             </a>
-            <img class="mini-bar" src="assets/img/barcode.svg" alt="">
+            <img class="mini-bar" src="../assets/img/barcode.svg" alt="">
           </div>
         </div>
       </div>
@@ -89,26 +90,26 @@
       <header class="topbar">
         <div class="topbar-hello">
           Good morning, Mona
-          <img src="assets/img/icons/sun.svg" alt="" width="17" height="17">
+          <img src="../assets/img/icons/sun.svg" alt="" width="17" height="17">
         </div>
         <span class="chip"><i class="chip-dot"></i> Wed, 9 Dec · 9:45 AM · Morning shift</span>
 
         <div class="topbar-search">
-          <img src="assets/img/icons/search.svg" alt="" width="13" height="13">
-          Search patient by name, ID or ph
+          <img src="../assets/img/icons/search.svg" alt="" width="13" height="13">
+          <input type="text" autocomplete="off" placeholder="Search patient by name, ID or phone" aria-label="Search patient by name, ID or phone">
         </div>
 
         <button class="topbar-bell" type="button" aria-label="Notifications">
-          <img src="assets/img/icons/bell.svg" alt="" width="15" height="15">
+          <img src="../assets/img/icons/bell.svg" alt="" width="15" height="15">
         </button>
       </header>
 
       <div class="page-head">
         <h1 class="page-head-title">Appointments</h1>
-        <img class="page-head-ecg" src="assets/img/icons/ecg-page.svg" alt="" width="86" height="20">
+        <img class="page-head-ecg" src="../assets/img/icons/ecg-page.svg" alt="" width="86" height="20">
         <div class="page-head-actions">
           <a class="btn btn-pill" href="book-appointment.html">
-            <img src="assets/img/icons/plus.svg" alt="" width="11" height="11">
+            <img src="../assets/img/icons/plus.svg" alt="" width="11" height="11">
             Book Appointment
           </a>
         </div>
@@ -117,7 +118,7 @@
       <!-- Week strip -->
       <section class="card weekbar">
         <button class="weekbar-arrow" type="button" aria-label="Previous week">
-          <img src="assets/img/icons/chevron-left.svg" alt="" width="11" height="11">
+          <img src="../assets/img/icons/chevron-left.svg" alt="" width="11" height="11">
         </button>
 
         <div class="weekdays">
@@ -131,7 +132,7 @@
         </div>
 
         <button class="weekbar-arrow" type="button" aria-label="Next week">
-          <img src="assets/img/icons/chevron-right.svg" alt="" width="11" height="11">
+          <img src="../assets/img/icons/chevron-right.svg" alt="" width="11" height="11">
         </button>
 
         <div class="seg" role="group" aria-label="View">
@@ -142,27 +143,36 @@
 
       <!-- Filters -->
       <section class="card filters">
-        <button class="select" type="button">
-          <img src="assets/img/icons/filter.svg" alt="" width="11" height="11">
-          Department: All
-          <img src="assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
-        </button>
+        <div class="select-wrap" data-kind="dept">
+          <button class="select" type="button" aria-haspopup="listbox">
+            <img src="../assets/img/icons/filter.svg" alt="" width="11" height="11">
+            Department: All
+            <img src="../assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
+          </button>
+          <div class="select-menu" role="listbox" aria-label="Department"></div>
+        </div>
 
-        <button class="select" type="button">
-          <img src="assets/img/icons/user.svg" alt="" width="11" height="11">
-          Doctor: All
-          <img src="assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
-        </button>
+        <div class="select-wrap" data-kind="doctor">
+          <button class="select" type="button" aria-haspopup="listbox">
+            <img src="../assets/img/icons/user.svg" alt="" width="11" height="11">
+            Doctor: All
+            <img src="../assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
+          </button>
+          <div class="select-menu" role="listbox" aria-label="Doctor"></div>
+        </div>
 
-        <button class="select" type="button">
-          <img src="assets/img/icons/status.svg" alt="" width="11" height="11">
-          Status: All
-          <img src="assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
-        </button>
+        <div class="select-wrap" data-kind="status">
+          <button class="select" type="button" aria-haspopup="listbox">
+            <img src="../assets/img/icons/status.svg" alt="" width="11" height="11">
+            Status: All
+            <img src="../assets/img/icons/chevron-down.svg" alt="" width="11" height="11">
+          </button>
+          <div class="select-menu" role="listbox" aria-label="Status"></div>
+        </div>
 
         <div class="search-mini">
-          <img src="assets/img/icons/search-mini.svg" alt="" width="11" height="11">
-          Search patient
+          <img src="../assets/img/icons/search-mini.svg" alt="" width="11" height="11">
+          <input id="apptSearch" type="text" autocomplete="off" placeholder="Search patient" aria-label="Search patient">
         </div>
       </section>
 
@@ -187,14 +197,14 @@
                 <td>Dr. Sara Ahmed</td><td>Cardiology</td>
                 <td>
                   <div class="cell-user">
-                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <img src="../assets/img/icons/phone.svg" alt="" width="11" height="11">
                     <span class="t-sub t-sub-lg">Reception</span>
                   </div>
                 </td>
                 <td><span class="pill pill-progress">In progress</span></td>
                 <td class="t-right">
                   <button class="icon-btn" type="button" aria-label="More actions">
-                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                    <img src="../assets/img/icons/more.svg" alt="" width="13" height="13">
                   </button>
                 </td>
               </tr>
@@ -210,14 +220,14 @@
                 <td>Dr. Sara Ahmed</td><td>Cardiology</td>
                 <td>
                   <div class="cell-user">
-                    <img src="assets/img/icons/id.svg" alt="" width="11" height="11">
+                    <img src="../assets/img/icons/id.svg" alt="" width="11" height="11">
                     <span class="t-sub t-sub-lg">Mobile App</span>
                   </div>
                 </td>
                 <td><span class="pill pill-checked">Checked-in</span></td>
                 <td class="t-right">
                   <button class="icon-btn" type="button" aria-label="More actions">
-                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                    <img src="../assets/img/icons/more.svg" alt="" width="13" height="13">
                   </button>
                 </td>
               </tr>
@@ -233,14 +243,14 @@
                 <td>Dr. Khaled Nour</td><td>Orthopedics</td>
                 <td>
                   <div class="cell-user">
-                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <img src="../assets/img/icons/phone.svg" alt="" width="11" height="11">
                     <span class="t-sub t-sub-lg">Reception</span>
                   </div>
                 </td>
                 <td><span class="pill pill-confirmed">Confirmed</span></td>
                 <td class="t-right">
                   <button class="icon-btn" type="button" aria-label="More actions">
-                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                    <img src="../assets/img/icons/more.svg" alt="" width="13" height="13">
                   </button>
                 </td>
               </tr>
@@ -256,7 +266,7 @@
                 <td>Dr. Hana Zaki</td><td>Pediatrics</td>
                 <td>
                   <div class="cell-user">
-                    <img src="assets/img/icons/id.svg" alt="" width="11" height="11">
+                    <img src="../assets/img/icons/id.svg" alt="" width="11" height="11">
                     <span class="t-sub t-sub-lg">Mobile App</span>
                   </div>
                 </td>
@@ -281,14 +291,14 @@
                 <td>Dr. Karim Sami</td><td>Dermatology</td>
                 <td>
                   <div class="cell-user">
-                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <img src="../assets/img/icons/phone.svg" alt="" width="11" height="11">
                     <span class="t-sub t-sub-lg">Reception</span>
                   </div>
                 </td>
                 <td><span class="pill pill-done">Completed</span></td>
                 <td class="t-right">
                   <button class="icon-btn" type="button" aria-label="More actions">
-                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                    <img src="../assets/img/icons/more.svg" alt="" width="13" height="13">
                   </button>
                 </td>
               </tr>
@@ -304,14 +314,14 @@
                 <td>Dr. Sara Ahmed</td><td>Cardiology</td>
                 <td>
                   <div class="cell-user">
-                    <img src="assets/img/icons/id.svg" alt="" width="11" height="11">
+                    <img src="../assets/img/icons/id.svg" alt="" width="11" height="11">
                     <span class="t-sub t-sub-lg">Mobile App</span>
                   </div>
                 </td>
                 <td><span class="pill pill-noshow">No-show</span></td>
                 <td class="t-right">
                   <button class="icon-btn" type="button" aria-label="More actions">
-                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                    <img src="../assets/img/icons/more.svg" alt="" width="13" height="13">
                   </button>
                 </td>
               </tr>
@@ -327,14 +337,14 @@
                 <td>Dr. Omar Taha</td><td>Neurology</td>
                 <td>
                   <div class="cell-user">
-                    <img src="assets/img/icons/phone.svg" alt="" width="11" height="11">
+                    <img src="../assets/img/icons/phone.svg" alt="" width="11" height="11">
                     <span class="t-sub t-sub-lg">Reception</span>
                   </div>
                 </td>
                 <td><span class="pill pill-cancelled">Cancelled</span></td>
                 <td class="t-right">
                   <button class="icon-btn" type="button" aria-label="More actions">
-                    <img src="assets/img/icons/more.svg" alt="" width="13" height="13">
+                    <img src="../assets/img/icons/more.svg" alt="" width="13" height="13">
                   </button>
                 </td>
               </tr>
@@ -344,6 +354,29 @@
       </section>
     </div>
   </div>
-  <script src="assets/js/app.js"></script>
+  <!-- Reschedule appointment -->
+  <div class="modal is-hidden" id="reschedModal">
+    <div class="modal-scrim" data-resched-close></div>
+    <div class="modal-card modal-card-left">
+      <h3 class="modal-title">Reschedule appointment</h3>
+      <p class="modal-sub" id="reschedWho"></p>
+      <div class="resched-grid">
+        <label class="resched-label" for="reschedDate">New date</label>
+        <input class="resched-input" type="date" id="reschedDate">
+        <label class="resched-label" for="reschedTime">New time</label>
+        <select class="resched-input" id="reschedTime"></select>
+      </div>
+      <div class="resched-actions">
+        <button class="btn btn-pill btn-ghost" type="button" data-resched-close>Cancel</button>
+        <button class="btn btn-pill" type="button" id="reschedSave">Save new time</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/store-pages.js"></script>
+  <script src="../assets/js/appointments-store.js"></script>
+  <script src="../assets/js/topbar-search.js"></script>
 </body>
 </html>

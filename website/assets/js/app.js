@@ -69,11 +69,63 @@ if (backLogin && forgotScreen && loginScreen) {
 var loginForm = document.getElementById("login-form");
 var loginNote = document.getElementById("login-note");
 
-if (loginForm && loginNote) {
+function showLoginNote(text, isError) {
+  if (!loginNote) return;
+  loginNote.textContent = text;
+  loginNote.hidden = !text;
+  loginNote.classList.toggle("is-error", !!isError);
+}
+
+/* Why the user is back on the login page (set by store.js). */
+(function () {
+  var reason = new URLSearchParams(window.location.search).get("reason");
+  if (reason === "expired") showLoginNote("Your session ended. Please sign in again.", true);
+  if (reason === "role") showLoginNote("This account has no app on the staff website.", true);
+})();
+
+if (loginForm) {
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    loginNote.hidden = false;
+    /* The role comes from the login response (user.role), never from
+       what was typed. The routes use the contract's role words. */
+    var Store = window.Store;
+    var emailEl = loginForm.querySelector('[name="identity"]');
+    var passwordEl = loginForm.querySelector('[name="password"]');
+    var email = String(emailEl ? emailEl.value : "").trim();
+    var password = String(passwordEl ? passwordEl.value : "");
+    var submit = loginForm.querySelector('[type="submit"]');
+
+    if (!email || !password) {
+      showLoginNote("Enter your email and password.", true);
+      return;
+    }
+    if (!Store) {
+      showLoginNote("The app did not load. Refresh the page and try again.", true);
+      return;
+    }
+
+    showLoginNote("", false);
+    if (submit) { submit.disabled = true; submit.textContent = "Signing in…"; }
+
+    Store.login(email, password).then(function (user) {
+      var route = Store.routeFor(user.role);
+      if (!route) {
+        /* patient and lab_technician have no app on this website */
+        Store.clearSession();
+        showLoginNote("Signed in as " + String(user.role).replace("_", " ") +
+          ". That role has no app on the staff website; patients use the mobile app.", true);
+        if (submit) { submit.disabled = false; submit.textContent = "Login"; }
+        return;
+      }
+      window.location.href = route;
+    }, function (err) {
+      var msg = err && err.message ? err.message : "Sign-in failed.";
+      if (err && err.status === 429) msg = "Too many attempts. Wait a minute and try again.";
+      if (err && err.status === 403) msg = msg || "This account is deactivated.";
+      showLoginNote(msg, true);
+      if (submit) { submit.disabled = false; submit.textContent = "Login"; }
+    });
   });
 }
 
@@ -88,8 +140,20 @@ var resetNote = document.getElementById("reset-note");
 if (resetForm && resetNote) {
   resetForm.addEventListener("submit", function (event) {
     event.preventDefault();
-
+    var emailEl = resetForm.querySelector('[name="email"]');
+    var email = String(emailEl ? emailEl.value : "").trim();
+    if (!email) {
+      resetNote.textContent = "Enter your hospital email.";
+      resetNote.hidden = false;
+      return;
+    }
+    resetNote.textContent = "Sending…";
     resetNote.hidden = false;
+    window.Store.passwordReset(email).then(function (res) {
+      resetNote.textContent = res && res.message ? res.message : "If an account exists for that email, we have sent a reset link.";
+    }, function (err) {
+      resetNote.textContent = err && err.message ? err.message : "Could not send the reset link.";
+    });
   });
 }
 
@@ -98,13 +162,23 @@ if (resetForm && resetNote) {
    5. Automatically Switch Day / Evening Theme
 ========================================= */
 
-var SUN_ICON = "assets/img/icons/sun.svg";
-var MOON_ICON = "assets/img/icons/moon.svg";
+var SUN_ICON = "../assets/img/icons/sun.svg";
+var MOON_ICON = "../assets/img/icons/moon.svg";
+
+/* ?theme=day / ?theme=evening يثبّت الثيم، مفيد للعرض والسكرين شوتس */
+(function () {
+  var m = /[?&]theme=(day|evening)/.exec(window.location.search);
+  if (m) window.__themeLock = m[1];
+})();
 
 function updateLoginTheme() {
   var hour = new Date().getHours();
 
   var isEvening = hour >= 18 || hour < 6;
+
+  /* ?theme=day / ?theme=evening locks the theme for demos and screenshots. */
+  if (window.__themeLock === "evening") isEvening = true;
+  if (window.__themeLock === "day") isEvening = false;
 
   // Switch page theme
   document.documentElement.classList.toggle("theme-evening", isEvening);
