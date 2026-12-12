@@ -19,14 +19,15 @@ class DepartmentCard extends StatelessWidget {
       elevation: 2,
       margin: EdgeInsets.zero,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -34,23 +35,20 @@ class DepartmentCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(10),
                   child: Icon(
                     departmentIcon(department),
-                    size: 30,
                     color: colorScheme.primary,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
               Text(
                 department.name,
                 textAlign: TextAlign.center,
-                style: textTheme.titleMedium,
+                style: textTheme.titleSmall,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
               Text(
                 count == 1 ? '1 doctor' : '$count doctors',
                 style: textTheme.bodySmall,
