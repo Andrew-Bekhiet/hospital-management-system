@@ -124,7 +124,9 @@ Map<String, Object?> labOrderRow({
   'ordered_on': '2026-11-20',
   'doctor': {'id': 7, 'name': 'Dr. Hana Mostafa'},
   'status': status,
-  'result': releasedOn == null ? null : {'released_on': releasedOn},
+  'result': releasedOn == null
+      ? null
+      : {'released_on': releasedOn, 'file_name': 'result-$id.pdf'},
 };
 
 MockStore storeWithLabOrders(List<Map<String, Object?>> orders) =>

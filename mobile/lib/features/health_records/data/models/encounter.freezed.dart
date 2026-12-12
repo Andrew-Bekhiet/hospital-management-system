@@ -28,20 +28,20 @@ $EncounterCopyWith<Encounter> get copyWith => _$EncounterCopyWithImpl<Encounter>
 @override
 bool operator ==(Object other) {
   final _this = this as Encounter;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Encounter&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.visitDate, _this.visitDate) || other.visitDate == _this.visitDate)&&(identical(other.doctor, _this.doctor) || other.doctor == _this.doctor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Encounter&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.visitDate, _this.visitDate) || other.visitDate == _this.visitDate)&&(identical(other.doctor, _this.doctor) || other.doctor == _this.doctor)&&(identical(other.recordFileName, _this.recordFileName) || other.recordFileName == _this.recordFileName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Encounter;
-  return Object.hash(runtimeType,_this.id,_this.visitDate,_this.doctor);
+  return Object.hash(runtimeType,_this.id,_this.visitDate,_this.doctor,_this.recordFileName);
 }
 
 @override
 String toString() {
   final _this = this as Encounter;
-  return 'Encounter(id: ${_this.id}, visitDate: ${_this.visitDate}, doctor: ${_this.doctor})';
+  return 'Encounter(id: ${_this.id}, visitDate: ${_this.visitDate}, doctor: ${_this.doctor}, recordFileName: ${_this.recordFileName})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $EncounterCopyWith<$Res>  {
   factory $EncounterCopyWith(Encounter value, $Res Function(Encounter) _then) = _$EncounterCopyWithImpl;
 @useResult
 $Res call({
- int id, DateTime visitDate, Doctor doctor
+ int id, DateTime visitDate, Doctor doctor, String? recordFileName
 });
 
 
@@ -69,12 +69,13 @@ class _$EncounterCopyWithImpl<$Res>
 
 /// Create a copy of Encounter
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? visitDate = null,Object? doctor = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? visitDate = null,Object? doctor = null,Object? recordFileName = freezed,}) {
   return _then(Encounter(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,visitDate: null == visitDate ? _self.visitDate : visitDate // ignore: cast_nullable_to_non_nullable
 as DateTime,doctor: null == doctor ? _self.doctor : doctor // ignore: cast_nullable_to_non_nullable
-as Doctor,
+as Doctor,recordFileName: freezed == recordFileName ? _self.recordFileName : recordFileName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of Encounter

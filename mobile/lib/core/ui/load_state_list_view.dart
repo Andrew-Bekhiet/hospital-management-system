@@ -4,18 +4,25 @@ import 'package:hms_mobile/core/state/load_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Shows the list held by the nearest `LoadNotifier<List<T>>`: a spinner
-/// while it loads, the API's message with a retry button when it fails, and
-/// [empty] when the list has no items. Pull to refresh fetches it again.
-class LoadStateListView<T> extends StatelessWidget {
-  const new({required this.empty, required this.itemBuilder, super.key});
+/// Shows the list [itemsOf] picks out of what the nearest `LoadNotifier<S>`
+/// holds: a spinner while it loads, the API's message with a retry button
+/// when it fails, and [empty] when the list has no items. Pull to refresh
+/// fetches it again.
+class LoadStateListView<S, T> extends StatelessWidget {
+  const new({
+    required this.itemsOf,
+    required this.empty,
+    required this.itemBuilder,
+    super.key,
+  });
 
+  final List<T> Function(S data) itemsOf;
   final EmptyListMessage empty;
   final Widget Function(BuildContext context, T item) itemBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final notifier = context.watch<LoadNotifier<List<T>>>();
+    final notifier = context.watch<LoadNotifier<S>>();
     return switch (notifier.state) {
       Loading() => const Center(child: CircularProgressIndicator()),
       LoadFailed(:final message) => Center(
@@ -40,23 +47,20 @@ class LoadStateListView<T> extends StatelessWidget {
       ),
       Loaded(:final data) => RefreshIndicator(
         onRefresh: () => _refresh(context, notifier),
-        child: data.isEmpty
-            ? ListView(children: [empty])
-            : ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: data.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) =>
-                    itemBuilder(context, data[index]),
-              ),
+        child: switch (itemsOf(data)) {
+          [] => ListView(children: [empty]),
+          final items => ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) => itemBuilder(context, items[index]),
+          ),
+        },
       ),
     };
   }
 
-  Future<void> _refresh(
-    BuildContext context,
-    LoadNotifier<List<T>> notifier,
-  ) async {
+  Future<void> _refresh(BuildContext context, LoadNotifier<S> notifier) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await notifier.refresh();

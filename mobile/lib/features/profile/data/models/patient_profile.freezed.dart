@@ -28,20 +28,20 @@ $PatientProfileCopyWith<PatientProfile> get copyWith => _$PatientProfileCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as PatientProfile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PatientProfile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.emergencyContact, _this.emergencyContact) || other.emergencyContact == _this.emergencyContact));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PatientProfile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.emergencyContact, _this.emergencyContact) || other.emergencyContact == _this.emergencyContact));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PatientProfile;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.email,_this.phone,_this.address,_this.emergencyContact);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.email,_this.phone,_this.gender,_this.address,_this.emergencyContact);
 }
 
 @override
 String toString() {
   final _this = this as PatientProfile;
-  return 'PatientProfile(id: ${_this.id}, name: ${_this.name}, email: ${_this.email}, phone: ${_this.phone}, address: ${_this.address}, emergencyContact: ${_this.emergencyContact})';
+  return 'PatientProfile(id: ${_this.id}, name: ${_this.name}, email: ${_this.email}, phone: ${_this.phone}, gender: ${_this.gender}, address: ${_this.address}, emergencyContact: ${_this.emergencyContact})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $PatientProfileCopyWith<$Res>  {
   factory $PatientProfileCopyWith(PatientProfile value, $Res Function(PatientProfile) _then) = _$PatientProfileCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String email, String phone, String? address, EmergencyContact? emergencyContact
+ int id, String name, String email, String phone, Gender? gender, String? address, EmergencyContact? emergencyContact
 });
 
 
@@ -69,13 +69,14 @@ class _$PatientProfileCopyWithImpl<$Res>
 
 /// Create a copy of PatientProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? email = null,Object? phone = null,Object? address = freezed,Object? emergencyContact = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? email = null,Object? phone = null,Object? gender = freezed,Object? address = freezed,Object? emergencyContact = freezed,}) {
   return _then(PatientProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
-as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as Gender?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,emergencyContact: freezed == emergencyContact ? _self.emergencyContact : emergencyContact // ignore: cast_nullable_to_non_nullable
 as EmergencyContact?,
   ));

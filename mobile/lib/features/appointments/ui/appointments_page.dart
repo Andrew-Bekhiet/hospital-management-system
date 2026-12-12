@@ -9,6 +9,7 @@ import 'package:hms_mobile/core/ui/load_failed_message.dart';
 import 'package:hms_mobile/features/appointments/data/appointments_overview.dart';
 import 'package:hms_mobile/features/appointments/data/models/appointment.dart';
 import 'package:hms_mobile/features/appointments/state/appointments_notifier.dart';
+import 'package:hms_mobile/features/appointments/ui/open_reschedule.dart';
 import 'package:hms_mobile/features/appointments/ui/widgets/appointment_card.dart';
 import 'package:hms_mobile/features/appointments/ui/widgets/queue_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,7 +106,11 @@ class _AppointmentListItem extends StatelessWidget {
     return AppointmentCard(
       appointment: appointment,
       isCancelling: notifier.cancellingId == appointment.id,
-      onReschedule: () => _reschedule(context),
+      onReschedule: () => openReschedule(
+        context,
+        appointment,
+        refresh: context.read<AppointmentsNotifier>().refresh,
+      ),
       onCancel: () => _cancel(context),
     );
   }
@@ -136,22 +141,6 @@ class _AppointmentListItem extends StatelessWidget {
       messenger.showSnackBar(
         const SnackBar(content: Text('Appointment cancelled.')),
       );
-    } on ApiException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message)));
-    }
-  }
-
-  Future<void> _reschedule(BuildContext context) async {
-    final router = GoRouter.of(context);
-    final notifier = context.read<AppointmentsNotifier>();
-    final messenger = ScaffoldMessenger.of(context);
-    final moved = await router.push<bool>(
-      AppRoutes.rescheduleRoute(appointment.id),
-      extra: appointment,
-    );
-    if (moved != true) return;
-    try {
-      await notifier.refresh();
     } on ApiException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }

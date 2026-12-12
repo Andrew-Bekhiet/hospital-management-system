@@ -108,33 +108,7 @@ class _DepartmentsContent extends StatelessWidget {
               ),
             )
           else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 560 ? 3 : 2;
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: departments.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.92,
-                  ),
-                  itemBuilder: (context, index) {
-                    final summary = departments[index];
-                    return DepartmentCard(
-                      summary: summary,
-                      onTap: () => unawaited(
-                        context.push<void>(
-                          AppRoutes.departmentRoute(summary.department.id),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+            _DepartmentGrid(departments: departments),
         ],
       ),
     );
@@ -150,5 +124,53 @@ class _DepartmentsContent extends StatelessWidget {
     } on ApiException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }
+  }
+}
+
+/// Rows of compact cards, each row as tall as its tallest card so a two-line
+/// name never overflows.
+class _DepartmentGrid extends StatelessWidget {
+  const new({required this.departments});
+
+  final List<DepartmentSummary> departments;
+
+  static const _spacing = 12.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 560 ? 4 : 3;
+        return Column(
+          spacing: _spacing,
+          children: [
+            for (var start = 0; start < departments.length; start += columns)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: _spacing,
+                  children: [
+                    for (var index = start; index < start + columns; index++)
+                      Expanded(
+                        child: index < departments.length
+                            ? DepartmentCard(
+                                summary: departments[index],
+                                onTap: () => unawaited(
+                                  context.push<void>(
+                                    AppRoutes.departmentRoute(
+                                      departments[index].department.id,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 }

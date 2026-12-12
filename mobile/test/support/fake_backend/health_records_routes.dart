@@ -6,32 +6,40 @@ const encountersTable = 'encounters';
 const prescriptionsTable = 'prescriptions';
 const labOrdersTable = 'lab_orders';
 
-final healthRecordsMockRoutes = <MockRoute>[
-  MockRoute(
-    'GET',
-    '/patients/me/encounters',
-    requirePatient(
-      (_, patient) => MockResponse(200, patient.rowsOf(encountersTable)),
-    ),
-  ),
+final healthRecordsRoutes = <MockRoute>[
+  MockRoute('GET', '/patients/{id}/medical', requirePatient(_medicalSummary)),
   MockRoute('GET', '/encounters/{id}/record', requirePatient(_downloadRecord)),
-  MockRoute(
-    'GET',
-    '/patients/me/prescriptions',
-    requirePatient(
-      (_, patient) => MockResponse(200, patient.rowsOf(prescriptionsTable)),
-    ),
-  ),
-  MockRoute('GET', '/patients/me/lab-orders', requirePatient(_listLabOrders)),
   MockRoute('GET', '/lab-orders/{id}/result', requirePatient(_downloadResult)),
 ];
+
+MockResponse _medicalSummary(MockRequest request, MockAccount patient) {
+  if (request.pathParameters['id'] != '${patient.profile['id']}') {
+    return const MockResponse(403, {
+      'message': 'You do not have permission to access medical information.',
+    });
+  }
+  return MockResponse(200, {
+    'patient_id': patient.profile['id'],
+    'patient_number': 'P-1001',
+    'encounters': patient.rowsOf(encountersTable),
+    'prescriptions': patient.rowsOf(prescriptionsTable),
+    // The backend hides a result from the patient until the doctor
+    // releases it.
+    'lab_orders': [
+      for (final order in patient.rowsOf(labOrdersTable))
+        {...order, 'result': _isReleased(order) ? order['result'] : null},
+    ],
+  });
+}
 
 MockResponse _downloadRecord(MockRequest request, MockAccount patient) {
   final encounter = patient.rowById(
     encountersTable,
     request.pathParameters['id'],
   );
-  if (encounter == null) return notFound('Visit record');
+  if (encounter == null || encounter['record_file_name'] == null) {
+    return notFound('Visit record');
+  }
   final doctor = encounter['doctor']! as Map<String, Object?>;
   return MockResponse(
     200,
@@ -42,15 +50,6 @@ MockResponse _downloadRecord(MockRequest request, MockAccount patient) {
       'Doctor: ${doctor['name']}',
     ]),
   );
-}
-
-// The real backend hides a result until the doctor releases it; the mock
-// does the same so the app is built to show only what the API sends.
-MockResponse _listLabOrders(MockRequest request, MockAccount patient) {
-  return MockResponse(200, [
-    for (final order in patient.rowsOf(labOrdersTable))
-      {...order, 'result': _isReleased(order) ? order['result'] : null},
-  ]);
 }
 
 MockResponse _downloadResult(MockRequest request, MockAccount patient) {

@@ -1,12 +1,6 @@
-/// In-memory stand-in for the backend's database. Tests also register and log
-/// in accounts here; in the app the real backend does that.
+/// In-memory stand-in for the backend's database, where tests register and
+/// log in accounts.
 class MockStore {
-  new({this.anyTokenAccount});
-
-  /// Answers for tokens this store did not issue: the real backend logs the
-  /// patient in, so the mocked endpoints cannot know its tokens.
-  final MockAccount? anyTokenAccount;
-
   final Map<String, MockAccount> _accountsByEmail = {};
   final Map<String, MockAccount> _accountsByToken = {};
   int _lastId = 0;
@@ -15,7 +9,7 @@ class MockStore {
       _accountsByEmail[email.toLowerCase()];
 
   MockAccount? accountByToken(String? token) =>
-      token == null ? null : _accountsByToken[token] ?? anyTokenAccount;
+      token == null ? null : _accountsByToken[token];
 
   MockAccount addAccount({
     required String email,

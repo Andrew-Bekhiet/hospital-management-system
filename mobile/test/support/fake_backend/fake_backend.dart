@@ -1,4 +1,3 @@
-import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/core/networking/mock/mock_backend_adapter.dart';
 import 'package:hms_mobile/core/networking/mock/mock_store.dart';
 
@@ -6,6 +5,7 @@ import 'appointments_routes.dart';
 import 'auth_routes.dart';
 import 'browse_routes.dart';
 import 'chat_routes.dart';
+import 'health_records_routes.dart';
 import 'notifications_routes.dart';
 import 'profile_routes.dart';
 
@@ -21,7 +21,7 @@ MockBackendAdapter fakeBackendFor(MockStore store) => MockBackendAdapter(
     ...browseRoutes,
     ...chatRoutes,
     ...notificationsRoutes,
-    ...mockRoutes,
+    ...healthRecordsRoutes,
   ],
   store: store,
 );
@@ -41,3 +41,9 @@ MockStore seededStore() => MockStore()
 /// A token the fake backend accepts for the seeded patient.
 String issueSeededPatientToken(MockStore store) =>
     store.issueToken(store.accountByEmail(seededPatientEmail)!);
+
+/// Where the app reads the seeded patient's medical summary.
+String medicalSummaryPathOf(MockStore store) {
+  final patientId = store.accountByEmail(seededPatientEmail)!.profile['id'];
+  return '/patients/$patientId/medical';
+}

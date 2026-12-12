@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:hms_mobile/app/mock_api.dart';
 import 'package:hms_mobile/core/config/app_config.dart';
 import 'package:hms_mobile/core/files/document_opener.dart';
 import 'package:hms_mobile/core/networking/api_dio.dart';
@@ -35,7 +34,7 @@ class AppDependencies {
     final dio = createApiDio(
       baseUrl: AppConfig.apiBaseUrl,
       tokenStore: tokens,
-      adapter: adapter ?? _mockAdapterIfEnabled(),
+      adapter: adapter,
       onUnauthorized: () => unawaited(session.logOut()),
     );
     return AppDependencies(
@@ -44,10 +43,5 @@ class AppDependencies {
       dio: dio,
       documentOpener: documentOpener ?? SystemDocumentOpener(),
     );
-  }
-
-  static HttpClientAdapter? _mockAdapterIfEnabled() {
-    if (!AppConfig.useMockApi) return null;
-    return mockUnreadyEndpoints(server: HttpClientAdapter());
   }
 }

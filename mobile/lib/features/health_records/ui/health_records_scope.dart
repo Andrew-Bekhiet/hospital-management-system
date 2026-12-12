@@ -5,8 +5,8 @@ import 'package:hms_mobile/features/health_records/data/health_records_repositor
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Provides the health records lists, each fetched the first time its tab
-/// is shown, and the document download shared by visits and lab results.
+/// Provides the medical summary the three tabs show, fetched once, and the
+/// document download shared by visits and lab results.
 class HealthRecordsScope extends StatelessWidget {
   const new({required this.child, super.key});
 
@@ -18,13 +18,7 @@ class HealthRecordsScope extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => startLoading(repository.fetchEncounters),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => startLoading(repository.fetchPrescriptions),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => startLoading(repository.fetchLabOrders),
+          create: (_) => startLoading(repository.fetchMedicalSummary),
         ),
         ChangeNotifierProvider(
           create: (context) => DocumentDownload(context.read<DocumentOpener>()),

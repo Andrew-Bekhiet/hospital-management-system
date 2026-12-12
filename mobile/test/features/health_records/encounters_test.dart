@@ -110,6 +110,34 @@ void main() {
     expect(opened.documents, isEmpty);
   });
 
+  testWidgets('a visit without a record file offers nothing to open', (
+    tester,
+  ) async {
+    final store = storeWithEncounters([
+      encounterRow(
+        id: 1,
+        date: '2026-11-20',
+        doctor: 'Dr. Hana Mostafa',
+        recordFileName: null,
+      ),
+    ]);
+    final opened = OpenedDocuments();
+    await pumpHmsApp(
+      tester,
+      store: store,
+      storedToken: issueSeededPatientToken(store),
+      documentOpener: opened,
+    );
+    await openFromMore(tester, 'Health records');
+
+    await tester.tap(find.text('Dr. Hana Mostafa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No record file yet'), findsOneWidget);
+    expect(find.byIcon(Icons.open_in_new), findsNothing);
+    expect(opened.documents, isEmpty);
+  });
+
   testWidgets('visits that fail to load can be tried again', (tester) async {
     final store = storeWithEncounters([
       encounterRow(id: 1, date: '2026-11-20', doctor: 'Dr. Hana Mostafa'),
@@ -120,7 +148,7 @@ void main() {
       storedToken: issueSeededPatientToken(store),
       adapter: FlakyAdapter(
         fakeBackendFor(store),
-        onlyPath: '/patients/me/encounters',
+        onlyPath: medicalSummaryPathOf(store),
       ),
     );
     await openFromMore(tester, 'Health records');
@@ -143,7 +171,7 @@ void main() {
     final backend = FlakyAdapter(
       fakeBackendFor(store),
       failures: 0,
-      onlyPath: '/patients/me/encounters',
+      onlyPath: medicalSummaryPathOf(store),
     );
     await pumpHmsApp(
       tester,
@@ -197,10 +225,12 @@ Map<String, Object?> encounterRow({
   required int id,
   required String date,
   required String doctor,
+  String? recordFileName = 'visit-record.pdf',
 }) => {
   'id': id,
   'visit_date': date,
   'doctor': {'id': id + 100, 'name': doctor},
+  'record_file_name': recordFileName,
 };
 
 MockStore storeWithEncounters(List<Map<String, Object?>> encounters) =>

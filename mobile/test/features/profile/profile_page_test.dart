@@ -30,6 +30,25 @@ void main() {
     expect(find.text('+20 111 222 3302'), findsOneWidget);
   });
 
+  testWidgets("the profile shows the patient's gender", (tester) async {
+    final store = storeWithPatient();
+
+    await pumpHmsApp(
+      tester,
+      store: store,
+      storedToken: issueSeededPatientToken(store),
+    );
+    await openFromMore(tester, 'Profile');
+
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Gender'),
+        matching: find.text('Female'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the profile has no title and a back button to More', (
     tester,
   ) async {
@@ -124,6 +143,7 @@ MockStore storeWithPatient() => MockStore()
     profile: {
       'name': 'Salma Fathy',
       'phone': '+20 111 222 3301',
+      'gender': 'female',
       'address': '7 Corniche Road, Alexandria',
       'emergency_contact': {
         'name': 'Karim Fathy',

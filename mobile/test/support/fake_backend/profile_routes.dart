@@ -13,6 +13,7 @@ final profileRoutes = <MockRoute>[
 ];
 
 const _editableFields = ['name', 'phone', 'address', 'emergency_contact'];
+const _genders = {'female', 'male', 'other', 'unknown'};
 
 MockResponse _updateProfile(MockRequest request, MockAccount patient) {
   final body = request.body;
@@ -28,9 +29,17 @@ MockResponse _updateProfile(MockRequest request, MockAccount patient) {
       'message': 'emergency_contact requires name, relationship, and phone.',
     });
   }
+  final gender = body['gender'];
+  if (gender != null && !_genders.contains(gender)) {
+    return const MockResponse(400, {
+      'message': 'gender must be one of: female, male, other, unknown.',
+    });
+  }
   patient.profile = {
     ...patient.profile,
     for (final field in _editableFields) field: body[field],
+    // The backend keeps the stored gender when the update sends none.
+    'gender': gender ?? patient.profile['gender'],
   };
   return MockResponse(200, patient.profile);
 }

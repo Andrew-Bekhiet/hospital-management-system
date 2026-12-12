@@ -34,6 +34,22 @@ void main() {
     expect(find.text('10:30 AM'), findsOneWidget);
   });
 
+  testWidgets('the queue card follows the queue without a pull to refresh', (
+    tester,
+  ) async {
+    final store = storeWithHome(queueTicket: queueTicketRow());
+    await pumpHome(tester, store);
+    expect(find.text('2nd'), findsOneWidget);
+
+    store.accountByEmail(seededPatientEmail)!.rowsOf('queue_tickets').first
+      ..['position'] = 1
+      ..['estimated_wait_minutes'] = 0;
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Next'), findsOneWidget);
+  });
+
   testWidgets('a patient with no queue ticket or visit is told so', (
     tester,
   ) async {
@@ -75,6 +91,35 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Dr. Ahmed Hassan'), findsOneWidget);
+  });
+
+  testWidgets('rescheduling the upcoming visit shows its new time on home', (
+    tester,
+  ) async {
+    final store = storeWithHome(appointment: appointmentRow());
+    await pumpHome(tester, store);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Reschedule'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ChoiceChip).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm new time'));
+    await tester.pumpAndSettle();
+
+    final movedTo = DateTime.parse(
+      store
+              .accountByEmail(seededPatientEmail)!
+              .rowById('appointments', '7')!['starts_at']!
+          as String,
+    ).toLocal();
+    const localizations = DefaultMaterialLocalizations();
+    expect(find.text('Hello, Mariam 👋'), findsOneWidget);
+    expect(find.text('10:30 AM'), findsNothing);
+    expect(
+      find.text(localizations.formatTimeOfDay(TimeOfDay.fromDateTime(movedTo))),
+      findsOneWidget,
+    );
+    expect(find.text(localizations.formatShortDate(movedTo)), findsOneWidget);
   });
 
   testWidgets('a home that fails to load can be tried again', (tester) async {

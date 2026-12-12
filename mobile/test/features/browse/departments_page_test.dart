@@ -31,6 +31,24 @@ void main() {
     expect(find.text('Laboratory'), findsNothing);
   });
 
+  testWidgets('a phone fits three compact department cards in a row', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openDepartments(tester);
+
+    final cardiology = tester.getRect(
+      find.ancestor(of: find.text('Cardiology'), matching: find.byType(Card)),
+    );
+    final dermatology = tester.getRect(
+      find.ancestor(of: find.text('Dermatology'), matching: find.byType(Card)),
+    );
+    expect(dermatology.top, cardiology.top);
+    expect(cardiology.width, lessThan(360 / 3));
+  });
+
   testWidgets('search narrows the grid while the patient types', (
     tester,
   ) async {

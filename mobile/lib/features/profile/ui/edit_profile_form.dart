@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:hms_mobile/core/ui/submit_section.dart';
 import 'package:hms_mobile/features/profile/data/models/emergency_contact.dart';
+import 'package:hms_mobile/features/profile/data/models/gender.dart';
 import 'package:hms_mobile/features/profile/data/models/patient_profile.dart';
 import 'package:hms_mobile/features/profile/data/models/profile_update.dart';
 import 'package:hms_mobile/features/profile/state/edit_profile_notifier.dart';
@@ -21,6 +22,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.initial.name);
   late final _phone = TextEditingController(text: widget.initial.phone);
+  late Gender? _gender = widget.initial.gender;
   late final _address = TextEditingController(text: widget.initial.address);
   late final _contactName = TextEditingController(
     text: widget.initial.emergencyContact?.name,
@@ -57,6 +59,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
   ProfileUpdate _buildUpdate() => ProfileUpdate(
     name: _name.text.trim(),
     phone: _phone.text.trim(),
+    gender: _gender,
     address: _trimmedOrNull(_address.text),
     emergencyContact: _buildEmergencyContact(),
   );
@@ -88,7 +91,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            Text('Contact details', style: textTheme.titleMedium),
+            Text('Personal details', style: textTheme.titleMedium),
             ProfileTextField(
               controller: _name,
               label: 'Name',
@@ -112,6 +115,19 @@ class _EditProfileFormState extends State<EditProfileForm> {
               errorKey: 'phone',
               keyboardType: TextInputType.phone,
               isRequired: true,
+            ),
+            DropdownButtonFormField<Gender>(
+              initialValue: _gender,
+              style: textTheme.bodyLarge,
+              decoration: const InputDecoration(
+                labelText: 'Gender',
+                prefixIcon: Icon(Icons.wc_outlined),
+              ),
+              items: [
+                for (final gender in Gender.values)
+                  DropdownMenuItem(value: gender, child: Text(gender.label)),
+              ],
+              onChanged: (gender) => _gender = gender,
             ),
             ProfileTextField(
               controller: _address,
